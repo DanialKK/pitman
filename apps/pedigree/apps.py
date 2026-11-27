@@ -1,0 +1,28 @@
+from django.apps import AppConfig
+
+
+class PedigreeConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.pedigree"
+    label = "pedigree"
+    verbose_name = "شجره‌نامه پیت‌بول"
+
+    def ready(self):
+        from . import signals  # noqa: F401
+
+        from apps.core.dashboard import register_dashboard_provider
+        from apps.core.navigation import NavItem, register_nav
+
+        from .dashboard import pedigree_widgets
+
+        register_dashboard_provider(pedigree_widgets)
+        register_nav(NavItem("داشبورد", "core:dashboard", icon="home", order=0, match_prefix="/__none__"))
+        register_nav(NavItem("سگ‌ها", "pedigree:dog_list", icon="paw", order=10, match_prefix="/dogs/"))
+        register_nav(NavItem("نژادها", "pedigree:breed_browse", icon="tree", order=12, match_prefix="/breeds/"))
+        register_nav(NavItem("زایمان‌ها", "pedigree:litter_list", icon="litter", order=20, match_prefix="/litters/"))
+        register_nav(NavItem("سرپرست‌ها", "pedigree:person_list", icon="user", order=30, match_prefix="/people/"))
+        register_nav(
+            NavItem("لیست‌های پایه", "pedigree:lookup_index", icon="list", order=80,
+                    min_role="admin", match_prefix="/lookups/")
+        )
+        register_nav(NavItem("تنظیمات مجموعه", "core:settings", icon="cog", order=90, min_role="admin"))

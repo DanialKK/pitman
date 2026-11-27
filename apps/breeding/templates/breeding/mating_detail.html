@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}جفت‌گیری{% endblock %}
+{% block content %}
+<a href="{% url 'breeding:mating_list' %}" class="text-sm text-steel-600 hover:underline">‹ جفت‌گیری‌ها</a>
+<div class="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">{{ mating.sire.display_name }} × {{ mating.dam.display_name }}</h1>
+  <div class="flex flex-wrap gap-2 text-sm">
+    {% if user.is_editor %}<a class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50" href="{% url 'breeding:mating_update' mating.pk %}">ویرایش</a>
+      {% if not mating.litter %}<a class="rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800" href="{% url 'pedigree:litter_create' %}?sire={{ mating.sire_id }}&dam={{ mating.dam_id }}&mating={{ mating.pk }}">ثبت زایمان این جفت‌گیری</a>{% endif %}{% endif %}
+    {% if user.is_panel_admin %}<a class="rounded-lg border border-rose-200 px-4 py-2 text-rose-700 hover:bg-rose-50" href="{% url 'breeding:mating_delete' mating.pk %}">حذف</a>{% endif %}</div>
+</div>
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-6 text-sm shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div><div class="text-steel-500">نر</div><a class="font-medium hover:underline" href="{{ mating.sire.get_absolute_url }}">{{ mating.sire.name }}</a></div>
+  <div><div class="text-steel-500">ماده</div><a class="font-medium hover:underline" href="{{ mating.dam.get_absolute_url }}">{{ mating.dam.name }}</a></div>
+  <div><div class="text-steel-500">تاریخ جفت‌گیری / روش</div>{{ mating.mated_on|jalali }} · {{ mating.get_method_display }}</div>
+  <div><div class="text-steel-500">نتیجه</div>{{ mating.get_status_display }}</div>
+  <div><div class="text-steel-500">زایمان احتمالی (حدود ۶۳ روز)</div>{{ mating.expected_due|jalali }}</div>
+  <div><div class="text-steel-500">تأیید آبستنی</div>{{ mating.pregnancy_confirmed_on|jalali }}</div>
+  <div><div class="text-steel-500">COI پیش‌بینی توله‌ها</div><b>{{ coi }}</b></div>
+  <div><div class="text-steel-500">زایمان حاصل</div>{% if mating.litter %}<a class="underline" href="{{ mating.litter.get_absolute_url }}">{{ mating.litter.code }}</a>{% else %}—{% endif %}</div>
+</section>
+{% if mating.notes %}<p class="mb-6 whitespace-pre-line rounded-xl bg-white p-5 text-sm shadow-sm">{{ mating.notes }}</p>{% endif %}
+<section class="rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-3 text-lg font-bold">بررسی و هشدارها</h2>{% include "breeding/_warnings.html" %}</section>
+{% endblock %}

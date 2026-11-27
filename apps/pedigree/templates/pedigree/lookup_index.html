@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}لیست‌های پایه{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-2xl font-bold">لیست‌های پایه</h1>
+<p class="mb-6 text-sm text-steel-500">گزینه‌هایی که هنگام ثبت پروفایل سگ انتخاب می‌شوند. هر مورد را می‌توانید اضافه، ویرایش یا غیرفعال کنید.</p>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for slug, title, count, hint in lookups %}<a href="{% url 'pedigree:lookup_list' slug %}" class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-transparent hover:ring-steel-300"><div class="font-bold">{{ title }}</div><div class="mt-1 text-sm text-steel-500">{{ count }} مورد</div>{% if hint %}<div class="mt-2 text-xs text-steel-500">{{ hint }}</div>{% endif %}</a>{% endfor %}
+</div>
+{% endblock %}

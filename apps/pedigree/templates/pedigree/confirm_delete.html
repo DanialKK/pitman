@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}تأیید حذف{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-xl bg-white p-8 shadow-sm">
+  <h1 class="mb-2 text-xl font-bold">حذف «{{ object }}»</h1>
+  <p class="mb-6 text-sm text-steel-600">این کار قابل بازگشت نیست. مطمئن هستید؟</p>
+  <form method="post" class="flex gap-3">{% csrf_token %}
+    <button class="rounded-lg bg-rose-700 px-5 py-2 font-medium text-white hover:bg-rose-800">بله، حذف شود</button>
+    <a href="{% if cancel_url %}{{ cancel_url }}{% elif dog %}{{ dog.get_absolute_url }}{% else %}{{ object.get_absolute_url }}{% endif %}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a>
+  </form>
+</div>
+{% endblock %}

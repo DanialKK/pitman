@@ -1,0 +1,9 @@
+{% if page_obj.has_other_pages %}
+<nav class="mt-6 flex items-center justify-between text-sm" aria-label="صفحه‌بندی">
+  <span class="text-steel-500">صفحهٔ {{ page_obj.number }} از {{ paginator.num_pages }}</span>
+  <div class="flex gap-2">
+    {% if page_obj.has_previous %}<a class="rounded-lg border border-steel-200 bg-white px-3 py-1.5 hover:bg-steel-100" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">قبلی</a>{% endif %}
+    {% if page_obj.has_next %}<a class="rounded-lg border border-steel-200 bg-white px-3 py-1.5 hover:bg-steel-100" href="?{{ querystring }}&page={{ page_obj.next_page_number }}">بعدی</a>{% endif %}
+  </div>
+</nav>
+{% endif %}

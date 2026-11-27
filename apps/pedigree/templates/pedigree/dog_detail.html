@@ -1,0 +1,183 @@
+{% extends "base.html" %}{% load core_tags humanize %}
+{% block title %}{{ dog.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'pedigree:dog_list' %}" class="text-sm text-steel-600 hover:underline">‹ همهٔ سگ‌ها</a>
+
+<header class="mb-6 mt-2 flex flex-wrap items-start gap-5 rounded-xl bg-white p-5 shadow-sm">
+  {% include "pedigree/_thumb.html" with dog=dog size="h-28 w-28" %}
+  <div class="min-w-0 flex-1">
+    <h1 class="text-2xl font-bold">{{ dog.name }}</h1>
+    {% if dog.call_name %}<p class="text-steel-500">{{ dog.call_name }}</p>{% endif %}
+    <div class="mt-2 flex flex-wrap gap-2 text-xs">
+      <span class="rounded-full bg-steel-100 px-2.5 py-1">{{ dog.get_sex_display }}</span>
+      <span class="rounded-full bg-steel-100 px-2.5 py-1">{% if dog.breed %}<a class="hover:underline" href="{% url 'pedigree:breed_browse' %}?breed={{ dog.breed_id }}">{{ dog.breed }}</a>{% if dog.variety %} · <a class="hover:underline" href="{% url 'pedigree:breed_browse' %}?breed={{ dog.breed_id }}&variety={{ dog.variety_id }}">{{ dog.variety }}</a>{% endif %}{% else %}نژاد نامشخص{% endif %}{% if dog.mix_description %} ({{ dog.mix_description }}){% endif %}</span>
+      <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">{{ dog.get_status_display }}</span>
+      {% if dog.role %}<span class="rounded-full bg-steel-700 px-2.5 py-1 text-white">{{ dog.get_role_display }}</span>{% endif %}
+      <span class="rounded-full bg-brass-100 px-2.5 py-1 text-brass-600">COI {{ coi }}</span>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-2 text-sm">
+    <a href="{% url 'pedigree:pedigree' dog.pk %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800">{% icon "tree" "h-4 w-4" %} شجره‌نامه</a>
+    {% if user.is_editor %}<a href="{% url 'pedigree:dog_update' dog.pk %}" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50">ویرایش</a>{% endif %}
+    {% if user.is_panel_admin %}<a href="{% url 'pedigree:dog_delete' dog.pk %}" class="rounded-lg border border-rose-200 px-4 py-2 text-rose-700 hover:bg-rose-50">حذف</a>{% endif %}
+  </div>
+</header>
+
+<nav class="sticky top-0 z-10 mb-6 flex gap-1 overflow-x-auto rounded-xl bg-white/95 p-1.5 text-sm shadow-sm backdrop-blur" aria-label="بخش‌ها">
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#overview">اطلاعات</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#family">خانواده</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#breeding">جفت‌گیری</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#health">سلامت</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#temperament">اخلاق</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#owner">سرپرست</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#media">عکس و فیلم</a>
+  <a class="rounded-lg px-3 py-1.5 hover:bg-steel-100" href="#records">ثبت و عناوین</a>
+</nav>
+
+<div class="space-y-8">
+<section id="overview" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  <h2 class="mb-4 text-lg font-bold">اطلاعات</h2>
+  <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <div><dt class="text-steel-500">سن</dt><dd>{{ dog.age_display }}</dd></div>
+    <div><dt class="text-steel-500">تاریخ تولد</dt><dd>{{ dog.birth_date|jalali }}</dd></div>
+    {% if dog.death_date %}<div><dt class="text-steel-500">تاریخ فوت</dt><dd>{{ dog.death_date|jalali }}</dd></div>{% endif %}
+    <div><dt class="text-steel-500">میکروچیپ</dt><dd dir="ltr" class="text-right">{{ dog.microchip|default:"—" }}</dd></div>
+    <div><dt class="text-steel-500">رنگ</dt><dd>{{ dog.coat_color|default:"—" }}{% if dog.coat_pattern %} · {{ dog.get_coat_pattern_display }}{% endif %}</dd></div>
+    <div><dt class="text-steel-500">رنگ بینی</dt><dd>{{ dog.get_nose_color_display|default:"—" }}</dd></div>
+    <div><dt class="text-steel-500">خط خون</dt><dd>{{ dog.bloodline|default:"—" }}</dd></div>
+    <div><dt class="text-steel-500">وزن / قد</dt><dd>{{ dog.weight_kg|default:"—" }} kg / {{ dog.height_cm|default:"—" }} cm</dd></div>
+    <div><dt class="text-steel-500">گوش / دم</dt><dd>{{ dog.get_ear_type_display|default:"—" }} / {{ dog.get_tail_type_display|default:"—" }}</dd></div>
+    <div><dt class="text-steel-500">پرورش‌دهنده</dt><dd>{{ dog.breeder_display }}</dd></div>
+    <div><dt class="text-steel-500">کشور مبدأ</dt><dd>{{ dog.country_of_origin|default:"—" }}</dd></div>
+    {% if dog.role_note %}<div><dt class="text-steel-500">توضیح کاربری</dt><dd>{{ dog.role_note }}</dd></div>{% endif %}
+    {% if dog.neutered_on %}<div><dt class="text-steel-500">تاریخ عقیم‌سازی</dt><dd>{{ dog.neutered_on|jalali }}</dd></div>{% endif %}
+    {% if current_ownership %}<div><dt class="text-steel-500">سرپرست فعلی</dt><dd><a class="underline" href="{% url 'pedigree:person_detail' current_ownership.person_id %}">{{ current_ownership.person.full_name }}</a> {{ current_ownership.person.phone }}</dd></div>{% endif %}
+  </dl>
+  {% if dog.notes %}<p class="mt-4 whitespace-pre-line rounded-lg bg-steel-50 p-3 text-sm">{{ dog.notes }}</p>{% endif %}
+</section>
+
+<section id="family" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  <h2 class="mb-4 text-lg font-bold">خانواده</h2>
+  <div class="mb-6">{% include "pedigree/_pedigree_grid.html" with cells=mini_cells generations=mini_generations total_rows=8 compact=True %}</div>
+  <div class="grid gap-6 md:grid-cols-2">
+    <div><h3 class="mb-2 text-sm font-bold text-steel-700">فرزندان ({{ offspring|length }})</h3>
+      <ul class="space-y-1 text-sm">{% for d in offspring %}<li><a class="hover:underline" href="{{ d.get_absolute_url }}">{{ d.name }}</a> <span class="text-steel-400">{{ d.birth_date|jalali }}</span></li>{% empty %}<li class="text-steel-500">فرزندی ثبت نشده.</li>{% endfor %}</ul>
+      {% if user.is_editor %}<a class="mt-3 inline-block text-xs underline" href="{% url 'pedigree:dog_create' %}?{% if dog.sex == 'M' %}sire{% else %}dam{% endif %}={{ dog.pk }}">+ ثبت فرزند</a>{% endif %}</div>
+    <div><h3 class="mb-2 text-sm font-bold text-steel-700">هم‌توله‌ای‌ها / خواهر و برادرها</h3>
+      <ul class="space-y-1 text-sm">{% for d in siblings %}<li><a class="hover:underline" href="{{ d.get_absolute_url }}">{{ d.name }}</a></li>{% empty %}<li class="text-steel-500">—</li>{% endfor %}</ul></div>
+  </div>
+</section>
+
+<section id="breeding" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold">جفت‌گیری و زایمان</h2>
+    {% if user.is_editor and not dog.is_neutered %}<a class="rounded-lg border border-steel-200 px-3 py-1 text-xs hover:bg-steel-50" href="{% url 'breeding:mating_create' %}?{% if dog.sex == 'M' %}sire{% else %}dam{% endif %}={{ dog.pk }}">+ ثبت جفت‌گیری</a>{% endif %}</div>
+  {% include "breeding/_dog_summary.html" with b=breeding %}
+</section>
+
+<section id="health" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  <h2 class="mb-4 text-lg font-bold">سلامت</h2>
+  {% url 'pedigree:child_add' dog.pk 'disease' as u %}{% include "pedigree/_section_head.html" with title="بیماری‌ها" add_url=u add_label="افزودن بیماری" %}
+  <ul class="mb-6 divide-y divide-steel-100 text-sm">
+    {% for d in dog.diseases.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+      <span>{{ d.disease.name }}
+        <span class="rounded-full px-2 py-0.5 text-xs {% if d.is_current %}bg-rose-50 text-rose-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">{{ d.get_status_display }}</span>
+        {% if d.severity %}<span class="text-xs text-steel-500">{{ d.get_severity_display }}</span>{% endif %}
+        {% if d.disease.is_hereditary %}<span class="rounded-full bg-brass-100 px-2 py-0.5 text-xs text-brass-600">ارثی</span>{% endif %}</span>
+      <span class="text-steel-500">{{ d.diagnosed_on|jalali }}</span>
+      {% include "pedigree/_child_actions.html" with resource="disease" obj=d %}</li>
+    {% empty %}<li class="py-3 text-steel-500">بیماری‌ای ثبت نشده.</li>{% endfor %}
+  </ul>
+  {% url 'pedigree:child_add' dog.pk 'health' as u %}{% include "pedigree/_section_head.html" with title="آزمایش‌ها و تست‌های ژنتیک" add_url=u %}
+  <div class="mb-6 overflow-x-auto"><table class="w-full text-sm">
+    <tbody class="divide-y divide-steel-100">
+    {% for r in dog.health_records.all %}<tr>
+      <td class="py-2 pe-3">{{ r.test_type }}</td>
+      <td class="pe-3"><span class="rounded-full px-2 py-0.5 text-xs {% if r.is_risky %}bg-rose-50 text-rose-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">{{ r.get_result_display }}</span> {{ r.grade }}</td>
+      <td class="pe-3 text-steel-500">{{ r.tested_on|jalali }}</td>
+      <td class="pe-3">{% if r.document_url %}<a class="text-steel-600 underline" href="{{ r.document_url }}" target="_blank" rel="noopener">مدرک</a>{% endif %}</td>
+      <td>{% include "pedigree/_child_actions.html" with resource="health" obj=r %}</td></tr>
+    {% empty %}<tr><td class="py-3 text-steel-500">آزمایشی ثبت نشده.</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% url 'pedigree:child_add' dog.pk 'medical' as u %}{% include "pedigree/_section_head.html" with title="واکسن و درمان" add_url=u %}
+  <ul class="mb-6 divide-y divide-steel-100 text-sm">
+    {% for e in dog.medical_events.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ e.title }} <span class="text-xs text-steel-400">({{ e.get_kind_display }})</span></span>
+      <span class="text-steel-500">{{ e.performed_on|jalali }}{% if e.next_due %} · موعد بعدی: <b>{{ e.next_due|jalali }}</b>{% endif %}</span>{% include "pedigree/_child_actions.html" with resource="medical" obj=e %}</li>
+    {% empty %}<li class="py-3 text-steel-500">موردی ثبت نشده.</li>{% endfor %}
+  </ul>
+  {% url 'pedigree:child_add' dog.pk 'weight' as u %}{% include "pedigree/_section_head.html" with title="وزن" add_url=u %}
+  <ul class="flex flex-wrap gap-2 text-sm">
+    {% for w in dog.weight_logs.all|slice:":12" %}<li class="rounded-lg bg-steel-50 px-3 py-1.5">{{ w.weight_kg }} kg <span class="text-xs text-steel-400">{{ w.measured_on|jalali }}</span> {% include "pedigree/_child_actions.html" with resource="weight" obj=w %}</li>
+    {% empty %}<li class="text-steel-500">—</li>{% endfor %}
+  </ul>
+</section>
+
+<section id="temperament" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  <div class="mb-3 flex items-center justify-between"><h2 class="text-lg font-bold">اخلاق و شخصیت</h2>
+    {% if user.is_editor %}<a href="{% url 'pedigree:temperament_edit' dog.pk %}" class="rounded-lg border border-steel-200 px-3 py-1 text-xs hover:bg-steel-50">{% if temperament %}ویرایش{% else %}ثبت{% endif %} پروفایل اخلاق</a>{% endif %}</div>
+  {% if temperament %}
+  <div class="mb-4 flex flex-wrap gap-2">{% for t in temperament.personality_tags.all %}<span class="rounded-full bg-steel-100 px-2.5 py-1 text-xs">{{ t }}</span>{% endfor %}{% for i in temperament.interests.all %}<span class="rounded-full bg-brass-100 px-2.5 py-1 text-xs text-brass-600">{{ i }}</span>{% endfor %}</div>
+  <div class="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+    {% for label, value in temperament.rating_rows %}{% if value %}
+    <div class="flex items-center justify-between gap-3 text-sm"><span class="text-steel-600">{{ label }}</span>
+      <span class="flex gap-1" aria-label="{{ value }} از ۵">{% for n in "12345" %}<span class="h-2 w-5 rounded-full {% if forloop.counter <= value %}bg-steel-600{% else %}bg-steel-100{% endif %}"></span>{% endfor %}</span></div>
+    {% endif %}{% endfor %}
+  </div>
+  {% if temperament.personality_summary %}<p class="mt-4 whitespace-pre-line text-sm"><b>شخصیت:</b> {{ temperament.personality_summary }}</p>{% endif %}
+  {% if temperament.likes %}<p class="mt-2 whitespace-pre-line text-sm"><b>دوست دارد:</b> {{ temperament.likes }}</p>{% endif %}
+  {% if temperament.dislikes_triggers %}<p class="mt-2 whitespace-pre-line text-sm"><b>اذیتش می‌کند:</b> {{ temperament.dislikes_triggers }}</p>{% endif %}
+  {% if temperament.incident_log %}<p class="mt-2 whitespace-pre-line rounded-lg bg-rose-50 p-3 text-sm text-rose-900"><b>سابقهٔ حادثه:</b> {{ temperament.incident_log }}</p>{% endif %}
+  {% else %}<p class="text-sm text-steel-500">پروفایل اخلاق هنوز ثبت نشده.</p>{% endif %}
+  <div class="mt-6">{% url 'pedigree:child_add' dog.pk 'temperament-test' as u %}{% include "pedigree/_section_head.html" with title="تست‌های رسمی اخلاق" add_url=u %}
+    <ul class="divide-y divide-steel-100 text-sm">{% for t in dog.temperament_tests.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ t.test_name }} — {{ t.get_result_display }} {{ t.score }}</span><span class="text-steel-500">{{ t.tested_on|jalali }}</span>{% include "pedigree/_child_actions.html" with resource="temperament-test" obj=t %}</li>{% empty %}<li class="py-3 text-steel-500">—</li>{% endfor %}</ul></div>
+</section>
+
+<section id="owner" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  {% url 'pedigree:child_add' dog.pk 'ownership' as u %}{% include "pedigree/_section_head.html" with title="سرپرست / مالک (فروش و واگذاری)" add_url=u add_label="ثبت فروش / واگذاری" %}
+  {% if current_ownership %}
+  <div class="mb-4 rounded-lg bg-steel-50 p-4 text-sm"><div class="text-steel-500">سرپرست فعلی</div>
+    <a class="text-base font-bold underline" href="{% url 'pedigree:person_detail' current_ownership.person_id %}">{{ current_ownership.person.full_name }}</a>
+    <span class="text-steel-600">{{ current_ownership.person.phone }}{% if current_ownership.person.city %} · {{ current_ownership.person.city }}{% endif %}</span>
+    <div class="mt-1 text-steel-500">{{ current_ownership.get_kind_display }} از {{ current_ownership.from_date|jalali }}{% if current_ownership.price %} · {{ current_ownership.price|floatformat:0|intcomma }} تومان{% endif %}</div></div>
+  {% else %}<p class="mb-4 text-sm text-steel-500">سگ نزد خود مجموعه است (سرپرست خارجی ثبت نشده).</p>{% endif %}
+  <ul class="divide-y divide-steel-100 text-sm">
+    {% for o in dog.ownerships.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+      <span><a class="hover:underline" href="{% url 'pedigree:person_detail' o.person_id %}">{{ o.person.full_name }}</a> <span class="text-xs text-steel-400">({{ o.get_kind_display }})</span></span>
+      <span class="text-steel-500">{{ o.from_date|jalali }}{% if o.to_date %} تا {{ o.to_date|jalali }}{% else %} تاکنون{% endif %}</span>
+      {% include "pedigree/_child_actions.html" with resource="ownership" obj=o %}</li>
+    {% empty %}<li class="py-3 text-steel-500">سابقه‌ای ثبت نشده.</li>{% endfor %}
+  </ul>
+</section>
+
+<section id="media" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  {% url 'pedigree:media_upload' dog.pk as u %}{% include "pedigree/_section_head.html" with title="عکس و فیلم" add_url=u add_label="آپلود / افزودن لینک" %}
+  <p class="mb-4 text-xs text-steel-500">می‌توانید چند فایل را یک‌جا آپلود کنید یا فقط لینک فایل‌های موجود روی S3 را ثبت کنید.</p>
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    {% for m in photos %}
+    <figure class="overflow-hidden rounded-lg bg-steel-50 ring-1 {% if m.is_cover %}ring-brass-500{% else %}ring-steel-100{% endif %}">
+      <a href="{{ m.display_url }}" target="_blank" rel="noopener"><img src="{{ m.preview_url }}" alt="{{ m.caption|default:dog.name }}" loading="lazy" class="h-40 w-full object-cover"></a>
+      <figcaption class="flex items-center justify-between gap-2 p-2 text-xs"><span class="truncate">{% if m.is_cover %}★ {% endif %}{{ m.caption }}</span>
+        <span class="flex gap-2">{% if user.is_editor and not m.is_cover %}<form method="post" action="{% url 'pedigree:media_cover' dog.pk m.pk %}">{% csrf_token %}<button class="text-steel-600 hover:underline">اصلی</button></form>{% endif %}{% include "pedigree/_child_actions.html" with resource="media" obj=m %}</span></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% if videos %}<h3 class="mb-2 mt-6 text-sm font-bold text-steel-700">فیلم‌ها</h3>
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% for m in videos %}
+    <div class="rounded-lg bg-steel-50 p-3">
+      {% if m.is_direct_video %}<video controls preload="metadata" poster="{{ m.thumbnail_url }}" class="w-full rounded-lg bg-black"><source src="{{ m.display_url }}"></video>
+      {% else %}<a href="{{ m.display_url }}" target="_blank" rel="noopener" class="flex items-center gap-2 text-sm text-steel-700 underline">{% icon "video" "h-5 w-5" %} باز کردن فیلم</a>{% endif %}
+      <div class="mt-2 flex items-center justify-between text-xs"><span class="truncate">{{ m.caption }}</span>{% include "pedigree/_child_actions.html" with resource="media" obj=m %}</div>
+    </div>
+    {% endfor %}
+  </div>{% endif %}
+  {% if not photos and not videos %}<p class="text-sm text-steel-500">رسانه‌ای ثبت نشده.</p>{% endif %}
+</section>
+
+<section id="records" class="scroll-mt-20 rounded-xl bg-white p-6 shadow-sm">
+  {% url 'pedigree:child_add' dog.pk 'registration' as u %}{% include "pedigree/_section_head.html" with title="ثبت‌های رسمی" add_url=u %}
+  <ul class="mb-6 divide-y divide-steel-100 text-sm">{% for r in dog.registrations.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ r.registry }} — <span dir="ltr">{{ r.number }}</span></span><span class="text-steel-500">{{ r.registered_on|jalali }}</span>{% include "pedigree/_child_actions.html" with resource="registration" obj=r %}</li>{% empty %}<li class="py-3 text-steel-500">ثبتی وجود ندارد.</li>{% endfor %}</ul>
+  {% url 'pedigree:child_add' dog.pk 'title' as u %}{% include "pedigree/_section_head.html" with title="عناوین و افتخارات" add_url=u %}
+  <ul class="divide-y divide-steel-100 text-sm">{% for t in dog.titles.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ t.title }} <span class="text-xs text-steel-400">{{ t.get_category_display }}</span></span><span class="text-steel-500">{{ t.event_name }} {{ t.awarded_on|jalali }}</span>{% include "pedigree/_child_actions.html" with resource="title" obj=t %}</li>{% empty %}<li class="py-3 text-steel-500">عنوانی ثبت نشده.</li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}{% if object %}ویرایش {{ object.name }}{% else %}ثبت سگ جدید{% endif %}{% endblock %}
+{% block content %}
+<h1 class="mb-6 text-2xl font-bold">{% if object %}ویرایش {{ object.name }}{% else %}ثبت سگ جدید{% endif %}</h1>
+<form method="post" class="space-y-6">
+  {% csrf_token %}{% include "partials/form_errors.html" %}
+  {% if form.errors and not form.non_field_errors %}<div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">لطفاً خطاهای فرم را بررسی کنید.</div>{% endif %}
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">هویت</legend>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% with field=form.name %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.call_name %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.sex %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.birth_date %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.status %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.microchip %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.tattoo %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.death_date %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">کاربری و وضعیت تولیدمثل</legend>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% with field=form.role %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.role_note %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.neutered_on %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <p class="mt-3 text-xs text-steel-500">«مولد — آماده» در داشبورد و آمار می‌آید. سگ عقیم‌شده در جفت‌گیری جدید انتخاب نمی‌شود.</p>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">شجره (والدین)</legend>
+    <div class="grid gap-4 sm:grid-cols-3">
+      {% with field=form.sire %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.dam %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.litter %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <p class="mt-3 text-xs text-steel-500">والد نامشخص را خالی بگذارید. اگر پدر/مادر خارج از مجموعه است، ابتدا او را با وضعیت «خارج از مجموعه» ثبت کنید.</p>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">نژاد و ظاهر</legend>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div>{% with field=form.breed %}{% include "partials/field.html" %}{% endwith %}
+        {% if user.is_panel_admin %}<a class="mt-1 inline-block text-xs text-steel-600 underline" href="{% url 'pedigree:lookup_create' 'breeds' %}?next={{ next_for_lookup|urlencode }}">+ نژاد جدید (مثلاً دوبرمن)</a>{% endif %}</div>
+      <div>{% with field=form.variety %}{% include "partials/field.html" %}{% endwith %}
+        {% if user.is_panel_admin %}<a id="add-variety-link" class="mt-1 inline-block text-xs text-steel-600 underline" data-base="{% url 'pedigree:lookup_create' 'varieties' %}?next={{ next_for_lookup|urlencode }}" href="{% url 'pedigree:lookup_create' 'varieties' %}?next={{ next_for_lookup|urlencode }}">+ زیررده جدید (برای نژاد انتخاب‌شده)</a>{% endif %}</div>
+      {% with field=form.mix_description %}{% include "partials/field.html" %}{% endwith %}
+      <div>{% with field=form.bloodline %}{% include "partials/field.html" %}{% endwith %}
+        {% if user.is_panel_admin %}<a class="mt-1 inline-block text-xs text-steel-600 underline" href="{% url 'pedigree:lookup_create' 'bloodlines' %}?next={{ next_for_lookup|urlencode }}">+ خط خون جدید</a>{% endif %}</div>
+      <div>{% with field=form.coat_color %}{% include "partials/field.html" %}{% endwith %}
+        {% if user.is_panel_admin %}<a class="mt-1 inline-block text-xs text-steel-600 underline" href="{% url 'pedigree:lookup_create' 'colors' %}?next={{ next_for_lookup|urlencode }}">+ رنگ جدید</a>{% endif %}</div>
+      {% with field=form.coat_pattern %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.nose_color %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.eye_color %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.markings %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.ear_type %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.tail_type %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.weight_kg %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.height_cm %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">مبدأ</legend>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {% with field=form.breeder_name %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.country_of_origin %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <p class="mt-3 text-xs text-steel-500">برای سگ فروخته‌شده یا واگذارشده، بعد از ثبت، در صفحهٔ سگ ← «سرپرست / مالک» اطلاعات صاحب را وارد کنید.</p>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">یادداشت</legend>
+    {% with field=form.notes %}{% include "partials/field.html" %}{% endwith %}
+  </fieldset>
+
+  <div class="flex gap-3">
+    <button class="rounded-lg bg-steel-700 px-6 py-2.5 font-medium text-white hover:bg-steel-800">ذخیره</button>
+    <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'pedigree:dog_list' %}{% endif %}" class="rounded-lg border border-steel-200 bg-white px-6 py-2.5 hover:bg-steel-50">انصراف</a>
+  </div>
+</form>
+<script>
+// فیلتر «زیرمجموعه» بر اساس «نژاد اصلی»
+(function () {
+  var breed = document.getElementById("{{ form.breed.id_for_label }}");
+  var variety = document.getElementById("{{ form.variety.id_for_label }}");
+  if (!breed || !variety) return;
+  function apply(reset) {
+    var b = breed.value;
+    Array.prototype.forEach.call(variety.options, function (o) {
+      var show = !o.value || !b || o.getAttribute("data-breed") === b;
+      o.hidden = !show; o.disabled = !show;
+    });
+    if (reset && variety.selectedOptions.length && variety.selectedOptions[0].disabled) variety.value = "";
+  }
+  var link = document.getElementById("add-variety-link");
+  function syncLink() { if (link) link.href = link.dataset.base + (breed.value ? "&breed=" + breed.value : ""); }
+  breed.addEventListener("change", function () { apply(true); syncLink(); });
+  apply(false); syncLink();
+})();
+</script>
+{% endblock %}

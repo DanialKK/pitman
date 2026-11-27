@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a href="{% url 'pedigree:lookup_index' %}" class="text-sm text-steel-600 hover:underline">‹ لیست‌های پایه</a>
+<div class="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">{{ title }}{% if current_breed %} <span class="text-base font-normal text-steel-500">— {{ current_breed.name }}</span>{% endif %}</h1>
+  <a href="{% url 'pedigree:lookup_create' slug %}{% if current_breed %}?breed={{ current_breed.pk }}{% endif %}" class="rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">+ {% if slug == 'varieties' %}افزودن زیررده{% if current_breed %} برای {{ current_breed.name }}{% endif %}{% elif slug == 'breeds' %}افزودن نژاد{% else %}افزودن{% endif %}</a></div>
+{% if slug == 'varieties' %}
+<div class="mb-4 flex flex-wrap gap-2 text-sm">
+  <a href="{% url 'pedigree:lookup_list' slug %}" class="rounded-full border px-3 py-1 {% if not current_breed %}border-steel-700 bg-steel-700 text-white{% else %}border-steel-200 bg-white hover:bg-steel-50{% endif %}">همهٔ نژادها</a>
+  {% for b in breeds %}<a href="?breed={{ b.pk }}" class="rounded-full border px-3 py-1 {% if current_breed.pk == b.pk %}border-steel-700 bg-steel-700 text-white{% else %}border-steel-200 bg-white hover:bg-steel-50{% endif %}">{{ b.name }}</a>{% endfor %}
+</div>
+{% if not breeds %}<p class="mb-4 rounded-lg border border-brass-500/40 bg-brass-100 px-4 py-3 text-sm text-brass-600">برای افزودن زیررده، اول باید یک <a class="underline" href="{% url 'pedigree:lookup_create' 'breeds' %}">نژاد</a> تعریف کنید.</p>{% endif %}
+{% endif %}
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+  {% for i in items %}<tr class="hover:bg-steel-50"><td class="p-3 font-medium {% if not i.is_active %}text-steel-400 line-through{% endif %}">{{ i.name }}</td>
+    <td class="p-3 text-xs text-steel-500">{% if slug == 'varieties' %}نژاد: {{ i.list_context }}{% endif %}</td>
+    <td class="p-3 text-steel-500" dir="ltr">{{ i.name_en }}</td>
+    <td class="p-3 text-xs text-steel-500">{% if slug == 'breeds' %}{{ i.n_varieties }} زیررده · {{ i.n_dogs }} سگ{% elif slug == 'varieties' %}{{ i.n_dogs }} سگ{% endif %}{% if not i.is_active %} · غیرفعال{% endif %}</td>
+    <td class="p-3"><span class="flex justify-end gap-4 text-xs">
+      {% if slug == 'breeds' %}<a class="text-steel-700 hover:underline" href="{% url 'pedigree:lookup_list' 'varieties' %}?breed={{ i.pk }}">زیررده‌ها</a>{% endif %}
+      <a class="text-steel-700 hover:underline" href="{% url 'pedigree:lookup_update' slug i.pk %}">ویرایش</a><a class="text-rose-700 hover:underline" href="{% url 'pedigree:lookup_delete' slug i.pk %}">حذف</a></span></td></tr>
+  {% empty %}<tr><td class="p-8 text-center text-steel-500">موردی نیست.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

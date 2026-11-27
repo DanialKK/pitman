@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}سگ‌ها{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">سگ‌ها <span class="text-base font-normal text-steel-500">({{ paginator.count }})</span></h1>
+  {% if user.is_editor %}<a href="{% url 'pedigree:dog_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} ثبت سگ جدید</a>{% endif %}
+</div>
+<form method="get" class="mb-6 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div class="lg:col-span-2">{% with field=filter_form.q %}{% include "partials/field.html" %}{% endwith %}</div>
+  {% with field=filter_form.sex %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.status %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.breed %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.variety %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.role %}{% include "partials/field.html" %}{% endwith %}
+  <div class="sm:col-span-2 lg:col-span-5 flex gap-2">
+    <button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">اعمال فیلتر</button>
+    <a href="{% url 'pedigree:dog_list' %}" class="rounded-lg border border-steel-200 px-4 py-2 text-sm hover:bg-steel-50">پاک کردن</a>
+  </div>
+</form>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {% for dog in dogs %}
+  {% include "pedigree/_dog_card.html" %}
+  {% empty %}
+  <div class="col-span-full rounded-xl bg-white p-10 text-center text-steel-500">سگی پیدا نشد. {% if user.is_editor %}<a class="text-steel-700 underline" href="{% url 'pedigree:dog_create' %}">اولین سگ را ثبت کنید.</a>{% endif %}</div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

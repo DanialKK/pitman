@@ -1,0 +1,7 @@
+{# پارامترها: resource، obj، dog #}
+{% if user.is_editor %}
+<span class="flex gap-3 text-xs">
+  <a class="text-steel-600 hover:underline" href="{% url 'pedigree:child_edit' dog.pk resource obj.pk %}">ویرایش</a>
+  <a class="text-rose-700 hover:underline" href="{% url 'pedigree:child_delete' dog.pk resource obj.pk %}">حذف</a>
+</span>
+{% endif %}

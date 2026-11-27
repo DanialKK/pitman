@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load core_tags humanize %}
+{% block title %}{{ person.full_name }}{% endblock %}
+{% block content %}
+<a href="{% url 'pedigree:person_list' %}" class="text-sm text-steel-600 hover:underline">‹ سرپرست‌ها</a>
+<div class="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">{{ person.full_name }}</h1>
+  <div class="flex gap-2 text-sm">{% if user.is_editor %}<a class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50" href="{% url 'pedigree:person_update' person.pk %}">ویرایش</a>{% endif %}
+  {% if user.is_panel_admin %}<a class="rounded-lg border border-rose-200 px-4 py-2 text-rose-700 hover:bg-rose-50" href="{% url 'pedigree:person_delete' person.pk %}">حذف</a>{% endif %}</div></div>
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-6 text-sm shadow-sm sm:grid-cols-3">
+  <div><div class="text-steel-500">تلفن</div><span dir="ltr">{{ person.phone|default:"—" }}</span></div>
+  <div><div class="text-steel-500">شهر</div>{{ person.city|default:"—" }}</div>
+  <div><div class="text-steel-500">آدرس</div>{{ person.address|default:"—" }}</div>
+  {% if person.notes %}<p class="whitespace-pre-line sm:col-span-3">{{ person.notes }}</p>{% endif %}
+</section>
+<section class="rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-3 text-lg font-bold">سگ‌ها</h2>
+  <ul class="divide-y divide-steel-100 text-sm">
+  {% for o in ownerships %}<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+    <a class="font-medium hover:underline" href="{{ o.dog.get_absolute_url }}">{{ o.dog.name }}</a>
+    <span class="text-steel-500">{{ o.get_kind_display }} · {{ o.from_date|jalali }}{% if o.to_date %} تا {{ o.to_date|jalali }}{% else %} · فعلی{% endif %}{% if o.price %} · {{ o.price|floatformat:0|intcomma }} تومان{% endif %}</span></li>
+  {% empty %}<li class="py-3 text-steel-500">سگی ثبت نشده است.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

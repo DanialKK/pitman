@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}آپلود عکس و فیلم{% endblock %}
+{% block content %}
+<a href="{{ dog.get_absolute_url }}#media" class="text-sm text-steel-600 hover:underline">‹ {{ dog.name }}</a>
+<h1 class="mb-1 text-2xl font-bold">آپلود عکس و فیلم — {{ dog.name }}</h1>
+<p class="mb-6 text-sm text-steel-500">محل ذخیره‌سازی فعلی: <b>{{ storage_label }}</b>
+  · حداکثر حجم: عکس {{ max_image_mb }} مگابایت، فیلم {{ max_video_mb }} مگابایت</p>
+<form method="post" enctype="multipart/form-data" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+  {% csrf_token %}{% include "partials/form_errors.html" %}
+  {% with field=form.files %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=form.links %}{% include "partials/field.html" %}{% endwith %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% with field=form.caption %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.taken_on %}{% include "partials/field.html" %}{% endwith %}
+  </div>
+  <p class="text-xs text-steel-500">نوع (عکس/فیلم) خودکار از روی فایل یا لینک تشخیص داده می‌شود. اگر سگ عکس اصلی نداشته باشد، اولین عکس عکس اصلی می‌شود.</p>
+  <div class="flex gap-3">
+    <button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
+    <a href="{{ dog.get_absolute_url }}#media" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a>
+  </div>
+</form>
+{% endblock %}

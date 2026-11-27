@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# محلی / محرمانه
+.env
+db.sqlite3
+media/
+staticfiles/
+
+# Node / Tailwind (خروجی build با `tailwind build` ساخته می‌شود)
+node_modules/
+theme/static/css/dist/
+
+# سیستم‌عامل و ادیتور
+.DS_Store
+.idea/
+.vscode/
+*.rej
+*.orig
+*.patch

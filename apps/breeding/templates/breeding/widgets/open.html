@@ -1,0 +1,14 @@
+{% load core_tags %}
+<section class="rounded-xl bg-white p-5 shadow-sm lg:col-span-2">
+  <div class="mb-3 flex items-center justify-between"><h2 class="font-bold">جفت‌گیری‌های در انتظار نتیجه</h2>
+    <a class="text-xs text-steel-600 underline" href="{% url 'breeding:mating_list' %}">همه</a></div>
+  <ul class="divide-y divide-steel-100 text-sm">
+    {% for m in matings %}
+    <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+      <a href="{{ m.get_absolute_url }}" class="hover:underline">{{ m.sire.display_name }} × {{ m.dam.display_name }}</a>
+      <span class="text-steel-500">{{ m.get_status_display }} · زایمان احتمالی {{ m.expected_due|jalali }}
+        <b class="{% if m.days_left < 0 %}text-rose-700{% elif m.days_left <= 7 %}text-brass-600{% endif %}">({% if m.days_left < 0 %}{{ m.days_left|cut:"-" }} روز گذشته{% else %}{{ m.days_left }} روز دیگر{% endif %})</b></span>
+    </li>
+    {% empty %}<li class="py-4 text-steel-500">جفت‌گیری بازی ثبت نشده است.</li>{% endfor %}
+  </ul>
+</section>

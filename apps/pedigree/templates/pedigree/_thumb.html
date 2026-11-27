@@ -1,0 +1,4 @@
+{% with photo=dog.cover_photo %}
+{% if photo %}<img src="{{ photo.preview_url }}" alt="{{ dog.name }}" loading="lazy" class="{{ size|default:'h-12 w-12' }} shrink-0 rounded-lg object-cover bg-steel-100">
+{% else %}<span class="{{ size|default:'h-12 w-12' }} flex shrink-0 items-center justify-center rounded-lg bg-steel-100 text-steel-400">{% load core_tags %}{% icon "paw" "h-1/2 w-1/2" %}</span>{% endif %}
+{% endwith %}

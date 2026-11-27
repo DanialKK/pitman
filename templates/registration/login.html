@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}ورود{% endblock %}
+{% block anon %}
+<div class="flex min-h-screen items-center justify-center bg-ink-900 p-4">
+  <form method="post" class="w-full max-w-sm space-y-5 rounded-2xl bg-white p-8 shadow-xl">
+    {% csrf_token %}
+    <div>
+      <h1 class="text-xl font-bold">ورود به پنل شجره‌نامه</h1>
+      <p class="mt-1 text-sm text-steel-500">پیت من</p>
+    </div>
+    {% if form.errors %}<p class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">نام کاربری یا گذرواژه درست نیست.</p>{% endif %}
+    <label class="block text-sm text-steel-700">نام کاربری
+      <input name="username" autofocus autocomplete="username" dir="ltr" class="mt-1 block w-full rounded-lg border border-steel-200 px-3 py-2 focus:border-steel-500 focus:outline-none focus:ring-2 focus:ring-steel-200">
+    </label>
+    <label class="block text-sm text-steel-700">گذرواژه
+      <input type="password" name="password" autocomplete="current-password" dir="ltr" class="mt-1 block w-full rounded-lg border border-steel-200 px-3 py-2 focus:border-steel-500 focus:outline-none focus:ring-2 focus:ring-steel-200">
+    </label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="w-full rounded-lg bg-steel-700 py-2.5 font-medium text-white hover:bg-steel-800">ورود</button>
+  </form>
+</div>
+{% endblock %}

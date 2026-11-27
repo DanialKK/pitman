@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}اخلاق {{ dog.name }}{% endblock %}
+{% block content %}
+<a href="{{ dog.get_absolute_url }}#temperament" class="text-sm text-steel-600 hover:underline">‹ {{ dog.name }}</a>
+<h1 class="mb-1 text-2xl font-bold">پروفایل اخلاق و شخصیت — {{ dog.name }}</h1>
+<p class="mb-6 text-sm text-steel-500">امتیازها از ۱ (خیلی کم) تا ۵ (خیلی زیاد). فقط مواردی را پر کنید که ارزیابی کرده‌اید.</p>
+<form method="post" class="space-y-6">
+  {% csrf_token %}{% include "partials/form_errors.html" %}
+  <section class="rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-4 font-bold">امتیازها</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{% for field in rating_fields %}{% include "partials/field.html" %}{% endfor %}</div>
+  </section>
+  <section class="rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-4 font-bold">شخصیت و علاقه‌ها</h2>
+    <div class="mb-4 grid gap-6 md:grid-cols-2">
+      <div><p class="mb-2 text-sm font-medium text-steel-700">برچسب‌های شخصیت</p><div class="grid grid-cols-2 gap-2 text-sm">{% for c in form.personality_tags %}<label class="flex items-center gap-2">{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}</div>
+        {% if user.is_panel_admin %}<a class="mt-2 inline-block text-xs underline" href="{% url 'pedigree:lookup_create' 'personality-tags' %}?next={{ request.get_full_path|urlencode }}">+ برچسب جدید</a>{% endif %}</div>
+      <div><p class="mb-2 text-sm font-medium text-steel-700">علاقه‌مندی‌ها</p><div class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">{% for c in form.interests %}<label class="flex items-center gap-2">{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}</div>
+        {% if user.is_panel_admin %}<a class="mt-2 inline-block text-xs underline" href="{% url 'pedigree:lookup_create' 'interests' %}?next={{ request.get_full_path|urlencode }}">+ علاقه‌مندی جدید</a>{% endif %}</div>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      {% with field=form.personality_summary %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.likes %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.dislikes_triggers %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.training_notes %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.behavior_notes %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.incident_log %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+  </section>
+  <section class="rounded-xl bg-white p-6 shadow-sm"><div class="grid gap-4 sm:grid-cols-2">
+    {% with field=form.last_assessed_on %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.assessed_by %}{% include "partials/field.html" %}{% endwith %}
+  </div></section>
+  <div class="flex gap-3"><button class="rounded-lg bg-steel-700 px-6 py-2.5 font-medium text-white hover:bg-steel-800">ذخیره</button>
+  <a href="{{ dog.get_absolute_url }}#temperament" class="rounded-lg border border-steel-200 bg-white px-6 py-2.5 hover:bg-steel-50">انصراف</a></div>
+</form>
+{% endblock %}

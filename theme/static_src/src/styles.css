@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Tailwind همهٔ فایل‌های html/py/js پروژه را برای یافتن کلاس‌ها می‌خواند */
+@source "../../../**/*.{html,py,js}";
+
+/* فونت وزیرمتن (OFL) — به‌صورت لوکال، بدون وابستگی به CDN */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../../fonts/Vazirmatn-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/*
+  توکن‌های طراحی:
+  ink   = زمینهٔ تیرهٔ منو (سربی)
+  steel = آبی-خاکستری («بلونوز») برای عمل‌ها و سطوح
+  brass = برنج، فقط برای تأکید (سگ اصلی در شجره، منوی فعال)
+*/
+@theme {
+  --font-sans: "Vazirmatn", Tahoma, ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-900: #12161c;
+  --color-ink-800: #1b222b;
+  --color-ink-700: #27303c;
+
+  --color-steel-50: #f3f5f8;
+  --color-steel-100: #e4e9ef;
+  --color-steel-200: #c9d3de;
+  --color-steel-300: #a3b3c4;
+  --color-steel-400: #7890a8;
+  --color-steel-500: #55708b;
+  --color-steel-600: #435a73;
+  --color-steel-700: #37495d;
+  --color-steel-800: #2b3a4b;
+  --color-steel-900: #202b38;
+
+  --color-brass-100: #f6ecd8;
+  --color-brass-500: #b9822c;
+  --color-brass-600: #8f621a;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brass-500);
+    outline-offset: 2px;
+  }
+  select { background-color: #fff; }
+}
+
+@media print {
+  aside, nav { display: none !important; }
+  main { margin: 0 !important; }
+  body { background: #fff; }
+}

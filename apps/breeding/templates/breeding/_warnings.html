@@ -1,0 +1,7 @@
+{% if warnings %}
+<ul class="space-y-2 text-sm">
+  {% for w in warnings %}
+  <li class="rounded-lg border px-3 py-2 {% if w.level == 'danger' %}border-rose-200 bg-rose-50 text-rose-900{% elif w.level == 'warn' %}border-brass-500/40 bg-brass-100 text-brass-600{% else %}border-steel-200 bg-steel-50 text-steel-700{% endif %}">{{ w.text }}</li>
+  {% endfor %}
+</ul>
+{% else %}<p class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">هشدار خاصی پیدا نشد.</p>{% endif %}

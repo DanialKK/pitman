@@ -1,0 +1,19 @@
+{# پارامترها: cells، generations، total_rows، compact #}
+<div class="overflow-x-auto">
+<div class="grid gap-2" dir="ltr" style="grid-template-columns: repeat({{ generations|add:1 }}, minmax({% if compact %}7rem{% else %}11rem{% endif %}, 1fr)); grid-template-rows: repeat({{ total_rows }}, minmax({% if compact %}2.6rem{% else %}3.4rem{% endif %}, auto));">
+  {% for c in cells %}
+  <div class="flex" style="grid-column: {{ c.generation|add:1 }}; grid-row: {{ c.row_start }} / span {{ c.row_span }};">
+    {% if c.dog %}
+    <a href="{% url 'pedigree:pedigree' c.dog.pk %}" dir="rtl" title="{{ c.dog.name }}"
+       class="my-auto w-full rounded-lg border px-3 py-2 text-sm leading-tight hover:shadow-md
+       {% if c.generation == 0 %}border-brass-500 bg-brass-100 border-2{% elif c.dog.sex == 'M' %}border-steel-300 bg-steel-100{% else %}border-rose-200 bg-rose-50{% endif %}">
+      <span class="block truncate font-medium">{{ c.dog.name }}</span>
+      <span class="block truncate text-xs text-steel-500">{{ c.dog.variety|default:c.dog.breed|default:"" }}</span>
+    </a>
+    {% else %}
+    <div dir="rtl" class="my-auto w-full rounded-lg border border-dashed border-steel-300 px-3 py-2 text-xs text-steel-400">نامشخص</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+</div>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}سرپرست‌ها{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">سرپرست‌ها <span class="text-base font-normal text-steel-500">({{ paginator.count }})</span></h1>
+  {% if user.is_editor %}<a href="{% url 'pedigree:person_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} سرپرست جدید</a>{% endif %}</div>
+<form method="get" class="mb-6 flex max-w-md gap-2"><input name="q" value="{{ q }}" placeholder="نام، تلفن یا شهر" class="block w-full rounded-lg border border-steel-200 bg-white px-3 py-2 text-sm"><button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">جستجو</button></form>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm">
+  <thead class="bg-steel-50 text-steel-600"><tr><th class="p-3 text-start">نام</th><th class="p-3 text-start">تلفن</th><th class="p-3 text-start">شهر</th><th class="p-3 text-start">سگ‌های فعلی</th></tr></thead>
+  <tbody class="divide-y divide-steel-100">{% for p in people %}<tr class="hover:bg-steel-50"><td class="p-3"><a class="font-medium hover:underline" href="{% url 'pedigree:person_detail' p.pk %}">{{ p.full_name }}</a></td><td class="p-3" dir="ltr">{{ p.phone }}</td><td class="p-3">{{ p.city }}</td><td class="p-3">{{ p.dog_count }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="p-8 text-center text-steel-500">سرپرستی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

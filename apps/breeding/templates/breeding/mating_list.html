@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}جفت‌گیری‌ها{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">جفت‌گیری‌ها</h1>
+  <div class="flex gap-2 text-sm">
+    <a class="rounded-lg border border-steel-200 bg-white px-4 py-2 hover:bg-steel-50" href="{% url 'breeding:mating_check' %}">بررسی جفت‌گیری فرضی</a>
+    {% if user.is_editor %}<a class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 font-medium text-white hover:bg-steel-800" href="{% url 'breeding:mating_create' %}">{% icon "plus" "h-4 w-4" %} ثبت جفت‌گیری</a>{% endif %}</div></div>
+<form method="get" class="mb-6 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-3">
+  {% with field=filter_form.q %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.status %}{% include "partials/field.html" %}{% endwith %}
+  <div class="flex items-end gap-2"><button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">فیلتر</button>
+    <a href="{% url 'breeding:mating_list' %}" class="rounded-lg border border-steel-200 px-4 py-2 text-sm hover:bg-steel-50">پاک کردن</a></div>
+</form>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm">
+  <thead class="bg-steel-50 text-steel-600"><tr><th class="p-3 text-start">تاریخ</th><th class="p-3 text-start">نر</th><th class="p-3 text-start">ماده</th><th class="p-3 text-start">روش</th><th class="p-3 text-start">نتیجه</th><th class="p-3 text-start">زایمان احتمالی</th></tr></thead>
+  <tbody class="divide-y divide-steel-100">
+  {% for m in matings %}<tr class="hover:bg-steel-50">
+    <td class="p-3"><a class="font-medium hover:underline" href="{{ m.get_absolute_url }}">{{ m.mated_on|jalali }}</a></td>
+    <td class="p-3">{{ m.sire.display_name }}</td><td class="p-3">{{ m.dam.display_name }}</td><td class="p-3">{{ m.get_method_display }}</td>
+    <td class="p-3"><span class="rounded-full px-2 py-0.5 text-xs {% if m.status == 'litter' %}bg-emerald-50 text-emerald-800{% elif m.status == 'not_pregnant' or m.status == 'miscarriage' %}bg-rose-50 text-rose-800{% else %}bg-brass-100 text-brass-600{% endif %}">{{ m.get_status_display }}</span></td>
+    <td class="p-3 text-steel-500">{% if m.is_open %}{{ m.expected_due|jalali }}{% elif m.litter %}<a class="underline" href="{{ m.litter.get_absolute_url }}">{{ m.litter.code }}</a>{% else %}—{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="p-8 text-center text-steel-500">جفت‌گیری‌ای ثبت نشده است.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

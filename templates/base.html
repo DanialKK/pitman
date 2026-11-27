@@ -1,0 +1,52 @@
+{% load static tailwind_tags core_tags %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}پنل{% endblock %} — {% if kennel %}{{ kennel.name }}{% else %}پیت من{% endif %}</title>
+  {% tailwind_css %}
+</head>
+<body class="bg-steel-50 font-sans text-ink-900 antialiased">
+{% if user.is_authenticated %}
+<div class="min-h-screen lg:flex">
+  <aside class="bg-ink-900 text-steel-100 lg:fixed lg:inset-y-0 lg:w-60 lg:flex lg:flex-col">
+    <div class="flex items-center justify-between px-5 py-4 lg:py-6">
+      <a href="{% url 'core:dashboard' %}" class="block">
+        <span class="block text-lg font-bold text-white">{{ kennel.name }}</span>
+        <span class="block text-xs text-steel-300" dir="ltr">{{ kennel.name_en }} · شجره‌نامه</span>
+      </a>
+    </div>
+    <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0" aria-label="منوی اصلی">
+      {% for item in nav_items %}
+      <a href="{{ item.url }}"
+         class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm {% if item.active %}bg-ink-700 text-white border-e-4 border-brass-500{% else %}text-steel-200 hover:bg-ink-800 border-e-4 border-transparent{% endif %}">
+        {% icon item.icon "h-5 w-5 shrink-0" %}<span>{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="hidden border-t border-ink-700 p-4 text-sm lg:block">
+      <div class="text-white">{{ user.get_full_name|default:user.username }}</div>
+      <div class="mb-2 text-xs text-steel-300">{{ user.get_role_display }}</div>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+        <button class="inline-flex items-center gap-2 text-steel-300 hover:text-white">{% icon "out" "h-4 w-4" %} خروج</button>
+      </form>
+    </div>
+  </aside>
+  <main class="min-w-0 flex-1 lg:ms-60">
+    <div class="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+      {% if messages %}
+      <div class="mb-4 space-y-2" role="status">
+        {% for m in messages %}
+        <div class="rounded-lg px-4 py-3 text-sm {% if m.tags == 'error' %}bg-rose-50 text-rose-800 border border-rose-200{% else %}bg-emerald-50 text-emerald-800 border border-emerald-200{% endif %}">{{ m }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+{% block anon %}{% endblock %}
+{% endif %}
+</body>
+</html>

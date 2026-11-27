@@ -1,0 +1,13 @@
+{% load core_tags %}
+<section class="rounded-xl bg-white p-5 shadow-sm">
+  <h2 class="mb-3 font-bold">آخرین سگ‌های ثبت‌شده</h2>
+  <ul class="divide-y divide-steel-100">
+    {% for dog in dogs %}
+    <li><a href="{{ dog.get_absolute_url }}" class="flex items-center gap-3 py-2 hover:bg-steel-50">
+      {% include "pedigree/_thumb.html" with dog=dog size="h-10 w-10" %}
+      <span class="flex-1"><span class="block text-sm font-medium">{{ dog.name }}</span><span class="block text-xs text-steel-500">{{ dog.get_sex_display }} · {{ dog.variety|default:dog.breed|default:"نژاد نامشخص" }}</span></span>
+      <span class="text-xs text-steel-400">{{ dog.birth_date|jalali }}</span>
+    </a></li>
+    {% empty %}<li class="py-4 text-sm text-steel-500">هنوز سگی ثبت نشده است.</li>{% endfor %}
+  </ul>
+</section>

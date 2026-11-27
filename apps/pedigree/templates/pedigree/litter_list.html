@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}زایمان‌ها{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">زایمان‌ها</h1>
+  {% if user.is_editor %}<a href="{% url 'pedigree:litter_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} ثبت زایمان</a>{% endif %}</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm">
+  <thead class="bg-steel-50 text-start text-steel-600"><tr><th class="p-3 text-start">کد</th><th class="p-3 text-start">پدر</th><th class="p-3 text-start">مادر</th><th class="p-3 text-start">تاریخ زایمان</th><th class="p-3 text-start">توله‌ها</th></tr></thead>
+  <tbody class="divide-y divide-steel-100">
+  {% for l in litters %}<tr class="hover:bg-steel-50"><td class="p-3"><a class="font-medium hover:underline" href="{{ l.get_absolute_url }}">{{ l.code }}</a></td><td class="p-3">{{ l.sire.name }}</td><td class="p-3">{{ l.dam.name }}</td><td class="p-3">{{ l.birth_date|jalali }}</td><td class="p-3">{{ l.puppies.all|length }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="p-8 text-center text-steel-500">زایمانی ثبت نشده است.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

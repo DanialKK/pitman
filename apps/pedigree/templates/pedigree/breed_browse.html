@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}نژادها{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">نژادها</h1>
+  {% if user.is_panel_admin %}<a href="{% url 'pedigree:lookup_index' %}" class="text-sm text-steel-600 underline">مدیریت نژادها و زیررده‌ها</a>{% endif %}
+</div>
+<div class="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+  <aside class="space-y-2 lg:self-start" aria-label="درخت نژادها">
+    {% for node in tree %}
+    <details class="rounded-xl bg-white shadow-sm" {% if node.is_open %}open{% endif %}>
+      <summary class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-4 py-3 {% if node.is_open and not selected_variety and not variety_none %}bg-steel-100{% endif %}">
+        <a href="?breed={{ node.breed.pk }}" class="font-medium hover:underline">{{ node.breed.name }}</a>
+        <span class="rounded-full bg-steel-100 px-2 py-0.5 text-xs text-steel-600">{{ node.breed.dog_count }}</span>
+      </summary>
+      <ul class="border-t border-steel-100 px-2 py-2 text-sm">
+        {% for v in node.varieties %}
+        <li><a href="?breed={{ node.breed.pk }}&variety={{ v.pk }}" class="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-steel-50 {% if selected_variety.pk == v.pk %}bg-steel-700 text-white hover:bg-steel-700{% endif %} {% if not v.is_active %}opacity-60{% endif %}">
+          <span>{{ v.name }}</span><span class="text-xs {% if selected_variety.pk == v.pk %}text-steel-100{% else %}text-steel-500{% endif %}">{{ v.dog_count }}</span></a></li>
+        {% empty %}<li class="px-3 py-2 text-xs text-steel-500">زیرردهٔ تعریف‌شده‌ای ندارد.</li>{% endfor %}
+        {% if node.no_variety_count %}
+        <li><a href="?breed={{ node.breed.pk }}&variety=none" class="flex items-center justify-between rounded-lg px-3 py-2 text-steel-600 hover:bg-steel-50 {% if node.is_open and variety_none %}bg-steel-100{% endif %}"><span>بدون زیررده</span><span class="text-xs text-steel-500">{{ node.no_variety_count }}</span></a></li>
+        {% endif %}
+      </ul>
+    </details>
+    {% empty %}
+    <p class="rounded-xl bg-white p-5 text-sm text-steel-500 shadow-sm">هنوز نژادی تعریف نشده است.{% if user.is_panel_admin %} <a class="underline" href="{% url 'pedigree:lookup_create' 'breeds' %}">افزودن نژاد</a>{% endif %}</p>
+    {% endfor %}
+    {% if no_breed_count %}
+    <a href="?breed=none" class="flex items-center justify-between rounded-xl bg-white px-4 py-3 text-sm shadow-sm hover:bg-steel-50 {% if selected_none %}ring-2 ring-steel-500{% endif %}"><span>بدون نژاد</span><span class="rounded-full bg-steel-100 px-2 py-0.5 text-xs text-steel-600">{{ no_breed_count }}</span></a>
+    {% endif %}
+  </aside>
+
+  <section class="min-w-0">
+    {% if has_selection %}
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-sm text-steel-500">{% if selected_none %}بدون نژاد{% else %}<a class="hover:underline" href="?breed={{ selected_breed.pk }}">{{ selected_breed.name }}</a>{% if selected_variety %} › {{ selected_variety.name }}{% elif variety_none %} › بدون زیررده{% endif %}{% endif %}</p>
+        <h2 class="text-xl font-bold">{{ paginator.count }} سگ</h2>
+      </div>
+      <form method="get" class="flex flex-wrap gap-2 text-sm">
+        <input type="hidden" name="breed" value="{% if selected_none %}none{% else %}{{ selected_breed.pk }}{% endif %}">
+        {% if selected_variety %}<input type="hidden" name="variety" value="{{ selected_variety.pk }}">{% elif variety_none %}<input type="hidden" name="variety" value="none">{% endif %}
+        <input name="q" value="{{ q }}" placeholder="جستجوی نام یا میکروچیپ" class="rounded-lg border border-steel-200 bg-white px-3 py-2">
+        <select name="status" class="rounded-lg border border-steel-200 bg-white px-3 py-2"><option value="">همهٔ وضعیت‌ها</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        <button class="rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800">فیلتر</button>
+      </form>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% for dog in dogs %}{% include "pedigree/_dog_card.html" %}
+      {% empty %}<div class="col-span-full rounded-xl bg-white p-10 text-center text-steel-500">سگی در این دسته نیست.</div>{% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    {% else %}
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <h2 class="mb-1 text-lg font-bold">یک نژاد یا زیررده را انتخاب کنید</h2>
+      <p class="mb-5 text-sm text-steel-500">با باز کردن هر نژاد، زیررده‌هایش را می‌بینید؛ با انتخاب هرکدام، سگ‌های مربوطش نمایش داده می‌شوند.</p>
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {% for node in tree %}<a href="?breed={{ node.breed.pk }}" class="rounded-lg bg-steel-50 p-4 hover:bg-steel-100"><div class="font-bold">{{ node.breed.name }}</div><div class="mt-1 text-sm text-steel-500">{{ node.varieties|length }} زیررده · {{ node.breed.dog_count }} سگ</div></a>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

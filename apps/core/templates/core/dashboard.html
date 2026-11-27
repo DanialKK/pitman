@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">داشبورد</h1>
+  {% if user.is_editor %}<a href="{% url 'pedigree:dog_create' %}" class="rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">ثبت سگ جدید</a>{% endif %}
+</div>
+<div class="grid gap-6 lg:grid-cols-2">
+  {% for w in widgets %}{% include w.template with ctx=w.context stats=w.context.stats dogs=w.context.dogs events=w.context.events today=w.context.today %}{% endfor %}
+</div>
+{% endblock %}

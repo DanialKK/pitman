@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}زایمان {{ litter.code }}{% endblock %}
+{% block content %}
+<a href="{% url 'pedigree:litter_list' %}" class="text-sm text-steel-600 hover:underline">‹ زایمان‌ها</a>
+<div class="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">زایمان {{ litter.code }}</h1>
+  <div class="flex gap-2 text-sm">{% if user.is_editor %}<a class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50" href="{% url 'pedigree:litter_update' litter.pk %}">ویرایش</a>
+    <a class="rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800" href="{% url 'pedigree:dog_create' %}?litter={{ litter.pk }}">+ ثبت توله</a>{% endif %}
+    {% if user.is_panel_admin %}<a class="rounded-lg border border-rose-200 px-4 py-2 text-rose-700 hover:bg-rose-50" href="{% url 'pedigree:litter_delete' litter.pk %}">حذف</a>{% endif %}</div>
+</div>
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-6 text-sm shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div><div class="text-steel-500">پدر</div><a class="font-medium hover:underline" href="{{ litter.sire.get_absolute_url }}">{{ litter.sire.name }}</a></div>
+  <div><div class="text-steel-500">مادر</div><a class="font-medium hover:underline" href="{{ litter.dam.get_absolute_url }}">{{ litter.dam.name }}</a></div>
+  <div><div class="text-steel-500">تاریخ جفت‌گیری / زایمان</div>{{ litter.mating_date|jalali }} / {{ litter.birth_date|jalali }}</div>
+  <div><div class="text-steel-500">COI توله‌ها</div><b>{{ coi }}</b></div>
+  <div><div class="text-steel-500">زنده / مرده‌متولد</div>{{ litter.born_alive|default:"—" }} / {{ litter.stillborn }}</div>
+</section>
+<section class="rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-3 text-lg font-bold">توله‌ها</h2>
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  {% for d in litter.puppies.all %}<a href="{{ d.get_absolute_url }}" class="flex items-center gap-3 rounded-lg bg-steel-50 p-3 hover:bg-steel-100">{% include "pedigree/_thumb.html" with dog=d size="h-12 w-12" %}<span><span class="block font-medium">{{ d.name }}</span><span class="text-xs text-steel-500">{{ d.get_sex_display }} · {{ d.get_status_display }}</span></span></a>
+  {% empty %}<p class="text-sm text-steel-500">هنوز توله‌ای برای این زایمان ثبت نشده.</p>{% endfor %}</div>
+</section>
+{% endblock %}
