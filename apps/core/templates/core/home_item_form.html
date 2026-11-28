@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ item_label }}{% endblock %}
+{% block content %}
+<a href="{{ cancel_url }}" class="text-sm text-steel-600 hover:underline">‹ تنظیمات مجموعه</a>
+<h1 class="mb-1 mt-2 text-2xl font-bold">{% if object %}ویرایش{% else %}افزودن{% endif %} {{ item_label }}</h1>
+{% if has_upload %}<p class="mb-6 text-sm text-steel-500">محل ذخیرهٔ عکس آپلودی: <b>{{ storage_label }}</b></p>{% else %}<div class="mb-6"></div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+  {% csrf_token %}{% include "partials/form_errors.html" %}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <div class="flex gap-3"><button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
+  <a href="{{ cancel_url }}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a></div>
+</form>
+{% endblock %}

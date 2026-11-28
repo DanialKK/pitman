@@ -1,10 +1,55 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load core_tags %}
 {% block title %}تنظیمات مجموعه{% endblock %}
 {% block content %}
-<h1 class="mb-6 text-2xl font-bold">تنظیمات مجموعه</h1>
-<form method="post" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">تنظیمات مجموعه</h1>
+  <a href="{% url 'core:home' %}" target="_blank" rel="noopener" class="text-sm text-steel-600 underline">مشاهدهٔ صفحهٔ اصلی</a>
+</div>
+
+<form method="post" class="mb-10 max-w-3xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
   {% csrf_token %}{% include "partials/form_errors.html" %}
-  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% with field=form.name %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.name_en %}{% include "partials/field.html" %}{% endwith %}
+  </div>
+  {% with field=form.short_description %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=form.full_description %}{% include "partials/field.html" %}{% endwith %}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {% with field=form.phone %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.logo_url %}{% include "partials/field.html" %}{% endwith %}
+  </div>
+  {% with field=form.address %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=form.default_generations %}{% include "partials/field.html" %}{% endwith %}
   <button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
 </form>
+
+<section id="counters" class="mb-10 max-w-3xl">
+  <div class="mb-3 flex items-center justify-between">
+    <div><h2 class="text-lg font-bold">شمارنده‌های صفحهٔ اصلی</h2><p class="text-xs text-steel-500">عنوان و عدد، مثلاً «سگ‌ها ۱۲۰+»، «مربی‌ها ۸»، «رضایتمندی ۹۸٪».</p></div>
+    <a href="{% url 'core:counter_create' %}" class="inline-flex items-center gap-1 rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} شمارنده</a>
+  </div>
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+    {% for c in counters %}<tr class="hover:bg-steel-50">
+      <td class="p-3 font-medium {% if not c.is_active %}text-steel-400 line-through{% endif %}">{{ c.title }}</td>
+      <td class="p-3"><span dir="ltr">{{ c.number }}{{ c.suffix }}</span></td>
+      <td class="p-3 text-xs text-steel-500">ترتیب {{ c.sort_order }}{% if not c.is_active %} · مخفی{% endif %}</td>
+      <td class="p-3"><span class="flex justify-end gap-4 text-xs"><a class="text-steel-700 hover:underline" href="{% url 'core:counter_update' c.pk %}">ویرایش</a><a class="text-rose-700 hover:underline" href="{% url 'core:counter_delete' c.pk %}">حذف</a></span></td></tr>
+    {% empty %}<tr><td class="p-6 text-center text-steel-500">شمارنده‌ای نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section id="cards" class="max-w-3xl">
+  <div class="mb-3 flex items-center justify-between">
+    <div><h2 class="text-lg font-bold">کارت‌های صفحهٔ اصلی</h2><p class="text-xs text-steel-500">هر کارت یک عکس، عنوان و متن دارد؛ مثلاً «داگ واکر» یا «مشاوره».</p></div>
+    <a href="{% url 'core:card_create' %}" class="inline-flex items-center gap-1 rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} کارت</a>
+  </div>
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+    {% for c in cards %}<tr class="hover:bg-steel-50">
+      <td class="w-20 p-3">{% if c.display_image %}<img src="{{ c.display_image }}" alt="" class="h-12 w-16 rounded-lg object-cover">{% else %}<span class="flex h-12 w-16 items-center justify-center rounded-lg bg-steel-100 text-steel-400">{% icon "image" "h-5 w-5" %}</span>{% endif %}</td>
+      <td class="p-3"><div class="font-medium {% if not c.is_active %}text-steel-400 line-through{% endif %}">{{ c.title }}</div><div class="line-clamp-1 text-xs text-steel-500">{{ c.text }}</div></td>
+      <td class="p-3 text-xs text-steel-500">ترتیب {{ c.sort_order }}{% if not c.is_active %} · مخفی{% endif %}</td>
+      <td class="p-3"><span class="flex justify-end gap-4 text-xs"><a class="text-steel-700 hover:underline" href="{% url 'core:card_update' c.pk %}">ویرایش</a><a class="text-rose-700 hover:underline" href="{% url 'core:card_delete' c.pk %}">حذف</a></span></td></tr>
+    {% empty %}<tr><td class="p-6 text-center text-steel-500">کارتی نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
 {% endblock %}

@@ -18,6 +18,15 @@ def jalali(value, fmt="%Y/%m/%d"):
 
 
 @register.filter
+def commas(value):
+    """۱۲۰۰ -> 1,200 (ارقام لاتین؛ با شمارش‌گر جاوااسکریپت هماهنگ است)."""
+    try:
+        return f"{int(value):,}"
+    except (TypeError, ValueError):
+        return value
+
+
+@register.filter
 def getattribute(obj, name):
     return getattr(obj, name, "")
 

@@ -58,4 +58,22 @@ class Command(BaseCommand):
         if demodex:
             DogDisease.objects.create(dog=bella, disease=demodex, status="recovered", diagnosed_on=date(2022, 5, 1),
                                       resolved_on=date(2022, 9, 1))
+        # محتوای صفحهٔ اصلی (توضیحات، شمارنده‌ها، کارت‌ها)
+        from apps.core.models import HomeCard, HomeCounter, KennelSettings
+
+        ks = KennelSettings.load()
+        ks.short_description = ks.short_description or "پرورش، آموزش و مشاوره برای سگ‌های پیت‌بول با شجره‌نامهٔ مشخص."
+        ks.full_description = ks.full_description or (
+            "مجموعهٔ ما با هدف پرورش اصولی و سالم سگ‌های پیت‌بول فعالیت می‌کند.\n"
+            "همهٔ سگ‌ها شجره‌نامه، آزمایش سلامت و پروفایل اخلاقی دارند."
+        )
+        ks.save()
+        for i, (title, number, suffix) in enumerate([("سگ‌ها", 120, "+"), ("مربی‌ها", 8, ""), ("رضایتمندی", 98, "٪")]):
+            HomeCounter.objects.get_or_create(title=title, defaults={"number": number, "suffix": suffix, "sort_order": i})
+        for i, (title, text) in enumerate([
+            ("داگ واکر", "پیاده‌روی روزانهٔ ایمن و منظم برای سگ شما، با مربی آموزش‌دیده."),
+            ("مشاوره", "مشاورهٔ انتخاب توله، تغذیه، رفتار و برنامهٔ واکسن."),
+            ("آموزش فرمان", "آموزش فرمان‌های پایه و اجتماعی‌سازی سگ‌ها."),
+        ]):
+            HomeCard.objects.get_or_create(title=title, defaults={"text": text, "sort_order": i})
         self.stdout.write(self.style.SUCCESS("داده‌ی نمایشی ساخته شد."))

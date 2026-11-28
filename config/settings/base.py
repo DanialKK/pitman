@@ -39,6 +39,7 @@ LOCAL_APPS = [
     "apps.accounts",
     "apps.filestore",
     "apps.pedigree",
+    "apps.tutorials",
     # --- اسکلت اپ‌های بعدی (فعلاً بدون مدل) ---
     "apps.breeding",
     "apps.events",
@@ -99,7 +100,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:dashboard"
-LOGOUT_REDIRECT_URL = "accounts:login"
+LOGOUT_REDIRECT_URL = "core:home"
 
 # ---------------------------------------------------------------- i18n
 LANGUAGE_CODE = "fa"

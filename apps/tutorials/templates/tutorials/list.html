@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}آموزش{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">آموزش</h1>
+  {% if user.is_editor %}<a href="{% url 'tutorials:create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} مطلب جدید</a>{% endif %}
+</div>
+<form method="get" class="mb-6 flex max-w-md gap-2">
+  <input name="q" value="{{ q }}" placeholder="جستجو در عنوان و توضیح" class="block w-full rounded-lg border border-steel-200 bg-white px-3 py-2 text-sm">
+  <button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">جستجو</button>
+</form>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  {% for t in tutorials %}
+  <a href="{{ t.get_absolute_url }}" class="group flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-transparent hover:ring-steel-300">
+    <div class="relative aspect-video bg-steel-100">
+      {% if t.thumbnail_url %}<img src="{{ t.thumbnail_url }}" alt="" loading="lazy" class="h-full w-full object-cover">
+      {% else %}<div class="flex h-full w-full items-center justify-center text-steel-400">{% icon "video" "h-12 w-12" %}</div>{% endif %}
+      <span class="absolute bottom-2 end-2 flex h-9 w-9 items-center justify-center rounded-full bg-ink-900/80 text-white">{% icon "video" "h-4 w-4" %}</span>
+      {% if not t.is_published %}<span class="absolute start-2 top-2 rounded-full bg-brass-100 px-2.5 py-0.5 text-xs text-brass-600">پیش‌نویس</span>{% endif %}
+    </div>
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <h2 class="font-bold group-hover:underline">{{ t.title }}</h2>
+      <p class="text-sm text-steel-600">{{ t.description|truncatewords:28 }}</p>
+      <span class="mt-auto pt-2 text-xs text-steel-400">{{ t.published_on|jalali }}</span>
+    </div>
+  </a>
+  {% empty %}
+  <div class="col-span-full rounded-xl bg-white p-10 text-center text-steel-500">مطلب آموزشی‌ای وجود ندارد.{% if user.is_editor %} <a class="underline" href="{% url 'tutorials:create' %}">اولین مطلب را بنویسید.</a>{% endif %}</div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

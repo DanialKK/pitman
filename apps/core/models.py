@@ -1,4 +1,12 @@
+import os
+import uuid
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+
+from apps.filestore.mixins import StoredFileMixin
+from apps.filestore.storage import get_media_storage
 
 
 class TimeStampedModel(models.Model):
@@ -18,6 +26,14 @@ class KennelSettings(models.Model):
     """
 
     name = models.CharField("نام مجموعه", max_length=120, default="پیت من")
+    short_description = models.CharField(
+        "توضیح کوتاه", max_length=300, blank=True,
+        help_text="یک یا دو جمله؛ بالای صفحهٔ اصلی و در توضیحات صفحه (meta) نمایش داده می‌شود.",
+    )
+    full_description = models.TextField(
+        "توضیح کامل", blank=True,
+        help_text="دربارهٔ مجموعه؛ در بخش «دربارهٔ ما» صفحهٔ اصلی نمایش داده می‌شود (خط‌ها حفظ می‌شوند).",
+    )
     name_en = models.CharField("نام انگلیسی", max_length=120, default="Pit Man", blank=True)
     phone = models.CharField("تلفن", max_length=30, blank=True)
     address = models.TextField("آدرس", blank=True)
@@ -44,3 +60,65 @@ class KennelSettings(models.Model):
     def load(cls) -> "KennelSettings":
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
+
+
+def card_upload_to(instance, filename):
+    return f"home/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class HomeCard(StoredFileMixin, TimeStampedModel):
+    """کارت صفحهٔ اصلی (مثلاً «داگ واکر»، «مشاوره»): عکس + عنوان + متن."""
+
+    STORED_FIELD = "image"
+
+    title = models.CharField("عنوان", max_length=120)
+    text = models.TextField("متن")
+    image = models.FileField("عکس (آپلود)", upload_to=card_upload_to, storage=get_media_storage,
+                             blank=True, max_length=300)
+    image_url = models.URLField("یا لینک عکس", max_length=1000, blank=True)
+    sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0, help_text="عدد کمتر، زودتر.")
+    is_active = models.BooleanField("نمایش داده شود", default=True)
+
+    class Meta:
+        verbose_name = "کارت صفحهٔ اصلی"
+        verbose_name_plural = "کارت‌های صفحهٔ اصلی"
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def display_image(self) -> str:
+        return self.stored_url or self.image_url
+
+    def clean(self):
+        if self.image and self.image_url:
+            raise ValidationError("یا عکس آپلود کنید یا لینک بدهید (نه هر دو).")
+        if self.image and not self.image._committed:
+            ext = os.path.splitext(self.image.name)[1].lower()
+            if ext not in IMAGE_EXT:
+                raise ValidationError({"image": f"پسوند عکس مجاز نیست. مجاز: {' '.join(IMAGE_EXT)}"})
+            limit = settings.MEDIA_MAX_IMAGE_MB
+            if self.image.size > limit * 1024 * 1024:
+                raise ValidationError({"image": f"حجم عکس بیشتر از {limit} مگابایت است."})
+
+
+class HomeCounter(TimeStampedModel):
+    """شمارنده‌ی صفحهٔ اصلی: عنوان + عدد (مثلاً «سگ‌ها» ۱۲۰+، «رضایتمندی» ۹۸٪)."""
+
+    title = models.CharField("عنوان", max_length=80)
+    number = models.PositiveIntegerField("عدد")
+    suffix = models.CharField("پسوند (اختیاری)", max_length=10, blank=True, help_text="مثلاً + یا ٪")
+    sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0, help_text="عدد کمتر، زودتر.")
+    is_active = models.BooleanField("نمایش داده شود", default=True)
+
+    class Meta:
+        verbose_name = "شمارنده‌ی صفحهٔ اصلی"
+        verbose_name_plural = "شمارنده‌های صفحهٔ اصلی"
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return f"{self.title}: {self.number}{self.suffix}"
