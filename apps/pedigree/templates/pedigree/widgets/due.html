@@ -1,11 +1,11 @@
 {% load core_tags %}
-<section class="rounded-xl bg-white p-5 shadow-sm">
-  <h2 class="mb-3 font-bold">موعدهای درمانی (۳۰ روز آینده)</h2>
-  <ul class="divide-y divide-steel-100 text-sm">
-    {% for e in events %}
-    <li class="flex items-center justify-between py-2">
-      <a href="{{ e.dog.get_absolute_url }}#health" class="hover:underline">{{ e.dog.display_name }} — {{ e.title }}</a>
-      <span class="{% if e.next_due < today %}text-rose-700 font-medium{% else %}text-steel-500{% endif %}">{{ e.next_due|jalali }}{% if e.next_due < today %} (گذشته){% endif %}</span>
+<section class="flex h-full flex-col rounded-xl bg-white p-5 shadow-sm">
+  <div class="mb-3"><h2 class="font-bold">موعدهای درمانی</h2><p class="text-xs text-steel-500">۳۰ روز آینده و عقب‌افتاده‌ها</p></div>
+  <ul class="min-h-0 flex-1 divide-y divide-steel-100 overflow-y-auto text-sm">
+    {% for e in ctx.events %}
+    <li class="flex items-center justify-between gap-3 py-2">
+      <a href="{{ e.dog.get_absolute_url }}#health" class="min-w-0 truncate hover:underline">{{ e.dog.display_name }} — {{ e.title }}</a>
+      <span class="shrink-0 {% if e.next_due < ctx.today %}font-medium text-rose-700{% else %}text-steel-500{% endif %}">{{ e.next_due|jalali }}{% if e.next_due < ctx.today %} (گذشته){% endif %}</span>
     </li>
     {% empty %}<li class="py-4 text-steel-500">موعد نزدیکی ثبت نشده است.</li>{% endfor %}
   </ul>

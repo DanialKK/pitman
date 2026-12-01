@@ -7,5 +7,6 @@
     <div class="truncate text-xs text-steel-500">{{ dog.variety|default:dog.breed|default:"نژاد نامشخص" }}</div>
     <span class="mt-2 inline-block rounded-full px-2 py-0.5 text-xs {% if dog.status == 'in_kennel' %}bg-emerald-50 text-emerald-800{% elif dog.status == 'deceased' %}bg-steel-100 text-steel-600{% elif dog.status == 'external' %}bg-brass-100 text-brass-600{% else %}bg-sky-50 text-sky-800{% endif %}">{{ dog.get_status_display }}</span>
     {% if dog.role %}<span class="mt-2 inline-block rounded-full bg-steel-100 px-2 py-0.5 text-xs text-steel-700">{{ dog.get_role_display }}</span>{% endif %}
+      {% if dog.is_for_sale %}<span class="mt-2 inline-block rounded-full bg-brass-100 px-2 py-0.5 text-xs text-brass-600">قابل فروش{% if dog.contact_button_enabled %} · دکمهٔ تماس{% endif %}</span>{% endif %}
   </div>
 </a>

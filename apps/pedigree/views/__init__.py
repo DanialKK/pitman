@@ -4,10 +4,10 @@ from .children import (  # noqa: F401
 )
 from .dogs import (  # noqa: F401
     DogCreateView, DogDeleteView, DogDetailView, DogListView, DogUpdateView,
-    PedigreeChartView, SetCoverView,
+    DogToggleView, PedigreeChartView, SalesListView, SetCoverView,
 )
 from .litters import (  # noqa: F401
-    LitterCreateView, LitterDeleteView, LitterDetailView, LitterListView, LitterUpdateView,
+    LitterCreateView, LitterDeleteView, LitterDetailView, LitterListView, LitterPuppiesView, LitterUpdateView,
 )
 from .people import (  # noqa: F401
     PersonCreateView, PersonDeleteView, PersonDetailView, PersonListView, PersonUpdateView,

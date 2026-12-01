@@ -16,6 +16,10 @@ def dog_list(params) -> "Dog.objects":
         qs = qs.filter(sex=params["sex"])
     if params.get("status"):
         qs = qs.filter(status=params["status"])
+    if params.get("sale") == "for_sale":
+        qs = qs.filter(for_sale=True)
+    elif params.get("sale") == "contact":
+        qs = qs.filter(for_sale=True, contact_button_enabled=True)
     if params.get("role"):
         qs = qs.filter(role=params["role"])
     if params.get("breed"):
@@ -53,3 +57,13 @@ def siblings(dog):
     if not q:
         return Dog.objects.none()
     return Dog.objects.filter(q).exclude(pk=dog.pk).order_by("birth_date", "name")
+
+
+def sales_dogs():
+    """سگ‌های قابل فروش مجموعه (توله‌ها و مولدها) برای صفحهٔ «قابل فروش»."""
+    return (
+        Dog.objects.for_sale()
+        .select_related("breed", "variety")
+        .prefetch_related(media_prefetch())
+        .order_by("name")
+    )

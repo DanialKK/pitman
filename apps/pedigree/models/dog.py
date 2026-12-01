@@ -12,6 +12,9 @@ class DogQuerySet(models.QuerySet):
     def in_kennel(self):
         return self.filter(status=Dog.Status.IN_KENNEL)
 
+    def for_sale(self):
+        return self.filter(for_sale=True, status=Dog.Status.IN_KENNEL)
+
     def ready_breeders(self):
         return self.filter(role=Dog.Role.BREEDER_READY)
 
@@ -89,6 +92,14 @@ class Dog(TimeStampedModel):
     role_note = models.CharField("توضیح کاربری", max_length=200, blank=True,
                                  help_text="مثلاً: در دوران شیردهی، منتظر آزمایش لگن، رزرو شده")
     neutered_on = models.DateField("تاریخ عقیم‌سازی", null=True, blank=True)
+    for_sale = models.BooleanField(
+        "قابل فروش", default=False,
+        help_text="برای توله و مولد. «توله — برای فروش» خودکار قابل فروش می‌شود.",
+    )
+    contact_button_enabled = models.BooleanField(
+        "نمایش دکمهٔ تماس در سایت", default=False,
+        help_text="فقط برای سگ قابل فروش؛ با فعال‌بودن، بازدیدکننده در سایت می‌تواند برای همین سگ پیام بدهد.",
+    )
     microchip = models.CharField("شماره میکروچیپ", max_length=20, unique=True, null=True, blank=True)
     tattoo = models.CharField("خال‌کوبی / پلاک", max_length=40, blank=True)
 
@@ -194,7 +205,12 @@ class Dog(TimeStampedModel):
 
     @property
     def is_for_sale(self):
-        return self.role == self.Role.PUPPY_FOR_SALE
+        return self.for_sale and self.status == self.Status.IN_KENNEL
+
+    @property
+    def show_contact_button(self):
+        """آیا در سایت برای این سگ دکمهٔ تماس نشان داده شود؟"""
+        return self.is_for_sale and self.contact_button_enabled
 
     @property
     def current_ownership(self):
@@ -260,6 +276,16 @@ class Dog(TimeStampedModel):
     # ---------------------------------------------------------------- validation
     def clean(self):
         errors = {}
+        # فروش و دکمهٔ تماس
+        if self.role == self.Role.PUPPY_FOR_SALE:
+            self.for_sale = True
+        elif self.role == self.Role.PUPPY_NOT_FOR_SALE and self.for_sale:
+            errors["for_sale"] = "توله‌ی «غیرقابل فروش» نمی‌تواند قابل فروش باشد."
+        if self.for_sale and self.status != self.Status.IN_KENNEL:
+            errors.setdefault("for_sale", "فقط سگ‌هایی که در مجموعه هستند قابل فروش‌اند.")
+        if self.contact_button_enabled and not self.for_sale:
+            errors["contact_button_enabled"] = "دکمهٔ تماس فقط برای سگ قابل فروش فعال می‌شود."
+
         # نژاد اصلی و زیرمجموعه باید هماهنگ باشند
         if self.variety_id:
             if self.breed_id is None:
@@ -308,4 +334,13 @@ class Dog(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         self.microchip = (self.microchip or "").strip() or None
+        # سازگاری داده‌ها حتی وقتی save مستقیم (بدون فرم) صدا زده می‌شود
+        if self.role == self.Role.PUPPY_FOR_SALE:
+            self.for_sale = True
+        elif self.role == self.Role.PUPPY_NOT_FOR_SALE:
+            self.for_sale = False
+        if self.status != self.Status.IN_KENNEL:
+            self.for_sale = False
+        if not self.for_sale:
+            self.contact_button_enabled = False
         super().save(*args, **kwargs)

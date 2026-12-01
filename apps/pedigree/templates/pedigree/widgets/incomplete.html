@@ -1,11 +1,10 @@
-<section class="rounded-xl bg-white p-5 shadow-sm lg:col-span-2">
-  <h2 class="mb-1 font-bold">شجرهٔ ناقص</h2>
-  <p class="mb-3 text-sm text-steel-500">سگ‌های مجموعه که پدر یا مادرشان ثبت نشده است.</p>
-  <ul class="grid gap-2 sm:grid-cols-2 text-sm">
-    {% for dog in dogs %}
+<section class="flex h-full flex-col rounded-xl bg-white p-5 shadow-sm">
+  <div class="mb-3"><h2 class="font-bold">شجرهٔ ناقص</h2><p class="text-xs text-steel-500">سگ‌های مجموعه که پدر یا مادرشان ثبت نشده است.</p></div>
+  <ul class="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto text-sm sm:grid-cols-2">
+    {% for dog in ctx.dogs %}
     <li class="flex items-center justify-between rounded-lg bg-steel-50 px-3 py-2">
-      <a href="{{ dog.get_absolute_url }}" class="hover:underline">{{ dog.name }}</a>
-      <span class="text-xs text-brass-600">{% if not dog.sire_id and not dog.dam_id %}پدر و مادر{% elif not dog.sire_id %}پدر{% else %}مادر{% endif %} نامشخص</span>
+      <a href="{{ dog.get_absolute_url }}" class="truncate hover:underline">{{ dog.name }}</a>
+      <span class="shrink-0 text-xs text-brass-600">{% if not dog.sire_id and not dog.dam_id %}پدر و مادر{% elif not dog.sire_id %}پدر{% else %}مادر{% endif %} نامشخص</span>
     </li>
     {% empty %}<li class="text-steel-500">همه‌چیز کامل است.</li>{% endfor %}
   </ul>

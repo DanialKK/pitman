@@ -82,7 +82,7 @@ class DogOwnership(TimeStampedModel):
             super().save(*args, **kwargs)
             status = self.STATUS_FOR_KIND.get(self.kind)
             if self.to_date is None and status:
-                Dog.objects.filter(pk=self.dog_id).update(status=status)
+                Dog.objects.filter(pk=self.dog_id).update(status=status, for_sale=False, contact_button_enabled=False)
             elif self.to_date is not None:
                 self.restore_status_if_returned(self.dog_id)
 

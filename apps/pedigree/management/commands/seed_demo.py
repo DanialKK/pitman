@@ -54,6 +54,20 @@ class Command(BaseCommand):
                                      birth_date=date(2024, 6, 3), role="puppy_for_sale")
         buyer = Person.objects.create(full_name="علی رضایی", phone="09120000000", city="تهران")
         DogOwnership.objects.create(dog=max_dog, person=buyer, kind="sold", from_date=date(2024, 9, 1), price=15000000)
+        # یک توله‌ی قابل فروش با دکمهٔ تماس فعال + یک مولد قابل فروش بدون دکمه
+        Dog.objects.create(name="Coco", sex="F", breed=breed, variety=apbt, litter=litter, sire=rocky, dam=bella,
+                           birth_date=date(2024, 6, 3), role="puppy_for_sale", contact_button_enabled=True)
+        Dog.objects.create(name="Zeta", sex="F", breed=breed, variety=apbt, role="breeder_ready", for_sale=True,
+                           birth_date=date(2022, 1, 10))
+        # یک جفت‌گیری در انتظار نتیجه (برای نمایش در داشبورد)
+        from datetime import timedelta
+
+        Mating.objects.create(sire=rocky, dam=bella, mated_on=date.today() - timedelta(days=40), status="pregnant")
+        from apps.contact.models import ContactMessage
+
+        ContactMessage.objects.create(name="مریم احمدی", phone="09121111111", subject="قیمت توله",
+                                      message="سلام، توله Coco هنوز موجود است؟", source="dog",
+                                      dog=Dog.objects.get(name="Coco"))
         demodex = Disease.objects.filter(name__contains="دمودکس").first()
         if demodex:
             DogDisease.objects.create(dog=bella, disease=demodex, status="recovered", diagnosed_on=date(2022, 5, 1),

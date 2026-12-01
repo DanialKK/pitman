@@ -30,10 +30,21 @@ class KennelSettings(models.Model):
         "توضیح کوتاه", max_length=300, blank=True,
         help_text="یک یا دو جمله؛ بالای صفحهٔ اصلی و در توضیحات صفحه (meta) نمایش داده می‌شود.",
     )
+    # ---- دربارهٔ ما
+    about_title = models.CharField("عنوان «دربارهٔ ما»", max_length=120, default="دربارهٔ ما")
     full_description = models.TextField(
-        "توضیح کامل", blank=True,
-        help_text="دربارهٔ مجموعه؛ در بخش «دربارهٔ ما» صفحهٔ اصلی نمایش داده می‌شود (خط‌ها حفظ می‌شوند).",
+        "متن دربارهٔ ما (توضیح کامل)", blank=True,
+        help_text="در بخش «دربارهٔ ما» سایت نمایش داده می‌شود (خط‌ها حفظ می‌شوند).",
     )
+    about_image_url = models.URLField("لینک عکس «دربارهٔ ما» (اختیاری)", max_length=1000, blank=True)
+
+    # ---- تماس با ما (آدرس و تلفن پایین‌تر هست)
+    email = models.EmailField("ایمیل", blank=True)
+    whatsapp = models.CharField("واتساپ (شماره)", max_length=30, blank=True)
+    telegram = models.CharField("تلگرام (آیدی یا لینک)", max_length=120, blank=True)
+    instagram = models.CharField("اینستاگرام (آیدی یا لینک)", max_length=120, blank=True)
+    working_hours = models.CharField("ساعت کاری", max_length=200, blank=True, help_text="مثلاً شنبه تا چهارشنبه ۹ تا ۱۷")
+    map_url = models.URLField("لینک نقشه", max_length=1000, blank=True)
     name_en = models.CharField("نام انگلیسی", max_length=120, default="Pit Man", blank=True)
     phone = models.CharField("تلفن", max_length=30, blank=True)
     address = models.TextField("آدرس", blank=True)

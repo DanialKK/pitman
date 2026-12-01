@@ -1,0 +1,5 @@
+{# کارت آمار: context = {label, value, url, hint} #}
+<a href="{{ stat.url|default:'#' }}" class="flex h-full min-h-[6.5rem] flex-col justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-transparent hover:ring-steel-300">
+  <span class="text-3xl font-bold leading-none">{{ stat.value }}</span>
+  <span class="mt-3 text-sm text-steel-500">{{ stat.label }}{% if stat.hint %}<span class="block text-xs text-steel-400">{{ stat.hint }}</span>{% endif %}</span>
+</a>

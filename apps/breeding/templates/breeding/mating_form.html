@@ -1,13 +1,80 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load core_tags %}
 {% block title %}جفت‌گیری{% endblock %}
 {% block content %}
 <a href="{% url 'breeding:mating_list' %}" class="text-sm text-steel-600 hover:underline">‹ جفت‌گیری‌ها</a>
 <h1 class="mb-6 mt-2 text-2xl font-bold">{% if object %}ویرایش جفت‌گیری{% else %}ثبت جفت‌گیری{% endif %}</h1>
-<form method="post" class="max-w-3xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+<form method="post" class="max-w-3xl space-y-6">
   {% csrf_token %}{% include "partials/form_errors.html" %}
-  <div class="grid gap-4 sm:grid-cols-2">{% for field in form %}{% include "partials/field.html" %}{% endfor %}</div>
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">جفت‌گیری</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% with field=form.sire %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.dam %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.mated_on %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.method %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">زمان تا زایمان</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% with field=form.gestation_days %}{% include "partials/field.html" %}{% endwith %}
+      <div id="due-preview" class="rounded-lg border border-steel-200 bg-steel-50 p-4 text-sm" aria-live="polite">
+        <div class="text-steel-500">زایمان احتمالی</div>
+        <div id="due-main" class="mt-1 text-xl font-bold">—</div>
+        <div id="due-range" class="mt-1 text-xs text-steel-500">تاریخ جفت‌گیری را وارد کنید.</div>
+        <div id="due-left" class="mt-1 text-xs text-brass-600"></div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">نتیجه</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% with field=form.status %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.pregnancy_confirmed_on %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.litter %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <div class="mt-4">{% with field=form.notes %}{% include "partials/field.html" %}{% endwith %}</div>
+  </fieldset>
   <p class="text-xs text-steel-500">پس از ثبت، هشدارهای ایمنی و ژنتیکی (بیماری ارثی، هم‌خونی، سن) نمایش داده می‌شود. سگ عقیم‌شده در فهرست نیست.</p>
   <div class="flex gap-3"><button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
     <a href="{% url 'breeding:mating_list' %}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a></div>
 </form>
+<script>
+// پیش‌نمایش زندهٔ زایمان احتمالی (تاریخ جفت‌گیری + مدت تا زایمان) به تاریخ شمسی
+(function () {
+  var dateEl = document.getElementById("{{ form.mated_on.id_for_label }}");
+  var daysEl = document.getElementById("{{ form.gestation_days.id_for_label }}");
+  if (!dateEl || !daysEl) return;
+  function g2j(gy, gm, gd) {
+    var gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    var jy = gy <= 1600 ? 0 : 979; gy -= gy <= 1600 ? 621 : 1600;
+    var gy2 = gm > 2 ? gy + 1 : gy;
+    var days = 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + gdm[gm - 1];
+    jy += 33 * Math.floor(days / 12053); days %= 12053;
+    jy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    var jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    var jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return [jy, jm, jd];
+  }
+  function fmt(d) {
+    var j = g2j(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    return j[0] + "/" + ("0" + j[1]).slice(-2) + "/" + ("0" + j[2]).slice(-2);
+  }
+  function add(d, n) { return new Date(d.getTime() + n * 86400000); }
+  function update() {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateEl.value);
+    var n = parseInt(daysEl.value, 10);
+    var main = document.getElementById("due-main"), range = document.getElementById("due-range"), left = document.getElementById("due-left");
+    if (!m || isNaN(n)) { main.textContent = "—"; range.textContent = "تاریخ جفت‌گیری و مدت را وارد کنید."; left.textContent = ""; return; }
+    var start = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    var due = add(start, n);
+    main.textContent = fmt(due);
+    range.textContent = "بازهٔ معمول: " + fmt(add(start, 58)) + " تا " + fmt(add(start, 68));
+    var t = new Date(); t = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+    var diff = Math.round((due - t) / 86400000);
+    left.textContent = diff > 0 ? "حدود " + diff + " روز دیگر" : (diff === 0 ? "امروز" : Math.abs(diff) + " روز از موعد گذشته");
+  }
+  dateEl.addEventListener("input", update); daysEl.addEventListener("input", update); update();
+})();
+</script>
 {% endblock %}

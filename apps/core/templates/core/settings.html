@@ -6,20 +6,37 @@
   <a href="{% url 'core:home' %}" target="_blank" rel="noopener" class="text-sm text-steel-600 underline">مشاهدهٔ صفحهٔ اصلی</a>
 </div>
 
-<form method="post" class="mb-10 max-w-3xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+<form method="post" class="mb-10 max-w-3xl space-y-6">
   {% csrf_token %}{% include "partials/form_errors.html" %}
-  <div class="grid gap-4 sm:grid-cols-2">
-    {% with field=form.name %}{% include "partials/field.html" %}{% endwith %}
-    {% with field=form.name_en %}{% include "partials/field.html" %}{% endwith %}
-  </div>
-  {% with field=form.short_description %}{% include "partials/field.html" %}{% endwith %}
-  {% with field=form.full_description %}{% include "partials/field.html" %}{% endwith %}
-  <div class="grid gap-4 sm:grid-cols-2">
-    {% with field=form.phone %}{% include "partials/field.html" %}{% endwith %}
-    {% with field=form.logo_url %}{% include "partials/field.html" %}{% endwith %}
-  </div>
-  {% with field=form.address %}{% include "partials/field.html" %}{% endwith %}
-  {% with field=form.default_generations %}{% include "partials/field.html" %}{% endwith %}
+  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">اطلاعات عمومی</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% with field=form.name %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.name_en %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    {% with field=form.short_description %}{% include "partials/field.html" %}{% endwith %}
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% with field=form.logo_url %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.default_generations %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+  </fieldset>
+  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">دربارهٔ ما</legend>
+    {% with field=form.about_title %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.full_description %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.about_image_url %}{% include "partials/field.html" %}{% endwith %}
+  </fieldset>
+  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">تماس با ما</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% with field=form.phone %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.email %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.whatsapp %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.telegram %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.instagram %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.working_hours %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    {% with field=form.address %}{% include "partials/field.html" %}{% endwith %}
+    {% with field=form.map_url %}{% include "partials/field.html" %}{% endwith %}
+    <p class="text-xs text-steel-500">پیام‌هایی که از فرم تماس سایت می‌رسند در منوی «پیام‌ها» دیده می‌شوند.</p>
+  </fieldset>
   <button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
 </form>
 

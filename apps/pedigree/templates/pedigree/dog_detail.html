@@ -13,10 +13,16 @@
       <span class="rounded-full bg-steel-100 px-2.5 py-1">{% if dog.breed %}<a class="hover:underline" href="{% url 'pedigree:breed_browse' %}?breed={{ dog.breed_id }}">{{ dog.breed }}</a>{% if dog.variety %} · <a class="hover:underline" href="{% url 'pedigree:breed_browse' %}?breed={{ dog.breed_id }}&variety={{ dog.variety_id }}">{{ dog.variety }}</a>{% endif %}{% else %}نژاد نامشخص{% endif %}{% if dog.mix_description %} ({{ dog.mix_description }}){% endif %}</span>
       <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">{{ dog.get_status_display }}</span>
       {% if dog.role %}<span class="rounded-full bg-steel-700 px-2.5 py-1 text-white">{{ dog.get_role_display }}</span>{% endif %}
+      {% if dog.is_for_sale %}<span class="rounded-full bg-brass-100 px-2.5 py-1 text-brass-600">قابل فروش</span>{% endif %}
+      {% if dog.show_contact_button %}<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">دکمهٔ تماس فعال</span>{% endif %}
       <span class="rounded-full bg-brass-100 px-2.5 py-1 text-brass-600">COI {{ coi }}</span>
     </div>
   </div>
   <div class="flex flex-wrap gap-2 text-sm">
+    {% if user.is_editor and dog.status == 'in_kennel' %}
+    <form method="post" action="{% url 'pedigree:dog_toggle' dog.pk 'for_sale' %}">{% csrf_token %}<button class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50">{% if dog.for_sale %}برداشتن از فروش{% else %}قابل فروش کردن{% endif %}</button></form>
+    {% if dog.for_sale %}<form method="post" action="{% url 'pedigree:dog_toggle' dog.pk 'contact_button_enabled' %}">{% csrf_token %}<button class="rounded-lg border px-4 py-2 {% if dog.contact_button_enabled %}border-emerald-300 bg-emerald-50 text-emerald-800{% else %}border-steel-200 hover:bg-steel-50{% endif %}">{% if dog.contact_button_enabled %}غیرفعال‌کردن دکمهٔ تماس{% else %}فعال‌کردن دکمهٔ تماس{% endif %}</button></form>{% endif %}
+    {% endif %}
     <a href="{% url 'pedigree:pedigree' dog.pk %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800">{% icon "tree" "h-4 w-4" %} شجره‌نامه</a>
     {% if user.is_editor %}<a href="{% url 'pedigree:dog_update' dog.pk %}" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50">ویرایش</a>{% endif %}
     {% if user.is_panel_admin %}<a href="{% url 'pedigree:dog_delete' dog.pk %}" class="rounded-lg border border-rose-200 px-4 py-2 text-rose-700 hover:bg-rose-50">حذف</a>{% endif %}

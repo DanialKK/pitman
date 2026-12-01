@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import ProtectedError
 from django.http import Http404, HttpResponseRedirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
@@ -154,3 +155,60 @@ class SetCoverView(EditorRequiredMixin, View):
         media.save()
         messages.success(request, "عکس اصلی تغییر کرد.")
         return redirect(reverse("pedigree:dog_detail", args=[dog_pk]) + "#media")
+
+
+class SalesListView(RoleRequiredMixin, TemplateView):
+    """سگ‌های قابل فروش: توله‌ها و مولدها، با کنترل دکمهٔ تماس هر سگ."""
+
+    template_name = "pedigree/sales_list.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        dogs = list(selectors.sales_dogs())
+        puppy_roles = (Dog.Role.PUPPY_FOR_SALE, Dog.Role.PUPPY_NOT_FOR_SALE)
+        ctx["puppies"] = [d for d in dogs if d.role in puppy_roles]
+        ctx["breeders"] = [d for d in dogs if d.role not in puppy_roles]
+        ctx["contact_on"] = sum(1 for d in dogs if d.contact_button_enabled)
+        ctx["total"] = len(dogs)
+        return ctx
+
+
+class DogToggleView(EditorRequiredMixin, View):
+    """POST: روشن/خاموش‌کردن «قابل فروش» یا «دکمهٔ تماس» یک سگ (با رعایت قواعد)."""
+
+    FLAGS = {"for_sale", "contact_button_enabled"}
+
+    def post(self, request, pk, flag):
+        if flag not in self.FLAGS:
+            raise Http404
+        dog = get_object_or_404(Dog, pk=pk)
+        error = None
+        if flag == "for_sale":
+            if dog.for_sale:
+                if dog.role == Dog.Role.PUPPY_FOR_SALE:
+                    error = "این توله «برای فروش» است؛ برای حذف از فروش، کاربری‌اش را عوض کنید."
+                else:
+                    dog.for_sale = False
+            elif dog.status != Dog.Status.IN_KENNEL:
+                error = "فقط سگ‌هایی که در مجموعه هستند قابل فروش‌اند."
+            elif dog.role == Dog.Role.PUPPY_NOT_FOR_SALE:
+                error = "توله‌ی «غیرقابل فروش» را اول به «برای فروش» تغییر دهید."
+            else:
+                dog.for_sale = True
+        else:
+            if not dog.for_sale:
+                error = "دکمهٔ تماس فقط برای سگ قابل فروش فعال می‌شود."
+            else:
+                dog.contact_button_enabled = not dog.contact_button_enabled
+        if error:
+            messages.error(request, error)
+        else:
+            dog.save()
+            if flag == "for_sale":
+                messages.success(request, "سگ قابل فروش شد." if dog.for_sale else "از فهرست فروش برداشته شد.")
+            else:
+                messages.success(request, "دکمهٔ تماس فعال شد." if dog.contact_button_enabled else "دکمهٔ تماس غیرفعال شد.")
+        nxt = request.POST.get("next", "")
+        if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+            return redirect(nxt)
+        return redirect(dog.get_absolute_url())

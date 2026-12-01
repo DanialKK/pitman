@@ -12,6 +12,7 @@
   {% with field=filter_form.breed %}{% include "partials/field.html" %}{% endwith %}
   {% with field=filter_form.variety %}{% include "partials/field.html" %}{% endwith %}
   {% with field=filter_form.role %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.sale %}{% include "partials/field.html" %}{% endwith %}
   <div class="sm:col-span-2 lg:col-span-5 flex gap-2">
     <button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">اعمال فیلتر</button>
     <a href="{% url 'pedigree:dog_list' %}" class="rounded-lg border border-steel-200 px-4 py-2 text-sm hover:bg-steel-50">پاک کردن</a>

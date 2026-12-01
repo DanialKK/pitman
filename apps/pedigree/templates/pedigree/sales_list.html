@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}قابل فروش{% endblock %}
+{% block content %}
+<div class="mb-6"><h1 class="text-2xl font-bold">قابل فروش <span class="text-base font-normal text-steel-500">({{ total }})</span></h1>
+  <p class="mt-1 text-sm text-steel-500">سگ‌های قابل فروش و دکمهٔ تماس هر کدام در سایت. دکمه با فعال‌شدن برای همان سگ در سایت نمایش داده می‌شود. {{ contact_on }} مورد فعال است.</p></div>
+
+{% include "pedigree/_sales_table.html" with title="توله‌ها" items=puppies empty="توله‌ی قابل فروشی نیست." %}
+{% include "pedigree/_sales_table.html" with title="مولدها" items=breeders empty="مولد قابل فروشی نیست. از صفحهٔ سگ «قابل فروش کردن» را بزنید." %}
+{% endblock %}

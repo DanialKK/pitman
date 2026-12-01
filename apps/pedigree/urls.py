@@ -12,6 +12,8 @@ urlpatterns = [
     path("dogs/<int:pk>/edit/", views.DogUpdateView.as_view(), name="dog_update"),
     path("dogs/<int:pk>/delete/", views.DogDeleteView.as_view(), name="dog_delete"),
     path("dogs/<int:pk>/pedigree/", views.PedigreeChartView.as_view(), name="pedigree"),
+    path("dogs/<int:pk>/toggle/<slug:flag>/", views.DogToggleView.as_view(), name="dog_toggle"),
+    path("sales/", views.SalesListView.as_view(), name="sales_list"),
     path("dogs/<int:dog_pk>/temperament/", views.TemperamentEditView.as_view(), name="temperament_edit"),
     path("dogs/<int:dog_pk>/media/upload/", views.MediaBulkCreateView.as_view(), name="media_upload"),
     path("dogs/<int:dog_pk>/media/<int:pk>/cover/", views.SetCoverView.as_view(), name="media_cover"),
@@ -25,6 +27,7 @@ urlpatterns = [
     path("litters/", views.LitterListView.as_view(), name="litter_list"),
     path("litters/new/", views.LitterCreateView.as_view(), name="litter_create"),
     path("litters/<int:pk>/", views.LitterDetailView.as_view(), name="litter_detail"),
+    path("litters/<int:pk>/puppies/", views.LitterPuppiesView.as_view(), name="litter_puppies"),
     path("litters/<int:pk>/edit/", views.LitterUpdateView.as_view(), name="litter_update"),
     path("litters/<int:pk>/delete/", views.LitterDeleteView.as_view(), name="litter_delete"),
     # سرپرست‌ها (صاحب سگ‌های فروخته/واگذارشده)

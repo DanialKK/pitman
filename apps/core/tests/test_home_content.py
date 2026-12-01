@@ -89,7 +89,7 @@ class SettingsTests(TestCase):
         self.client.force_login(self.admin)
         r = self.client.post(reverse("core:settings"), {
             "name": "پیت من", "name_en": "Pit Man", "short_description": "کوتاه", "full_description": "کامل\nچندخطی",
-            "phone": "021", "address": "تهران", "logo_url": "", "default_generations": 4,
+            "about_title": "دربارهٔ ما", "phone": "021", "address": "تهران", "logo_url": "", "default_generations": 4,
         })
         self.assertRedirects(r, reverse("core:settings"), fetch_redirect_response=False)
         ks = KennelSettings.load()
@@ -98,7 +98,7 @@ class SettingsTests(TestCase):
     def test_short_description_length_limit(self):
         self.client.force_login(self.admin)
         r = self.client.post(reverse("core:settings"), {
-            "name": "پیت من", "short_description": "ا" * 301, "default_generations": 4})
+            "name": "پیت من", "about_title": "دربارهٔ ما", "short_description": "ا" * 301, "default_generations": 4})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(KennelSettings.load().short_description, "")
 

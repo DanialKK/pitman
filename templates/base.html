@@ -20,7 +20,7 @@
       {% for item in nav_items %}
       <a href="{{ item.url }}"
          class="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm {% if item.active %}bg-ink-700 text-white border-e-4 border-brass-500{% else %}text-steel-200 hover:bg-ink-800 border-e-4 border-transparent{% endif %}">
-        {% icon item.icon "h-5 w-5 shrink-0" %}<span>{{ item.label }}</span>
+        {% icon item.icon "h-5 w-5 shrink-0" %}<span class="flex-1">{{ item.label }}</span>{% if item.badge %}<span class="rounded-full bg-brass-500 px-2 py-0.5 text-xs font-bold text-ink-900">{{ item.badge }}</span>{% endif %}
       </a>
       {% endfor %}
     </nav>

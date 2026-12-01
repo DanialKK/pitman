@@ -22,6 +22,7 @@ def panel(request):
                 "url": url,
                 "icon": item.icon,
                 "section": item.section,
+                "badge": item.badge(request) if item.badge else 0,
                 "active": request.path == url
                 or (prefix != "/" and request.path.startswith(prefix)),
             }

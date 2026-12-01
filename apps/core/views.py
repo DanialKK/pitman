@@ -6,7 +6,7 @@ from django.views.generic import CreateView, DeleteView, TemplateView, UpdateVie
 
 from apps.filestore.services import active_label
 
-from .dashboard import collect_widgets
+from .dashboard import collect_widgets, get_quick_actions, group_widgets
 from .forms import StyledModelForm
 from .mixins import AdminRequiredMixin, SuccessMessageMixin
 from .models import HomeCard, HomeCounter, KennelSettings
@@ -32,7 +32,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["widgets"] = collect_widgets(self.request)
+        groups = group_widgets(collect_widgets(self.request))
+        ctx["stats"] = groups["stat"]
+        ctx["boxes"] = groups["box"]
+        ctx["quick_actions"] = get_quick_actions(self.request.user)
         return ctx
 
 
@@ -40,8 +43,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 class KennelSettingsForm(StyledModelForm):
     class Meta:
         model = KennelSettings
-        fields = ["name", "name_en", "short_description", "full_description", "phone", "address",
-                  "logo_url", "default_generations"]
+        fields = [
+            "name", "name_en", "short_description", "logo_url", "default_generations",
+            "about_title", "full_description", "about_image_url",
+            "phone", "email", "whatsapp", "telegram", "instagram", "address", "working_hours", "map_url",
+        ]
         widgets = {
             "short_description": forms.Textarea(attrs={"rows": 2}),
             "full_description": forms.Textarea(attrs={"rows": 8}),

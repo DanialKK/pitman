@@ -1,7 +1,11 @@
+from datetime import date
+
 from django.contrib import messages
 from django.db.models import ProtectedError, Q
 from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, UpdateView
 
 from apps.core.mixins import AdminRequiredMixin, EditorRequiredMixin, RoleRequiredMixin
@@ -50,6 +54,32 @@ class MatingDetailView(RoleRequiredMixin, DetailView):
         ctx["warnings"] = services.mating_warnings(m.sire, m.dam, m.mated_on)
         ctx["coi"] = f"{services.predicted_coi(m.sire, m.dam) * 100:.2f}%"
         return ctx
+
+
+class MatingStatusView(EditorRequiredMixin, View):
+    """POST: تغییر سریع نتیجهٔ جفت‌گیری (آبستن تأیید شد / آبستن نشد / سقط / دوباره در انتظار)."""
+
+    ALLOWED = {
+        Mating.Status.PENDING: "به «در انتظار نتیجه» برگشت.",
+        Mating.Status.PREGNANT: "آبستنی تأیید شد.",
+        Mating.Status.NOT_PREGNANT: "ثبت شد: آبستن نشد.",
+        Mating.Status.MISCARRIAGE: "ثبت شد: سقط / از دست رفتن.",
+    }
+
+    def post(self, request, pk):
+        mating = get_object_or_404(Mating, pk=pk)
+        status = request.POST.get("status")
+        if mating.litter_id:
+            messages.error(request, "برای این جفت‌گیری زایمان ثبت شده؛ نتیجه را تغییر ندهید (اول زایمان را حذف یا جدا کنید).")
+        elif status not in self.ALLOWED:
+            messages.error(request, "نتیجهٔ نامعتبر.")
+        else:
+            mating.status = status
+            if status == Mating.Status.PREGNANT and not mating.pregnancy_confirmed_on:
+                mating.pregnancy_confirmed_on = date.today()
+            mating.save()
+            messages.success(request, self.ALLOWED[status])
+        return redirect(mating.get_absolute_url())
 
 
 class MatingFormMixin:

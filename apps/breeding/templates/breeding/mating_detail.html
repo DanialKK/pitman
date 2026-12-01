@@ -14,11 +14,22 @@
   <div><div class="text-steel-500">ماده</div><a class="font-medium hover:underline" href="{{ mating.dam.get_absolute_url }}">{{ mating.dam.name }}</a></div>
   <div><div class="text-steel-500">تاریخ جفت‌گیری / روش</div>{{ mating.mated_on|jalali }} · {{ mating.get_method_display }}</div>
   <div><div class="text-steel-500">نتیجه</div>{{ mating.get_status_display }}</div>
-  <div><div class="text-steel-500">زایمان احتمالی (حدود ۶۳ روز)</div>{{ mating.expected_due|jalali }}</div>
+  <div><div class="text-steel-500">زایمان احتمالی ({{ mating.gestation_days }} روز)</div>{{ mating.expected_due|jalali }}<div class="text-xs text-steel-500">بازهٔ معمول {{ mating.due_window.0|jalali }} تا {{ mating.due_window.1|jalali }}</div></div>
   <div><div class="text-steel-500">تأیید آبستنی</div>{{ mating.pregnancy_confirmed_on|jalali }}</div>
   <div><div class="text-steel-500">COI پیش‌بینی توله‌ها</div><b>{{ coi }}</b></div>
-  <div><div class="text-steel-500">زایمان حاصل</div>{% if mating.litter %}<a class="underline" href="{{ mating.litter.get_absolute_url }}">{{ mating.litter.code }}</a>{% else %}—{% endif %}</div>
+  <div><div class="text-steel-500">زایمان حاصل</div>{% if mating.litter %}<a class="underline" href="{{ mating.litter.get_absolute_url }}">{{ mating.litter.code }}</a>{% if mating.actual_gestation_days is not None %}<div class="text-xs text-steel-500">{{ mating.actual_gestation_days }} روز بعد از جفت‌گیری</div>{% endif %}{% else %}—{% endif %}</div>
 </section>
 {% if mating.notes %}<p class="mb-6 whitespace-pre-line rounded-xl bg-white p-5 text-sm shadow-sm">{{ mating.notes }}</p>{% endif %}
+{% if user.is_editor and not mating.litter %}
+<section class="mb-6 rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-3 text-lg font-bold">ثبت سریع نتیجه</h2>
+  <form method="post" action="{% url 'breeding:mating_status' mating.pk %}" class="flex flex-wrap gap-2 text-sm">{% csrf_token %}
+    <button name="status" value="pregnant" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50 {% if mating.status == 'pregnant' %}bg-steel-100{% endif %}">آبستن تأیید شد</button>
+    <button name="status" value="not_pregnant" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50 {% if mating.status == 'not_pregnant' %}bg-steel-100{% endif %}">آبستن نشد</button>
+    <button name="status" value="miscarriage" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50 {% if mating.status == 'miscarriage' %}bg-steel-100{% endif %}">سقط / از دست رفتن</button>
+    <button name="status" value="pending" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50">برگشت به «در انتظار»</button>
+  </form>
+  <p class="mt-2 text-xs text-steel-500">وقتی بچه‌ها به دنیا آمدند، «ثبت زایمان این جفت‌گیری» را بزنید تا نتیجه خودکار «زایمان انجام شد» شود.</p>
+</section>
+{% endif %}
 <section class="rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-3 text-lg font-bold">بررسی و هشدارها</h2>{% include "breeding/_warnings.html" %}</section>
 {% endblock %}

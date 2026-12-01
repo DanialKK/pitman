@@ -28,6 +28,16 @@
     <p class="mt-3 text-xs text-steel-500">«مولد — آماده» در داشبورد و آمار می‌آید. سگ عقیم‌شده در جفت‌گیری جدید انتخاب نمی‌شود.</p>
   </fieldset>
 
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">فروش و دکمهٔ تماس</legend>
+    <div class="space-y-3 text-sm">
+      <label class="flex items-center gap-2">{{ form.for_sale }} {{ form.for_sale.label }}</label>
+      {% for e in form.for_sale.errors %}<p class="text-xs text-rose-700">{{ e }}</p>{% endfor %}
+      <label class="flex items-center gap-2">{{ form.contact_button_enabled }} {{ form.contact_button_enabled.label }}</label>
+      {% for e in form.contact_button_enabled.errors %}<p class="text-xs text-rose-700">{{ e }}</p>{% endfor %}
+    </div>
+    <p class="mt-3 text-xs text-steel-500">{{ form.for_sale.help_text }} {{ form.contact_button_enabled.help_text }}</p>
+  </fieldset>
+
   <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">شجره (والدین)</legend>
     <div class="grid gap-4 sm:grid-cols-3">
       {% with field=form.sire %}{% include "partials/field.html" %}{% endwith %}

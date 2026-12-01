@@ -1,13 +1,15 @@
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
 from django.urls import reverse
 
 from apps.core.models import TimeStampedModel
+from apps.pedigree.models.litter import GESTATION_MAX_DAYS, GESTATION_MIN_DAYS, GESTATION_USUAL
 
-GESTATION_DAYS = 63  # میانگین آبستنی سگ (تقریبی؛ حدود ۵۸ تا ۶۸ روز)
+GESTATION_DAYS = 63  # میانگین آبستنی سگ (تقریبی؛ معمول ۵۸ تا ۶۸ روز)
 
 
 class Mating(TimeStampedModel):
@@ -31,6 +33,11 @@ class Mating(TimeStampedModel):
     mated_on = models.DateField("تاریخ جفت‌گیری")
     method = models.CharField("روش", max_length=8, choices=Method.choices, default=Method.NATURAL)
     status = models.CharField("نتیجه", max_length=14, choices=Status.choices, default=Status.PENDING)
+    gestation_days = models.PositiveSmallIntegerField(
+        "مدت تا زایمان (روز)", default=GESTATION_DAYS,
+        validators=[MinValueValidator(GESTATION_USUAL[0] - 3), MaxValueValidator(GESTATION_USUAL[1] + 2)],
+        help_text="تقریبی؛ پیش‌فرض ۶۳ روز (معمولاً بین ۵۸ تا ۶۸). بعد از سونوگرافی می‌توانید دقیق‌ترش کنید.",
+    )
     pregnancy_confirmed_on = models.DateField("تاریخ تأیید آبستنی", null=True, blank=True)
     litter = models.OneToOneField(
         "pedigree.Litter", verbose_name="زایمان حاصل", null=True, blank=True,
@@ -52,7 +59,21 @@ class Mating(TimeStampedModel):
 
     @property
     def expected_due(self):
-        return self.mated_on + timedelta(days=GESTATION_DAYS) if self.mated_on else None
+        """زایمان احتمالی = تاریخ جفت‌گیری + مدت تا زایمان."""
+        return self.mated_on + timedelta(days=self.gestation_days or GESTATION_DAYS) if self.mated_on else None
+
+    @property
+    def due_window(self):
+        """بازهٔ معمول زایمان (۵۸ تا ۶۸ روز بعد از جفت‌گیری)."""
+        if not self.mated_on:
+            return None
+        return (self.mated_on + timedelta(days=GESTATION_USUAL[0]), self.mated_on + timedelta(days=GESTATION_USUAL[1]))
+
+    @property
+    def actual_gestation_days(self):
+        if self.litter_id and self.litter.birth_date and self.mated_on:
+            return (self.litter.birth_date - self.mated_on).days
+        return None
 
     @property
     def is_open(self):
@@ -79,6 +100,15 @@ class Mating(TimeStampedModel):
             self.litter.sire_id != self.sire_id or self.litter.dam_id != self.dam_id
         ):
             errors["litter"] = "پدر و مادر این زایمان با جفت‌گیری یکی نیست."
+        if self.litter_id and self.litter.birth_date and self.mated_on:
+            days = (self.litter.birth_date - self.mated_on).days
+            if not (GESTATION_MIN_DAYS <= days <= GESTATION_MAX_DAYS):
+                errors.setdefault(
+                    "litter",
+                    f"فاصلهٔ جفت‌گیری تا زایمان {days} روز است؛ باید بین {GESTATION_MIN_DAYS} تا {GESTATION_MAX_DAYS} روز باشد.",
+                )
+        if self.status == self.Status.LITTER and not self.litter_id:
+            errors["status"] = "نتیجهٔ «زایمان انجام شد» با وصل‌کردن یک زایمان ثبت می‌شود (از دکمهٔ «ثبت زایمان»)."
         if errors:
             raise ValidationError(errors)
 

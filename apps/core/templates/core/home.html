@@ -44,7 +44,8 @@
 {% if kennel.full_description %}
 <section class="bg-white">
   <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-    <h2 class="mb-5 text-2xl font-bold">دربارهٔ {{ kennel.name }}</h2>
+    <h2 class="mb-5 text-2xl font-bold">{{ kennel.about_title|default:"دربارهٔ ما" }}</h2>
+    {% if kennel.about_image_url %}<img src="{{ kennel.about_image_url }}" alt="" loading="lazy" class="mb-6 max-h-80 w-full rounded-2xl object-cover">{% endif %}
     <div class="whitespace-pre-line leading-8 text-steel-700">{{ kennel.full_description }}</div>
   </div>
 </section>

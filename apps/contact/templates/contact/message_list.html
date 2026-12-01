@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}پیام‌ها{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">پیام‌ها <span class="text-base font-normal text-steel-500">({{ paginator.count }}{% if unread %} · {{ unread }} خوانده‌نشده{% endif %})</span></h1></div>
+<form method="get" class="mb-6 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div class="lg:col-span-2">{% with field=filter_form.q %}{% include "partials/field.html" %}{% endwith %}</div>
+  {% with field=filter_form.status %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.source %}{% include "partials/field.html" %}{% endwith %}
+  <div class="flex gap-2 sm:col-span-2 lg:col-span-4"><button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">فیلتر</button>
+    <a href="{% url 'contact:message_list' %}" class="rounded-lg border border-steel-200 px-4 py-2 text-sm hover:bg-steel-50">پاک کردن</a></div>
+</form>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm">
+  <thead class="bg-steel-50 text-steel-600"><tr><th class="p-3 text-start">فرستنده</th><th class="p-3 text-start">موضوع / پیام</th><th class="p-3 text-start">سگ</th><th class="p-3 text-start">وضعیت</th><th class="p-3 text-start">تاریخ</th></tr></thead>
+  <tbody class="divide-y divide-steel-100">
+  {% for m in items %}<tr class="hover:bg-steel-50">
+    <td class="p-3"><a href="{{ m.get_absolute_url }}" class="{% if not m.is_read %}font-bold{% else %}font-medium{% endif %} hover:underline">{{ m.name }}</a><div class="text-xs text-steel-500" dir="ltr">{{ m.phone|default:m.email }}</div></td>
+    <td class="max-w-xs p-3"><div class="truncate {% if not m.is_read %}font-bold{% endif %}">{{ m.subject|default:m.message }}</div></td>
+    <td class="p-3">{% if m.dog %}<a class="underline" href="{{ m.dog.get_absolute_url }}">{{ m.dog.display_name }}</a>{% else %}—{% endif %}</td>
+    <td class="p-3 text-xs"><span class="rounded-full px-2 py-0.5 {% if m.is_handled %}bg-emerald-50 text-emerald-800{% elif not m.is_read %}bg-brass-100 text-brass-600{% else %}bg-steel-100 text-steel-700{% endif %}">{% if m.is_handled %}پیگیری‌شده{% elif not m.is_read %}جدید{% else %}خوانده‌شده{% endif %}</span></td>
+    <td class="p-3 text-xs text-steel-500">{{ m.created_at|jalali }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="p-8 text-center text-steel-500">پیامی نیست.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

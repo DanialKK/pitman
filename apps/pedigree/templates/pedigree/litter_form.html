@@ -1,12 +1,66 @@
 {% extends "base.html" %}
 {% block title %}زایمان{% endblock %}
 {% block content %}
-<h1 class="mb-6 text-2xl font-bold">{% if object %}ویرایش زایمان {{ object.code }}{% else %}ثبت زایمان{% endif %}</h1>
-<form method="post" class="max-w-3xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+<a href="{% url 'pedigree:litter_list' %}" class="text-sm text-steel-600 hover:underline">‹ زایمان‌ها</a>
+<h1 class="mb-6 mt-2 text-2xl font-bold">{% if object %}ویرایش زایمان {{ object.code }}{% else %}ثبت زایمان{% endif %}</h1>
+<form method="post" class="max-w-3xl space-y-6">
   {% csrf_token %}{% include "partials/form_errors.html" %}
-  <input type="hidden" name="mating" value="{{ mating_id }}">
-  <div class="grid gap-4 sm:grid-cols-2">{% for field in form %}{% include "partials/field.html" %}{% endfor %}</div>
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">جفت‌گیری و والدین</legend>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="sm:col-span-2">{% with field=form.mating %}{% include "partials/field.html" %}{% endwith %}</div>
+      {% with field=form.sire %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.dam %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.mating_date %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.birth_date %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <p id="gestation-hint" class="mt-3 text-sm text-steel-600"></p>
+  </fieldset>
+  <fieldset class="rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">نتیجهٔ زایمان</legend>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% with field=form.born_alive %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.stillborn %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.males %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.females %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {% with field=form.whelp_method %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.code %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {% with field=form.complications %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.notes %}{% include "partials/field.html" %}{% endwith %}
+    </div>
+  </fieldset>
   <div class="flex gap-3"><button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
   <a href="{% url 'pedigree:litter_list' %}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a></div>
 </form>
+<script>
+(function () {
+  var mating = document.getElementById("{{ form.mating.id_for_label }}");
+  var sire = document.getElementById("{{ form.sire.id_for_label }}");
+  var dam = document.getElementById("{{ form.dam.id_for_label }}");
+  var mdate = document.getElementById("{{ form.mating_date.id_for_label }}");
+  var bdate = document.getElementById("{{ form.birth_date.id_for_label }}");
+  var hint = document.getElementById("gestation-hint");
+  // انتخاب جفت‌گیری ← پر شدن خودکار نر، ماده و تاریخ جفت‌گیری
+  if (mating) mating.addEventListener("change", function () {
+    var o = mating.selectedOptions[0];
+    if (!o || !o.value) return;
+    if (o.dataset.sire) sire.value = o.dataset.sire;
+    if (o.dataset.dam) dam.value = o.dataset.dam;
+    if (o.dataset.date) mdate.value = o.dataset.date;
+    gest();
+  });
+  // فاصلهٔ جفت‌گیری تا زایمان
+  function gest() {
+    if (!mdate.value || !bdate.value) { hint.textContent = ""; return; }
+    var d = Math.round((new Date(bdate.value) - new Date(mdate.value)) / 86400000);
+    var ok = d >= 58 && d <= 68, possible = d >= 50 && d <= 75;
+    hint.textContent = "فاصلهٔ جفت‌گیری تا زایمان: " + d + " روز" + (ok ? " (معمول)" : possible ? " (خارج از بازهٔ معمول ۵۸ تا ۶۸ روز)" : " — غیرممکن/اشتباه؛ تاریخ‌ها را بررسی کنید");
+    hint.className = "mt-3 text-sm " + (ok ? "text-emerald-700" : possible ? "text-brass-600" : "text-rose-700");
+  }
+  [mdate, bdate].forEach(function (el) { if (el) el.addEventListener("input", gest); });
+  gest();
+})();
+</script>
 {% endblock %}

@@ -1,0 +1,17 @@
+{% load core_tags %}
+<section class="mb-8">
+  <h2 class="mb-3 text-lg font-bold">{{ title }} <span class="text-sm font-normal text-steel-500">({{ items|length }})</span></h2>
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm">
+    <tbody class="divide-y divide-steel-100">
+    {% for d in items %}<tr class="hover:bg-steel-50">
+      <td class="w-16 p-3">{% include "pedigree/_thumb.html" with dog=d size="h-12 w-12" %}</td>
+      <td class="p-3"><a class="font-medium hover:underline" href="{{ d.get_absolute_url }}">{{ d.name }}</a><div class="text-xs text-steel-500">{{ d.get_sex_display }} · {{ d.age_display }} · {{ d.variety|default:d.breed|default:"نژاد نامشخص" }}</div></td>
+      <td class="p-3 text-xs text-steel-600">{{ d.get_role_display|default:"—" }}</td>
+      <td class="p-3"><span class="rounded-full px-2.5 py-1 text-xs {% if d.contact_button_enabled %}bg-emerald-50 text-emerald-800{% else %}bg-steel-100 text-steel-600{% endif %}">دکمهٔ تماس: {% if d.contact_button_enabled %}فعال{% else %}غیرفعال{% endif %}</span></td>
+      <td class="p-3">{% if user.is_editor %}<span class="flex justify-end gap-2 text-xs">
+        <form method="post" action="{% url 'pedigree:dog_toggle' d.pk 'contact_button_enabled' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'pedigree:sales_list' %}"><button class="rounded-lg border border-steel-200 px-3 py-1.5 hover:bg-steel-50">{% if d.contact_button_enabled %}غیرفعال‌کردن دکمه{% else %}فعال‌کردن دکمه{% endif %}</button></form>
+        {% if d.role != 'puppy_for_sale' %}<form method="post" action="{% url 'pedigree:dog_toggle' d.pk 'for_sale' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'pedigree:sales_list' %}"><button class="rounded-lg border border-rose-200 px-3 py-1.5 text-rose-700 hover:bg-rose-50">برداشتن از فروش</button></form>{% endif %}
+      </span>{% endif %}</td></tr>
+    {% empty %}<tr><td class="p-6 text-center text-steel-500">{{ empty }}</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>

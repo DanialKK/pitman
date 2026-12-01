@@ -53,6 +53,8 @@ class DogFilterForm(StyledForm):
     sex = forms.ChoiceField(label="جنسیت", required=False, choices=[("", "همه")] + list(Dog.Sex.choices))
     status = forms.ChoiceField(label="وضعیت", required=False, choices=[("", "همه")] + list(Dog.Status.choices))
     role = forms.ChoiceField(label="کاربری", required=False, choices=[("", "همه")] + list(Dog.Role.choices))
+    sale = forms.ChoiceField(label="فروش", required=False, choices=[
+        ("", "همه"), ("for_sale", "قابل فروش"), ("contact", "دکمهٔ تماس فعال")])
     breed = forms.ModelChoiceField(label="نژاد", required=False, queryset=Breed.objects.none(), empty_label="همه")
     variety = forms.ModelChoiceField(label="زیررده", required=False, queryset=Variety.objects.none(), empty_label="همه")
 
@@ -63,16 +65,120 @@ class DogFilterForm(StyledForm):
         self.fields["variety"].label_from_instance = lambda v: v.full_label()
 
 
+class MatingSelect(forms.Select):
+    """هر گزینه اطلاعات جفت‌گیری را دارد تا فرم با JS خودکار پر شود."""
+
+    mating_data: dict = {}
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex=subindex, attrs=attrs)
+        data = self.mating_data.get(str(getattr(value, "value", value)))
+        if data:
+            option["attrs"].update({"data-sire": data["sire"], "data-dam": data["dam"], "data-date": data["date"]})
+        return option
+
+
 class LitterForm(StyledModelForm):
+    """
+    ثبت زایمان. اگر «جفت‌گیری مربوط» انتخاب شود، پدر، مادر و تاریخ جفت‌گیری از آن پر می‌شود،
+    فاصلهٔ جفت‌گیری تا زایمان بررسی می‌شود و بعد از ذخیره، جفت‌گیری خودکار «زایمان انجام شد» می‌شود.
+    """
+
+    mating = forms.ModelChoiceField(
+        label="جفت‌گیری مربوط", required=False, queryset=None, widget=MatingSelect,
+        help_text="اگر این زایمان از یک جفت‌گیریِ ثبت‌شده است انتخاب کنید؛ مشخصات خودکار پر می‌شود.",
+    )
+
+    field_order = ["mating", "code", "sire", "dam", "mating_date", "birth_date", "born_alive", "stillborn",
+                   "males", "females", "whelp_method", "complications", "notes"]
+
     class Meta:
         model = Litter
-        fields = "__all__"
-        widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
+        fields = ["code", "sire", "dam", "mating_date", "birth_date", "born_alive", "stillborn",
+                  "males", "females", "whelp_method", "complications", "notes"]
+        widgets = {"notes": forms.Textarea(attrs={"rows": 3}), "complications": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
+        from apps.breeding.models import Mating
+
         super().__init__(*args, **kwargs)
         self.fields["sire"].queryset = Dog.objects.males().order_by("name")
         self.fields["dam"].queryset = Dog.objects.females().order_by("name")
+        self.fields["birth_date"].required = True
+        self.fields["born_alive"].required = True
+        # با انتخاب جفت‌گیری، پدر و مادر از آن پر می‌شود؛ بدون جفت‌گیری در clean() اجباری‌اند
+        self.fields["sire"].required = False
+        self.fields["dam"].required = False
+
+        qs = Mating.objects.select_related("sire", "dam")
+        current = Mating.objects.filter(litter=self.instance).first() if self.instance.pk else None
+        qs = qs.filter(litter__isnull=True) | qs.filter(pk=current.pk) if current else qs.filter(litter__isnull=True)
+        qs = qs.order_by("-mated_on")
+        self.fields["mating"].queryset = qs
+        self.fields["mating"].label_from_instance = lambda m: (
+            f"{m.sire.display_name} × {m.dam.display_name} — {m.mated_on} ({m.get_status_display()})"
+        )
+        self.fields["mating"].widget.mating_data = {
+            str(m.pk): {"sire": m.sire_id, "dam": m.dam_id, "date": m.mated_on.isoformat()} for m in qs
+        }
+        if current and "mating" not in self.initial:
+            self.initial["mating"] = current.pk
+
+    def clean(self):
+        data = super().clean()
+        mating = data.get("mating")
+        if mating:
+            for field in ("sire", "dam"):
+                chosen, expected = data.get(field), getattr(mating, field)
+                if chosen is None:
+                    data[field] = expected
+                elif chosen.pk != expected.pk:
+                    self.add_error(field, "با والد ثبت‌شده در جفت‌گیری انتخاب‌شده یکی نیست.")
+            if not data.get("mating_date"):
+                data["mating_date"] = mating.mated_on
+            elif data["mating_date"] != mating.mated_on:
+                self.add_error("mating_date", f"با تاریخ جفت‌گیریِ ثبت‌شده ({mating.mated_on}) یکی نیست.")
+        for field in ("sire", "dam"):
+            if not data.get(field) and field not in self.errors:
+                self.add_error(field, "این فیلد لازم است.")
+        return data
+
+    def save(self, commit=True):
+        from apps.breeding.models import Mating
+
+        litter = super().save(commit=commit)
+        if commit:
+            new = self.cleaned_data.get("mating")
+            old = Mating.objects.filter(litter=litter).first()
+            if old and old != new:
+                old.litter = None
+                old.status = Mating.Status.PENDING
+                old.save()
+            if new:
+                new.litter = litter
+                new.save()  # وضعیت خودکار «زایمان انجام شد»
+        return litter
+
+
+class PuppyRowForm(StyledForm):
+    name = forms.CharField(label="نام", required=False, max_length=150)
+    sex = forms.ChoiceField(label="جنسیت", required=False, choices=[("", "—")] + list(Dog.Sex.choices))
+
+    def clean(self):
+        data = super().clean()
+        if data.get("name") and not data.get("sex"):
+            self.add_error("sex", "جنسیت را انتخاب کنید.")
+        if data.get("sex") and not data.get("name"):
+            self.add_error("name", "نام را وارد کنید.")
+        return data
+
+
+class PuppyCommonForm(StyledForm):
+    role = forms.ChoiceField(
+        label="کاربری همهٔ توله‌ها", required=False,
+        choices=[("", "—")] + [(v, l) for v, l in Dog.Role.choices if v.startswith("puppy")],
+        help_text="بعداً برای هر توله جدا قابل تغییر است.",
+    )
 
 
 class _ChildForm(StyledModelForm):

@@ -7,7 +7,8 @@
     from apps.core.navigation import NavItem, register_nav
     register_nav(NavItem("سگ‌ها", "pedigree:dog_list", icon="paw", order=10))
 """
-from dataclasses import dataclass, field
+from collections.abc import Callable
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class NavItem:
     min_role: str = "viewer"
     section: str = ""
     match_prefix: str = ""  # اگر مسیر با این پیشوند شروع شد آیتم فعال شود
+    badge: Callable | None = None  # badge(request) -> int ؛ عدد کنار منو (مثلاً پیام‌های خوانده‌نشده)
 
 
 _REGISTRY: list[NavItem] = []

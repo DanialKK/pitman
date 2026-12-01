@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}پیام {{ item.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'contact:message_list' %}" class="text-sm text-steel-600 hover:underline">‹ پیام‌ها</a>
+<div class="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">{{ item.subject|default:"پیام از" }} {% if not item.subject %}{{ item.name }}{% endif %}</h1>
+  <div class="flex flex-wrap gap-2 text-sm">
+    <form method="post" action="{% url 'contact:message_action' item.pk %}">{% csrf_token %}
+      {% if item.is_handled %}<button name="action" value="reopen" class="rounded-lg border border-steel-200 bg-white px-4 py-2 hover:bg-steel-50">باز کردن دوباره</button>
+      {% else %}<button name="action" value="handled" class="rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800">پیگیری شد</button>{% endif %}
+    </form>
+    <form method="post" action="{% url 'contact:message_action' item.pk %}">{% csrf_token %}<button name="action" value="unread" class="rounded-lg border border-steel-200 bg-white px-4 py-2 hover:bg-steel-50">علامت «خوانده‌نشده»</button></form>
+    {% if user.is_panel_admin %}<a class="rounded-lg border border-rose-200 bg-white px-4 py-2 text-rose-700 hover:bg-rose-50" href="{% url 'contact:message_delete' item.pk %}">حذف</a>{% endif %}
+  </div>
+</div>
+<section class="mb-6 grid gap-4 rounded-xl bg-white p-6 text-sm shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+  <div><div class="text-steel-500">نام</div>{{ item.name }}</div>
+  <div><div class="text-steel-500">تلفن</div>{% if item.phone %}<a href="tel:{{ item.phone }}" dir="ltr" class="underline">{{ item.phone }}</a>{% else %}—{% endif %}</div>
+  <div><div class="text-steel-500">ایمیل</div>{% if item.email %}<a href="mailto:{{ item.email }}" dir="ltr" class="underline">{{ item.email }}</a>{% else %}—{% endif %}</div>
+  <div><div class="text-steel-500">زمان / منبع</div>{{ item.created_at|jalali:"%Y/%m/%d" }} · {{ item.get_source_display }}</div>
+  {% if item.dog %}<div class="sm:col-span-2"><div class="text-steel-500">دربارهٔ سگ</div><a class="font-medium underline" href="{{ item.dog.get_absolute_url }}">{{ item.dog.name }}</a> ({{ item.dog.get_role_display|default:"—" }})</div>{% endif %}
+  {% if item.is_handled %}<div class="sm:col-span-2"><div class="text-steel-500">پیگیری توسط</div>{{ item.handled_by.get_full_name|default:item.handled_by.username|default:"—" }} · {{ item.handled_at|jalali }}</div>{% endif %}
+</section>
+<section class="mb-6 rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-2 text-lg font-bold">متن پیام</h2><p class="whitespace-pre-line leading-8">{{ item.message }}</p></section>
+<section class="max-w-2xl rounded-xl bg-white p-6 shadow-sm"><h2 class="mb-2 text-lg font-bold">یادداشت داخلی</h2>
+  <form method="post" action="{% url 'contact:message_action' item.pk %}" class="space-y-3">{% csrf_token %}<input type="hidden" name="note" value="1">
+    {{ note_form.internal_note }}<button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">ذخیرهٔ یادداشت</button></form></section>
+{% endblock %}

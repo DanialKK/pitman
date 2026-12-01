@@ -1,11 +1,24 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load core_tags %}
 {% block title %}داشبورد{% endblock %}
 {% block content %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-2xl font-bold">داشبورد</h1>
-  {% if user.is_editor %}<a href="{% url 'pedigree:dog_create' %}" class="rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">ثبت سگ جدید</a>{% endif %}
+  <div class="flex flex-wrap gap-2">
+    {% for a in quick_actions %}<a href="{% url a.url_name %}" class="inline-flex items-center gap-1.5 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} {{ a.label }}</a>{% endfor %}
+  </div>
 </div>
+
+{# ردیف آمار: همهٔ کارت‌ها هم‌اندازه #}
+<div class="mb-6 grid auto-rows-fr grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+  {% for w in stats %}{% include w.template with ctx=w.context stat=w.context %}{% endfor %}
+</div>
+
+{# جعبه‌ها: ارتفاع ثابت و هم‌اندازه؛ محتوا داخل جعبه اسکرول می‌شود #}
 <div class="grid gap-6 lg:grid-cols-2">
-  {% for w in widgets %}{% include w.template with ctx=w.context stats=w.context.stats dogs=w.context.dogs events=w.context.events today=w.context.today %}{% endfor %}
+  {% for w in boxes %}
+  <div class="h-80 min-h-0 {% if w.size == 'full' %}lg:col-span-2 lg:h-56{% endif %}">
+    {% include w.template with ctx=w.context %}
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}

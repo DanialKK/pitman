@@ -170,7 +170,8 @@ class BreedingViewTests(TestCase):
         self.client.force_login(self.editor)
         old = make_dog("Old", "F", birth_date=dt.date(2010, 1, 1))
         r = self.client.post(reverse("breeding:mating_create"), {
-            "sire": self.sire.pk, "dam": old.pk, "mated_on": "2025-02-01", "method": "natural", "status": "pending",
+            "sire": self.sire.pk, "dam": old.pk, "mated_on": "2025-02-01", "gestation_days": 63,
+            "method": "natural", "status": "pending",
         }, follow=True)
         self.assertEqual(Mating.objects.count(), 1)
         self.assertContains(r, "۸ سال")
@@ -179,7 +180,8 @@ class BreedingViewTests(TestCase):
         self.client.force_login(self.editor)
         neutered = make_dog("Neut", "M", role="neutered", neutered_on=dt.date(2020, 1, 1))
         r = self.client.post(reverse("breeding:mating_create"), {
-            "sire": neutered.pk, "dam": self.dam.pk, "mated_on": "2025-02-01", "method": "natural", "status": "pending",
+            "sire": neutered.pk, "dam": self.dam.pk, "mated_on": "2025-02-01", "gestation_days": 63,
+            "method": "natural", "status": "pending",
         })
         self.assertEqual(r.status_code, 200)
         self.assertEqual(Mating.objects.count(), 0)
@@ -195,11 +197,14 @@ class BreedingViewTests(TestCase):
         self.client.force_login(self.editor)
         m = Mating.objects.create(sire=self.sire, dam=self.dam, mated_on=dt.date(2025, 1, 1))
         page = self.client.get(reverse("pedigree:litter_create"), {"sire": self.sire.pk, "dam": self.dam.pk, "mating": m.pk})
-        self.assertContains(page, f'name="mating" value="{m.pk}"')
-        self.client.post(reverse("pedigree:litter_create"), {
+        form = page.context["form"]
+        self.assertEqual(form.initial["mating"], m.pk)  # جفت‌گیری از قبل انتخاب شده و فرم پر می‌شود
+        self.assertEqual((form.initial["sire"], form.initial["dam"]), (self.sire.pk, self.dam.pk))
+        r = self.client.post(reverse("pedigree:litter_create"), {
             "code": "L-1", "sire": self.sire.pk, "dam": self.dam.pk, "birth_date": "2025-03-05",
             "born_alive": 5, "stillborn": 0, "mating": m.pk,
         })
+        self.assertEqual(r.status_code, 302, r.context["form"].errors if r.context else "")
         m.refresh_from_db()
         self.assertEqual(m.status, "litter")
         self.assertEqual(m.litter.code, "L-1")

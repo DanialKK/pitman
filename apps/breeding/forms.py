@@ -9,7 +9,7 @@ from .models import Mating
 class MatingForm(StyledModelForm):
     class Meta:
         model = Mating
-        fields = ["sire", "dam", "mated_on", "method", "status", "pregnancy_confirmed_on", "litter", "notes"]
+        fields = ["sire", "dam", "mated_on", "gestation_days", "method", "status", "pregnancy_confirmed_on", "litter", "notes"]
         widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
@@ -20,7 +20,10 @@ class MatingForm(StyledModelForm):
         if self.instance.pk:
             pair = {"sire_id": self.instance.sire_id, "dam_id": self.instance.dam_id}
         self.fields["litter"].queryset = Litter.objects.filter(**pair) if pair else Litter.objects.none()
-        self.fields["litter"].help_text = "بعد از ثبت زایمان می‌توانید آن را اینجا وصل کنید."
+        self.fields["litter"].help_text = "معمولاً لازم نیست؛ زایمان را از دکمهٔ «ثبت زایمان» در صفحهٔ جفت‌گیری ثبت کنید تا خودکار وصل شود."
+        # «زایمان انجام شد» فقط با وصل‌شدن یک زایمان ثبت می‌شود
+        if not self.instance.litter_id:
+            self.fields["status"].choices = [c for c in self.fields["status"].choices if c[0] != Mating.Status.LITTER]
 
 
 class MatingFilterForm(StyledForm):
