@@ -1,0 +1,9 @@
+{# پارامتر: active = posts | categories | tags | media #}
+<nav class="mb-6 flex flex-wrap gap-1 rounded-xl bg-white p-1.5 text-sm shadow-sm" aria-label="بخش‌های وبلاگ">
+  <a href="{% url 'blog:post_list' %}" class="rounded-lg px-4 py-2 {% if active == 'posts' %}bg-steel-700 text-white{% else %}hover:bg-steel-100{% endif %}">نوشته‌ها</a>
+  {% if user.is_editor %}
+  <a href="{% url 'blog:category_list' %}" class="rounded-lg px-4 py-2 {% if active == 'categories' %}bg-steel-700 text-white{% else %}hover:bg-steel-100{% endif %}">دسته‌بندی‌ها</a>
+  <a href="{% url 'blog:tag_list' %}" class="rounded-lg px-4 py-2 {% if active == 'tags' %}bg-steel-700 text-white{% else %}hover:bg-steel-100{% endif %}">برچسب‌ها</a>
+  <a href="{% url 'blog:media_list' %}" class="rounded-lg px-4 py-2 {% if active == 'media' %}bg-steel-700 text-white{% else %}hover:bg-steel-100{% endif %}">رسانه‌ها</a>
+  {% endif %}
+</nav>

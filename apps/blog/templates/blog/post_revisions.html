@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}نسخه‌های {{ post.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'blog:post_update' post.pk %}" class="text-sm text-steel-600 hover:underline">‹ ویرایش نوشته</a>
+<h1 class="mb-1 mt-2 text-2xl font-bold">نسخه‌های «{{ post.title }}»</h1>
+<p class="mb-6 text-sm text-steel-500">هر بار عنوان، متن کوتاه یا متن کامل تغییر کند یک نسخه ذخیره می‌شود (حداکثر ۲۵ نسخهٔ آخر). با بازگردانی، نسخهٔ فعلی هم به‌عنوان نسخه نگه داشته می‌شود.</p>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+  {% for r in revisions %}<tr class="hover:bg-steel-50 align-top">
+    <td class="p-3 text-xs text-steel-500 whitespace-nowrap">{{ r.created_at|jalali }} {{ r.created_at|date:"H:i" }}<div>{% firstof r.created_by.get_full_name r.created_by.username "—" %}</div></td>
+    <td class="p-3"><div class="font-medium">{{ r.title }}</div><div class="line-clamp-2 text-xs text-steel-500">{{ r.excerpt }}</div>
+      <details class="mt-1 text-xs"><summary class="cursor-pointer text-steel-600">نمایش متن</summary><div class="blog-content mt-2 max-h-72 overflow-auto rounded-lg bg-steel-50 p-3" style="font-size:.9rem;line-height:1.8">{{ r.content|safe }}</div></details></td>
+    <td class="p-3 text-end">{% if forloop.first %}<span class="text-xs text-steel-400">نسخهٔ فعلی</span>{% else %}<form method="post" action="{% url 'blog:post_revision_restore' post.pk r.pk %}">{% csrf_token %}<button class="rounded-lg border border-steel-200 px-3 py-1.5 text-xs hover:bg-steel-50">بازگردانی</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td class="p-8 text-center text-steel-500">نسخه‌ای نیست.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

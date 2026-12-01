@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}رسانه‌ها{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">وبلاگ</h1>
+  <a href="{% url 'blog:media_upload' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} آپلود رسانه</a></div>
+{% include "blog/_subnav.html" with active="media" %}
+<form method="get" class="mb-4 flex flex-wrap gap-2 text-sm">
+  <select name="kind" class="rounded-lg border border-steel-200 bg-white px-3 py-2"><option value="">همه</option><option value="image" {% if kind == 'image' %}selected{% endif %}>عکس</option><option value="video" {% if kind == 'video' %}selected{% endif %}>فیلم</option></select>
+  <input name="q" value="{{ q }}" placeholder="جستجو" class="rounded-lg border border-steel-200 bg-white px-3 py-2"><button class="rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800">فیلتر</button>
+</form>
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+  {% for m in items %}
+  <a href="{% url 'blog:media_update' m.pk %}" class="group overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-transparent hover:ring-steel-300">
+    <div class="aspect-[4/3] bg-steel-100">{% if m.is_image and m.display_url %}<img src="{{ m.display_url }}" alt="{{ m.alt_text }}" loading="lazy" class="h-full w-full object-cover">{% else %}<div class="flex h-full items-center justify-center text-steel-400">{% icon "video" "h-10 w-10" %}</div>{% endif %}</div>
+    <div class="p-2.5"><div class="truncate text-sm font-medium">{{ m.title|default:m.original_name|default:"—" }}</div><div class="text-xs text-steel-400">{{ m.get_kind_display }}{% if m.size_bytes %} · {{ m.size_bytes|filesizeformat }}{% endif %}</div></div>
+  </a>
+  {% empty %}<div class="col-span-full rounded-xl bg-white p-10 text-center text-steel-500">رسانه‌ای نیست.</div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

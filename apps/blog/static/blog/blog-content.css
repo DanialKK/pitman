@@ -1,0 +1,107 @@
+/*
+  استایل محتوای وبلاگ — هم داخل ویرایشگر، هم پیش‌نمایش پنل و هم سایت کاربر استفاده می‌شود.
+  استفاده:  <div class="blog-content" dir="rtl"> {{ post.html|safe }} </div>
+  همهٔ بلوک‌ها (عکس، فیلم، جدول، نقل‌قول) فقط به این کلاس‌ها وابسته‌اند؛ پس قالب به‌هم نمی‌ریزد.
+*/
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.blog-content, body.blog-content {
+  font-family: "Vazirmatn", Tahoma, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 2;
+  color: #1c2430;
+  direction: rtl;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.blog-content > :first-child { margin-top: 0; }
+.blog-content > :last-child { margin-bottom: 0; }
+.blog-content p { margin: 0 0 1.1em; }
+.blog-content h2, .blog-content h3, .blog-content h4, .blog-content h5, .blog-content h6 {
+  line-height: 1.5; font-weight: 700; margin: 1.8em 0 .6em; color: #12161c;
+}
+.blog-content h2 { font-size: 1.6em; }
+.blog-content h3 { font-size: 1.35em; }
+.blog-content h4 { font-size: 1.15em; }
+.blog-content h5, .blog-content h6 { font-size: 1em; }
+.blog-content a { color: #37495d; text-decoration: underline; text-underline-offset: 3px; }
+.blog-content a:hover { color: #b9822c; }
+.blog-content strong, .blog-content b { font-weight: 700; }
+.blog-content mark { background: #f6ecd8; padding: 0 .25em; border-radius: 3px; }
+.blog-content small { font-size: .85em; color: #55708b; }
+.blog-content hr { border: 0; border-top: 1px solid #c9d3de; margin: 2em 0; }
+
+.blog-content ul, .blog-content ol { margin: 0 0 1.1em; padding-inline-start: 1.6em; }
+.blog-content ul { list-style: disc; }
+.blog-content ol { list-style: decimal; }
+.blog-content li { margin: .25em 0; }
+.blog-content li > ul, .blog-content li > ol { margin: .25em 0; }
+
+.blog-content blockquote {
+  margin: 1.4em 0; padding: .6em 1.2em; border-inline-start: 4px solid #b9822c;
+  background: #f3f5f8; border-radius: 6px; color: #2f3d4e;
+}
+.blog-content blockquote p:last-child { margin-bottom: 0; }
+.blog-content pre, .blog-content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; direction: ltr; text-align: left;
+}
+.blog-content code { background: #e4e9ef; padding: .1em .4em; border-radius: 4px; font-size: .9em; }
+.blog-content pre { background: #12161c; color: #e4e9ef; padding: 1em 1.2em; border-radius: 8px; overflow-x: auto; margin: 0 0 1.1em; line-height: 1.7; }
+.blog-content pre code { background: transparent; padding: 0; color: inherit; }
+
+/* چینش متن */
+.blog-content .align-left { text-align: left; }
+.blog-content .align-center { text-align: center; }
+.blog-content .align-right { text-align: right; }
+.blog-content .align-justify { text-align: justify; }
+.blog-content .lead { font-size: 1.2em; color: #2f3d4e; }
+.blog-content [dir="ltr"] { text-align: left; }
+
+/* عکس و زیرنویس */
+.blog-content img, .blog-content video { max-width: 100%; height: auto; border-radius: 8px; }
+.blog-content figure { margin: 1.6em auto; max-width: 100%; text-align: center; }
+.blog-content figure > img, .blog-content figure > a > img { display: inline-block; }
+.blog-content figcaption {
+  margin-top: .6em; font-size: .88em; line-height: 1.7; color: #55708b; text-align: center;
+}
+.blog-content figure.img-full, .blog-content .img-full { width: 100%; }
+.blog-content figure.img-full img { width: 100%; }
+.blog-content figure.img-right, .blog-content img.img-right { float: right; margin: .3em 0 1em 1.4em; max-width: 45%; }
+.blog-content figure.img-left, .blog-content img.img-left { float: left; margin: .3em 1.4em 1em 0; max-width: 45%; }
+.blog-content figure.img-center, .blog-content img.img-center { display: block; margin-inline: auto; float: none; }
+.blog-content figure.align-left, .blog-content figure.align-right, .blog-content figure.align-center { text-align: center; }
+.blog-content::after { content: ""; display: block; clear: both; }
+@media (max-width: 640px) {
+  .blog-content figure.img-right, .blog-content figure.img-left, .blog-content img.img-right, .blog-content img.img-left {
+    float: none; display: block; margin: 1em auto; max-width: 100%;
+  }
+}
+
+/* فیلم (آپلودی یا embed) با نسبت ثابت ۱۶:۹ */
+.blog-content .blog-video { margin: 1.8em auto; }
+.blog-content .blog-video__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+.blog-content .blog-video__frame iframe, .blog-content .blog-video__frame video {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; max-width: none;
+}
+.blog-content iframe { max-width: 100%; border: 0; }
+
+/* جدول: داخل wrapper قابل اسکرول؛ هیچ‌وقت از صفحه بیرون نمی‌زند */
+.blog-content .blog-table-wrap { overflow-x: auto; margin: 1.6em 0; -webkit-overflow-scrolling: touch; }
+.blog-content table { width: 100%; border-collapse: collapse; font-size: .95em; line-height: 1.7; margin: 1.4em 0; }
+.blog-content .blog-table-wrap table { margin: 0; min-width: 32rem; }
+.blog-content th, .blog-content td { border: 1px solid #c9d3de; padding: .55em .8em; vertical-align: top; text-align: start; }
+.blog-content th { background: #e4e9ef; font-weight: 700; color: #12161c; }
+.blog-content thead th { background: #37495d; color: #fff; border-color: #37495d; }
+.blog-content tbody tr:nth-child(even) td { background: #f3f5f8; }
+.blog-content table.table-plain th, .blog-content table.table-plain td { border-inline: 0; }
+.blog-content table.table-striped tbody tr:nth-child(even) td { background: #f3f5f8; }
+.blog-content caption { caption-side: bottom; padding-top: .5em; font-size: .88em; color: #55708b; }
+
+/* کادر یادآوری */
+.blog-content .callout, .blog-content .callout-info { border: 1px solid #c9d3de; background: #f3f5f8; border-radius: 8px; padding: .8em 1.1em; margin: 1.4em 0; }
+.blog-content .callout-warning { border-color: #b9822c; background: #f6ecd8; }

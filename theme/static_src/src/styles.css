@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Tailwind همهٔ فایل‌های html/py/js پروژه را برای یافتن کلاس‌ها می‌خواند */
-@source "../../../**/*.{html,py,js}";
+@source "../../../apps/**/*.{html,py,js}";
+@source "../../../templates/**/*.html";
 
 /* فونت وزیرمتن (OFL) — به‌صورت لوکال، بدون وابستگی به CDN */
 @font-face {

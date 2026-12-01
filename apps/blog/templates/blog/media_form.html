@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}رسانه{% endblock %}
+{% block content %}
+<a href="{% url 'blog:media_list' %}" class="text-sm text-steel-600 hover:underline">‹ رسانه‌ها</a>
+<h1 class="mb-6 mt-2 text-2xl font-bold">{{ object.title|default:"رسانه" }}</h1>
+<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <form method="post" class="space-y-4 rounded-xl bg-white p-6 shadow-sm">
+    {% csrf_token %}{% include "partials/form_errors.html" %}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="flex gap-3"><button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
+      <a href="{% url 'blog:media_delete' object.pk %}" class="rounded-lg border border-rose-200 px-5 py-2 text-rose-700 hover:bg-rose-50">حذف</a></div>
+  </form>
+  <aside class="space-y-4">
+    <div class="overflow-hidden rounded-xl bg-white shadow-sm">
+      {% if object.is_image %}<img src="{{ object.display_url }}" alt="{{ object.alt_text }}" class="w-full">{% else %}<video controls preload="metadata" class="w-full bg-black" src="{{ object.display_url }}"></video>{% endif %}
+      <div class="space-y-1 p-4 text-xs text-steel-600"><div>{{ object.get_kind_display }}{% if object.mime_type %} · {{ object.mime_type }}{% endif %}{% if object.size_bytes %} · {{ object.size_bytes|filesizeformat }}{% endif %}</div>
+        <div dir="ltr" class="break-all text-steel-500">{{ object.display_url }}</div>
+        <div>آپلود: {{ object.created_at|jalali }}{% if object.uploaded_by %} · {% firstof object.uploaded_by.get_full_name object.uploaded_by.username %}{% endif %}</div></div></div>
+    <div class="rounded-xl bg-white p-4 text-sm shadow-sm"><h2 class="mb-2 font-bold">استفاده‌شده در</h2>
+      <ul class="space-y-1 text-xs">{% for p in used_in %}<li><a class="hover:underline" href="{% url 'blog:post_update' p.pk %}">{{ p.title }}</a></li>{% empty %}<li class="text-steel-500">در هیچ نوشته‌ای استفاده نشده.</li>{% endfor %}</ul></div>
+  </aside>
+</div>
+{% endblock %}

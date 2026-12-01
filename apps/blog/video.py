@@ -7,20 +7,35 @@ from urllib.parse import parse_qs, urlparse
 DIRECT_EXT = (".mp4", ".webm", ".mov", ".m4v")
 _YT_ID = re.compile(r"^[A-Za-z0-9_-]{6,20}$")
 
+# پیشوند آدرس‌هایی که اجازهٔ iframe دارند (sanitizer همین فهرست را اعمال می‌کند)
+EMBED_PREFIXES = (
+    "https://www.youtube-nocookie.com/embed/",
+    "https://www.youtube.com/embed/",
+    "https://player.vimeo.com/video/",
+    "https://www.aparat.com/video/video/embed/videohash/",
+)
+
 
 def _host(url: str) -> str:
     host = (urlparse(url).hostname or "").lower()
     return host[4:] if host.startswith("www.") else host
 
 
+def is_allowed_embed(src: str) -> bool:
+    return src.startswith(EMBED_PREFIXES) and bool(re.fullmatch(r"[A-Za-z0-9_/.:?=&%-]+", src))
+
+
 def resolve_video(url: str) -> dict:
     """
-    برمی‌گرداند: {"kind": "iframe" | "video" | "link" | "none", "src": ...}
+    {"kind": "iframe" | "video" | "link" | "none", "src": ...}
     فقط دامنه‌های شناخته‌شده embed می‌شوند؛ بقیه لینک ساده یا (برای mp4/webm) پخش‌کنندهٔ مستقیم.
     """
+    url = (url or "").strip()
     if not url:
         return {"kind": "none", "src": ""}
     parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return {"kind": "none", "src": ""}
     host, parts = _host(url), [p for p in parsed.path.split("/") if p]
 
     vid = None
@@ -37,7 +52,7 @@ def resolve_video(url: str) -> dict:
     if host in ("vimeo.com", "player.vimeo.com") and parts and parts[-1].isdigit():
         return {"kind": "iframe", "src": f"https://player.vimeo.com/video/{parts[-1]}"}
 
-    if host == "aparat.com" and len(parts) >= 2 and parts[0] == "v" and re.match(r"^[A-Za-z0-9]+$", parts[1]):
+    if host == "aparat.com" and len(parts) >= 2 and parts[0] == "v" and re.fullmatch(r"[A-Za-z0-9]+", parts[1]):
         return {"kind": "iframe", "src": f"https://www.aparat.com/video/video/embed/videohash/{parts[1]}/vt/frame"}
 
     if parsed.path.lower().endswith(DIRECT_EXT):

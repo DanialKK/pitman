@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% load static core_tags %}
+{% block title %}{% if object %}ویرایش نوشته{% else %}نوشتهٔ جدید{% endif %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'blog/blog-editor.css' %}">
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">{% if object %}ویرایش نوشته{% else %}نوشتهٔ جدید{% endif %}</h1>
+  <a href="{% url 'blog:post_list' %}" class="text-sm text-steel-600 hover:underline">‹ همهٔ نوشته‌ها</a>
+</div>
+<div id="blog-editor-config" hidden data-upload="{{ api.upload }}" data-browse="{{ api.browse }}" data-embed="{{ api.embed }}" data-category="{{ api.category }}"
+     data-tinymce-base="{% static 'vendor/tinymce' %}" data-content-css="{% static 'blog/blog-content.css' %}"></div>
+
+<form method="post" id="post-form" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+  {% csrf_token %}
+  <div class="space-y-5">
+    {% include "partials/form_errors.html" %}
+    {% if form.errors and not form.non_field_errors %}<div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">لطفاً خطاهای فرم را بررسی کنید.</div>{% endif %}
+    <div>
+      <label for="{{ form.title.id_for_label }}" class="sr-only">عنوان</label>
+      {{ form.title }}
+      {% for e in form.title.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="flex items-center gap-2 text-sm"><span class="text-steel-500">اسلاگ:</span>
+      <span class="min-w-0 flex-1">{{ form.slug }}</span></div>
+    {% for e in form.slug.errors %}<p class="text-xs text-rose-700">{{ e }}</p>{% endfor %}
+    <p class="-mt-3 text-xs text-steel-500">{{ form.slug.help_text }}</p>
+
+    <div>
+      <div class="mb-1 flex items-center justify-between"><label for="{{ form.excerpt.id_for_label }}" class="text-sm font-medium text-steel-700">متن کوتاه <span class="text-rose-600">*</span></label><span id="excerpt-count" class="text-xs text-steel-400"></span></div>
+      {{ form.excerpt }}
+      {% for e in form.excerpt.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+      <p class="mt-1 text-xs text-steel-500">{{ form.excerpt.help_text }}</p>
+    </div>
+
+    <div>
+      <label for="{{ form.content.id_for_label }}" class="mb-1 block text-sm font-medium text-steel-700">متن کامل <span class="text-rose-600">*</span></label>
+      {{ form.content }}
+      {% for e in form.content.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+      <p class="mt-1 text-xs text-steel-500">عکس، فیلم (با توضیح) و جدول را از نوار ابزار درج کنید. فقط HTML امن و قالب‌دار ذخیره می‌شود.</p>
+    </div>
+  </div>
+
+  <aside class="space-y-5">
+    <section class="rounded-xl bg-white p-4 shadow-sm"><h2 class="mb-3 font-bold">انتشار</h2>
+      <div class="space-y-3 text-sm">
+        {% if object %}<p class="text-steel-500">وضعیت: <b>{{ object.status_label }}</b>{% if object.published_at %} · {{ object.published_at|jalali }}{% endif %}</p>{% endif %}
+        {% with field=form.status %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=form.published_at %}{% include "partials/field.html" %}{% endwith %}
+        <label class="flex items-center gap-2">{{ form.is_featured }} {{ form.is_featured.label }}</label>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button name="action" value="draft" class="rounded-lg border border-steel-200 px-3 py-2 text-sm hover:bg-steel-50">ذخیره پیش‌نویس</button>
+        <button name="action" value="publish" class="rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% if object and object.status == 'published' %}به‌روزرسانی{% else %}انتشار{% endif %}</button>
+      </div>
+      {% if object %}<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <a class="text-steel-600 underline" href="{% url 'blog:post_detail' object.pk %}" target="_blank" rel="noopener">پیش‌نمایش</a>
+        <a class="text-steel-600 underline" href="{% url 'blog:post_revisions' object.pk %}">نسخه‌ها ({{ object.revisions.count }})</a>
+        <button formaction="{% url 'blog:post_trash' object.pk %}" formnovalidate class="text-rose-700 underline">انتقال به زباله‌دان</button></div>{% endif %}
+    </section>
+
+    <section class="rounded-xl bg-white p-4 shadow-sm"><h2 class="mb-3 font-bold">دسته‌بندی‌ها</h2>
+      <div id="cat-list" class="max-h-48 space-y-1.5 overflow-y-auto">
+        {% for c in form.categories %}<label class="flex items-center gap-2 text-sm">{{ c.tag }} {{ c.choice_label }}</label>{% endfor %}
+      </div>
+      <p class="mt-2 text-xs text-steel-500">{{ form.categories.help_text }}</p>
+      <div class="mt-3 flex gap-2"><input id="cat-add-name" placeholder="دستهٔ جدید" class="block w-full rounded-lg border border-steel-200 px-3 py-1.5 text-sm"><button type="button" id="cat-add-btn" class="shrink-0 rounded-lg border border-steel-200 px-3 py-1.5 text-sm hover:bg-steel-50">افزودن</button></div>
+      <p id="cat-add-msg" class="mt-1 text-xs text-rose-700"></p>
+    </section>
+
+    <section class="rounded-xl bg-white p-4 shadow-sm"><h2 class="mb-3 font-bold">برچسب‌ها</h2>
+      {{ form.tags_text }}<p class="mt-1 text-xs text-steel-500">{{ form.tags_text.help_text }}</p>
+    </section>
+
+    <section class="rounded-xl bg-white p-4 shadow-sm"><h2 class="mb-3 font-bold">تصویر شاخص</h2>
+      {{ form.cover }}
+      <img id="cover-preview" class="cover-preview" alt="" {% if cover_obj %}src="{{ cover_obj.display_url }}"{% else %}style="display:none"{% endif %}>
+      <p id="cover-empty" class="rounded-lg bg-steel-50 p-6 text-center text-xs text-steel-500" {% if cover_obj %}style="display:none"{% endif %}>تصویری انتخاب نشده</p>
+      <div class="mt-3 flex gap-2"><button type="button" id="cover-pick" class="rounded-lg border border-steel-200 px-3 py-1.5 text-sm hover:bg-steel-50">{% if cover_obj %}تغییر تصویر{% else %}انتخاب تصویر شاخص{% endif %}</button>
+        <button type="button" id="cover-remove" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50" {% if not cover_obj %}style="display:none"{% endif %}>حذف</button></div>
+      {% for e in form.cover.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+    </section>
+
+    <section class="rounded-xl bg-white p-4 shadow-sm"><h2 class="mb-3 font-bold">سئو</h2>
+      <div class="space-y-3">
+        <div><div class="mb-1 flex justify-between text-sm text-steel-700"><label for="{{ form.meta_title.id_for_label }}">{{ form.meta_title.label }}</label><span id="mt-count" class="text-xs text-steel-400"></span></div>{{ form.meta_title }}</div>
+        <div><div class="mb-1 flex justify-between text-sm text-steel-700"><label for="{{ form.meta_description.id_for_label }}">{{ form.meta_description.label }}</label><span id="md-count" class="text-xs text-steel-400"></span></div>{{ form.meta_description }}</div>
+      </div>
+    </section>
+  </aside>
+</form>
+
+<script src="{% static 'vendor/tinymce/tinymce.min.js' %}" referrerpolicy="origin"></script>
+<script>
+  // شمارنده‌ها (قبل از blog-editor.js)
+  (function () {
+    [["id_excerpt", "excerpt-count"], ["id_meta_title", "mt-count"], ["id_meta_description", "md-count"]].forEach(function (p) {
+      var i = document.getElementById(p[0]); if (i) i.setAttribute("data-counter", p[1]);
+    });
+  })();
+</script>
+<script src="{% static 'blog/blog-editor.js' %}"></script>
+{% endblock %}

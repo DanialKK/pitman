@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}وبلاگ{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">وبلاگ</h1>
+  {% if user.is_editor %}<a href="{% url 'blog:post_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} نوشتهٔ جدید</a>{% endif %}
+</div>
+{% include "blog/_subnav.html" with active="posts" %}
+
+{% if user.is_editor %}
+<div class="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+  {% for key, label, count in tabs %}<a href="?{% if key %}status={{ key }}{% endif %}" class="{% if tab == key %}font-bold text-steel-900{% else %}text-steel-600 hover:underline{% endif %}">{{ label }} <span class="text-steel-400">({{ count }})</span></a>{% endfor %}
+</div>
+{% endif %}
+
+<form method="get" class="mb-4 grid gap-3 rounded-xl bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+  {% if tab %}<input type="hidden" name="status" value="{{ tab }}">{% endif %}
+  <div class="lg:col-span-2">{% with field=filter_form.q %}{% include "partials/field.html" %}{% endwith %}</div>
+  {% with field=filter_form.category %}{% include "partials/field.html" %}{% endwith %}
+  {% with field=filter_form.tag %}{% include "partials/field.html" %}{% endwith %}
+  <div class="flex gap-2 sm:col-span-2 lg:col-span-4"><button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">فیلتر</button>
+    <a href="{% url 'blog:post_list' %}{% if tab %}?status={{ tab }}{% endif %}" class="rounded-lg border border-steel-200 px-4 py-2 text-sm hover:bg-steel-50">پاک کردن</a></div>
+</form>
+
+<form method="post" action="{% url 'blog:post_bulk' %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if user.is_editor %}
+  <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+    <select name="action" class="rounded-lg border border-steel-200 bg-white px-3 py-2" aria-label="عملیات گروهی">
+      <option value="">عملیات گروهی…</option>
+      {% if tab == "trashed" %}<option value="restore">بازگردانی</option>{% if user.is_panel_admin %}<option value="delete">حذف همیشگی</option>{% endif %}
+      {% else %}<option value="publish">انتشار</option><option value="draft">تبدیل به پیش‌نویس</option><option value="feature">ویژه کردن</option><option value="unfeature">برداشتن ویژه</option><option value="trash">انتقال به زباله‌دان</option>{% endif %}
+    </select>
+    <button class="rounded-lg border border-steel-200 bg-white px-4 py-2 hover:bg-steel-50">اعمال</button>
+    {% if tab == "trashed" and user.is_panel_admin %}<button formaction="{% url 'blog:post_empty_trash' %}" class="rounded-lg border border-rose-200 bg-white px-4 py-2 text-rose-700 hover:bg-rose-50">خالی کردن زباله‌دان</button>{% endif %}
+  </div>
+  {% endif %}
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm">
+    <thead class="bg-steel-50 text-steel-600"><tr>
+      {% if user.is_editor %}<th class="w-10 p-3"><input type="checkbox" aria-label="انتخاب همه" onclick="document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=this.checked)"></th>{% endif %}
+      <th class="p-3 text-start">عنوان</th><th class="p-3 text-start">دسته‌ها</th><th class="p-3 text-start">نویسنده</th><th class="p-3 text-start">وضعیت و تاریخ</th></tr></thead>
+    <tbody class="divide-y divide-steel-100">
+    {% for p in posts %}<tr class="hover:bg-steel-50">
+      {% if user.is_editor %}<td class="p-3"><input type="checkbox" name="ids" value="{{ p.pk }}" aria-label="انتخاب {{ p.title }}"></td>{% endif %}
+      <td class="p-3"><div class="flex items-center gap-3">
+        {% if p.cover %}<img src="{{ p.cover.display_url }}" alt="" class="h-12 w-16 shrink-0 rounded-lg object-cover" loading="lazy">{% else %}<span class="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-steel-100 text-steel-400">{% icon "image" "h-5 w-5" %}</span>{% endif %}
+        <div class="min-w-0"><a class="font-medium hover:underline" href="{% if user.is_editor and p.status != 'trashed' %}{% url 'blog:post_update' p.pk %}{% else %}{% url 'blog:post_detail' p.pk %}{% endif %}">{{ p.title }}</a>{% if p.is_featured %} <span class="text-xs text-brass-600">★ ویژه</span>{% endif %}
+          <div class="text-xs text-steel-400" dir="ltr">/{{ p.slug }}</div>
+          <div class="mt-1 flex gap-3 text-xs">
+            <a class="text-steel-600 hover:underline" href="{% url 'blog:post_detail' p.pk %}">پیش‌نمایش</a>
+            {% if user.is_editor %}{% if p.status == 'trashed' %}
+              <button type="submit" formaction="{% url 'blog:post_restore' p.pk %}" class="text-steel-600 hover:underline">بازگردانی</button>
+              {% if user.is_panel_admin %}<button type="submit" formaction="{% url 'blog:post_delete' p.pk %}" class="text-rose-700 hover:underline" onclick="return confirm('حذف همیشگی؟')">حذف همیشگی</button>{% endif %}
+            {% else %}<a class="text-steel-600 hover:underline" href="{% url 'blog:post_update' p.pk %}">ویرایش</a>
+              <button type="submit" formaction="{% url 'blog:post_trash' p.pk %}" class="text-rose-700 hover:underline">زباله‌دان</button>{% endif %}{% endif %}
+          </div></div></div></td>
+      <td class="p-3 text-xs text-steel-600">{% for c in p.categories.all %}{{ c.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</td>
+      <td class="p-3 text-xs">{% firstof p.author.get_full_name p.author.username "—" %}</td>
+      <td class="p-3 text-xs"><span class="rounded-full px-2 py-0.5 {% if p.is_live %}bg-emerald-50 text-emerald-800{% elif p.is_scheduled %}bg-sky-50 text-sky-800{% elif p.status == 'trashed' %}bg-rose-50 text-rose-800{% else %}bg-steel-100 text-steel-700{% endif %}">{{ p.status_label }}</span>
+        <div class="mt-1 text-steel-500">{% if p.published_at %}{{ p.published_at|jalali }} {{ p.published_at|date:"H:i" }}{% else %}{{ p.created_at|jalali }}{% endif %}</div></td></tr>
+    {% empty %}<tr><td colspan="5" class="p-8 text-center text-steel-500">نوشته‌ای پیدا نشد.</td></tr>{% endfor %}
+    </tbody></table></div>
+</form>
+{% include "partials/pagination.html" %}
+{% endblock %}

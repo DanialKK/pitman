@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}حذف رسانه{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-xl bg-white p-8 shadow-sm">
+  <h1 class="mb-2 text-xl font-bold">حذف «{{ media.title|default:"رسانه" }}»</h1>
+  {% if used_in %}<p class="mb-3 text-sm text-rose-700">این رسانه در نوشته‌های زیر استفاده شده و حذف نمی‌شود:</p>
+    <ul class="mb-4 list-disc ps-5 text-sm">{% for p in used_in %}<li><a class="underline" href="{% url 'blog:post_update' p.pk %}">{{ p.title }}</a></li>{% endfor %}</ul>
+    <a href="{% url 'blog:media_update' media.pk %}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">برگشت</a>
+  {% else %}<p class="mb-6 text-sm text-steel-600">فایل از کتابخانه و محل ذخیره پاک می‌شود و قابل بازگشت نیست.</p>
+    <form method="post" class="flex gap-3">{% csrf_token %}<button class="rounded-lg bg-rose-700 px-5 py-2 font-medium text-white hover:bg-rose-800">بله، حذف شود</button>
+      <a href="{% url 'blog:media_update' media.pk %}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a></form>{% endif %}
+</div>
+{% endblock %}

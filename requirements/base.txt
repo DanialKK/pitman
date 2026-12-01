@@ -4,3 +4,4 @@ django-tailwind[cookiecutter]>=4.6
 whitenoise>=6.7
 jdatetime>=5.0
 django-storages[s3]>=1.14
+nh3>=0.2

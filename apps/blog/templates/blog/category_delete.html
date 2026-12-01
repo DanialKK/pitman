@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}حذف دسته{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-xl bg-white p-8 shadow-sm">
+  <h1 class="mb-2 text-xl font-bold">حذف دستهٔ «{{ category.name }}»</h1>
+  <p class="mb-2 text-sm text-steel-600">{{ post_count }} نوشته در این دسته است. نوشته‌هایی که فقط همین دسته را دارند به «بدون دسته‌بندی» می‌روند و زیردسته‌ها یک سطح بالا می‌آیند. نوشته‌ها حذف نمی‌شوند.</p>
+  <form method="post" class="mt-6 flex gap-3">{% csrf_token %}
+    <button class="rounded-lg bg-rose-700 px-5 py-2 font-medium text-white hover:bg-rose-800">بله، حذف شود</button>
+    <a href="{% url 'blog:category_list' %}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a></form>
+</div>
+{% endblock %}

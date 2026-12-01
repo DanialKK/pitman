@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}برچسب‌ها{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl font-bold">وبلاگ</h1>
+  <a href="{% url 'blog:tag_create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} برچسب جدید</a></div>
+{% include "blog/_subnav.html" with active="tags" %}
+<form method="get" class="mb-4 flex max-w-md gap-2"><input name="q" value="{{ q }}" placeholder="جستجوی برچسب" class="block w-full rounded-lg border border-steel-200 bg-white px-3 py-2 text-sm"><button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">جستجو</button></form>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+  {% for t in tags %}<tr class="hover:bg-steel-50"><td class="p-3"><a class="font-medium hover:underline" href="{% url 'blog:tag_update' t.pk %}">{{ t.name }}</a><div class="text-xs text-steel-400" dir="ltr">/{{ t.slug }}</div></td>
+    <td class="p-3 text-xs text-steel-500">{{ t.post_count }} نوشته</td>
+    <td class="p-3"><span class="flex justify-end gap-4 text-xs"><a class="text-steel-600 hover:underline" href="{% url 'blog:post_list' %}?tag={{ t.pk }}">نوشته‌ها</a><a class="text-steel-700 hover:underline" href="{% url 'blog:tag_update' t.pk %}">ویرایش</a>{% if user.is_panel_admin %}<a class="text-rose-700 hover:underline" href="{% url 'blog:tag_delete' t.pk %}">حذف</a>{% endif %}</span></td></tr>
+  {% empty %}<tr><td class="p-8 text-center text-steel-500">برچسبی نیست. هنگام نوشتن نوشته، برچسب‌ها خودکار ساخته می‌شوند.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

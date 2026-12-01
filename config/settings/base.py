@@ -40,6 +40,7 @@ LOCAL_APPS = [
     "apps.filestore",
     "apps.pedigree",
     "apps.tutorials",
+    "apps.blog",
     "apps.contact",
     # --- اسکلت اپ‌های بعدی (فعلاً بدون مدل) ---
     "apps.breeding",

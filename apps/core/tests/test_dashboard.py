@@ -44,7 +44,7 @@ class DashboardLayoutTests(TestCase):
         self.client.force_login(self.editor)
         page = self.client.get(reverse("core:dashboard"))
         labels = [a.label for a in page.context["quick_actions"]]
-        self.assertEqual(labels, ["ثبت سگ", "ثبت جفت‌گیری", "ثبت زایمان"])
+        self.assertEqual(labels, ["ثبت سگ", "ثبت جفت‌گیری", "ثبت زایمان", "نوشتهٔ جدید"])
         self.client.force_login(self.viewer)
         self.assertEqual(self.client.get(reverse("core:dashboard")).context["quick_actions"], [])
 
