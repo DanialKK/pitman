@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}کلمات ممنوع{% endblock %}
+{% block content %}
+<a href="{% url 'comments:list' %}" class="text-sm text-steel-600 hover:underline">‹ نظرها</a>
+<div class="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3">
+  <div><h1 class="text-2xl font-bold">کلمات ممنوع</h1><p class="text-sm text-steel-500">نظری که این کلمات را داشته باشد امتیاز اسپم می‌گیرد و خودکار اسپم می‌شود.</p></div>
+  <a href="{% url 'comments:blocked_create' %}" class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">+ کلمه</a>
+</div>
+<div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+  {% for w in words %}<tr class="hover:bg-steel-50">
+    <td class="p-3 font-medium {% if not w.is_active %}text-steel-400 line-through{% endif %}">{{ w.word }}</td>
+    <td class="p-3 text-xs text-steel-500">{% if w.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
+    <td class="p-3"><span class="flex justify-end gap-4 text-xs"><a class="text-steel-700 hover:underline" href="{% url 'comments:blocked_update' w.pk %}">ویرایش</a><a class="text-rose-700 hover:underline" href="{% url 'comments:blocked_delete' w.pk %}">حذف</a></span></td></tr>
+  {% empty %}<tr><td class="p-8 text-center text-steel-500">کلمه‌ای نیست.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

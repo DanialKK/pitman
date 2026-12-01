@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}نظرات{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-bold">نظرها</h1>
+  <div class="flex gap-2 text-sm">
+    <a href="{% url 'comments:create' %}" class="inline-flex items-center gap-2 rounded-lg bg-steel-700 px-4 py-2 font-medium text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} ثبت دستی نظر</a>
+    {% if user.is_panel_admin %}<a href="{% url 'comments:blocked_list' %}" class="rounded-lg border border-steel-200 bg-white px-4 py-2 hover:bg-steel-50">کلمات ممنوع</a>{% endif %}
+  </div>
+</div>
+
+{# تب‌های دسته: سگ‌ها / نوشته‌ها #}
+<nav class="mb-3 flex flex-wrap gap-2 text-sm" aria-label="دسته">
+  {% for key, label, count in kind_tabs %}
+  <a href="?kind={{ key }}&status={{ status }}" class="rounded-full border px-4 py-1.5 {% if kind == key %}border-steel-700 bg-steel-700 text-white{% else %}border-steel-200 bg-white hover:bg-steel-50{% endif %}">{{ label }} <span class="opacity-70">({{ count }})</span></a>
+  {% endfor %}
+</nav>
+{# تب‌های وضعیت #}
+<nav class="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="وضعیت">
+  {% for key, label, count in status_tabs %}
+  <a href="?kind={{ kind }}&status={{ key }}" class="{% if status == key %}font-bold text-steel-900 underline{% else %}text-steel-600 hover:underline{% endif %}">{{ label }} <span class="text-steel-400">({{ count }})</span></a>
+  {% endfor %}
+</nav>
+
+<form method="get" class="mb-4 flex max-w-xl gap-2">
+  <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="status" value="{{ status }}">
+  <input name="q" value="{{ filter_form.q.value|default:'' }}" placeholder="نام، ایمیل، تلفن یا متن" class="block w-full rounded-lg border border-steel-200 bg-white px-3 py-2 text-sm">
+  <button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">جستجو</button>
+</form>
+
+<div class="space-y-3">
+  {% for c in items %}
+  <article class="rounded-xl bg-white p-4 shadow-sm">
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-steel-100 px-2.5 py-0.5 text-xs text-steel-700">{{ c.content_type.model|capfirst }}</span>
+        {% if c.target %}<a class="font-medium hover:underline" href="{{ c.target.get_absolute_url }}">{% if c.content_type.model == 'dog' %}{{ c.target.display_name }}{% else %}{{ c.target.title }}{% endif %}</a>{% else %}<span class="text-steel-400">(حذف‌شده)</span>{% endif %}
+      </div>
+      <span class="rounded-full px-2.5 py-0.5 text-xs {% if c.status == 'approved' %}bg-emerald-50 text-emerald-800{% elif c.status == 'pending' %}bg-brass-100 text-brass-600{% elif c.status == 'spam' %}bg-rose-50 text-rose-800{% else %}bg-steel-100 text-steel-600{% endif %}">{{ c.get_status_display }}</span>
+    </div>
+    <div class="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-steel-600">
+      <span><b>{{ c.name }}</b></span>
+      {% if c.phone %}<span dir="ltr">{{ c.phone }}</span>{% endif %}
+      {% if c.email %}<span dir="ltr">{{ c.email }}</span>{% endif %}
+      {% if not c.email and not c.phone %}<span class="text-brass-600">بدون راه ارتباطی</span>{% endif %}
+      <time class="text-steel-400">{{ c.created_at|jalali }} {{ c.created_at|date:"H:i" }}</time>
+      {% if c.spam_score %}<span class="text-rose-700">امتیاز اسپم: {{ c.spam_score }}{% if c.spam_reasons %} ({{ c.spam_reasons }}){% endif %}</span>{% endif %}
+    </div>
+    <p class="whitespace-pre-line text-sm leading-7">{{ c.body }}</p>
+    {% if c.admin_reply %}<p class="mt-2 border-s-4 border-brass-500 ps-3 text-sm text-steel-700"><b>پاسخ:</b> {{ c.admin_reply }}</p>{% endif %}
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+      {% if c.status != 'approved' %}<form method="post" action="{% url 'comments:action' c.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="rounded-lg bg-emerald-700 px-3 py-1.5 text-white hover:bg-emerald-800">تأیید</button></form>{% endif %}
+      {% if c.status != 'rejected' %}<form method="post" action="{% url 'comments:action' c.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="rounded-lg border border-steel-200 px-3 py-1.5 hover:bg-steel-50">رد</button></form>{% endif %}
+      {% if c.status != 'spam' %}<form method="post" action="{% url 'comments:action' c.pk %}">{% csrf_token %}<input type="hidden" name="action" value="spam"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="rounded-lg border border-rose-200 px-3 py-1.5 text-rose-700 hover:bg-rose-50">اسپم</button></form>{% endif %}
+      {% if c.status == 'spam' or c.status == 'rejected' %}<form method="post" action="{% url 'comments:action' c.pk %}">{% csrf_token %}<input type="hidden" name="action" value="pending"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="rounded-lg border border-steel-200 px-3 py-1.5 hover:bg-steel-50">بازگردانی به «در انتظار»</button></form>{% endif %}
+      <a class="rounded-lg border border-steel-200 px-3 py-1.5 hover:bg-steel-50" href="{% url 'comments:update' c.pk %}">ویرایش و پاسخ</a>
+      {% if user.is_panel_admin %}<a class="rounded-lg border border-rose-200 px-3 py-1.5 text-rose-700 hover:bg-rose-50" href="{% url 'comments:delete' c.pk %}">حذف</a>{% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <p class="rounded-xl bg-white p-8 text-center text-sm text-steel-500">نظری در این دسته و وضعیت نیست.</p>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

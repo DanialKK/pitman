@@ -58,5 +58,7 @@ ICONS = {
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     "tag": '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+    "chat": '<path d="M4 5h16v11H8l-4 4V5z"/>',
+    "pen": '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
     "out": '<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>',
 }

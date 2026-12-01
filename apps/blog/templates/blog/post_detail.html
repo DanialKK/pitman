@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load static core_tags %}
+{% extends "base.html" %}{% load static core_tags comment_tags %}
 {% block title %}{{ post.title }}{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'blog/blog-content.css' %}">
@@ -29,4 +29,5 @@
   {% if post.tags.all %}<footer class="mt-8 flex flex-wrap gap-2 border-t border-steel-100 pt-4 text-xs">{% for t in post.tags.all %}<span class="rounded-full bg-steel-50 px-2.5 py-1 text-steel-600">#{{ t.name }}</span>{% endfor %}</footer>{% endif %}
 </article>
 {% if user.is_editor and post.status != 'trashed' %}<div class="mx-auto mt-4 flex max-w-3xl gap-2 text-sm"><a class="rounded-lg border border-steel-200 bg-white px-4 py-2 hover:bg-steel-50" href="{% url 'blog:post_update' post.pk %}">ویرایش</a></div>{% endif %}
+<div class="mx-auto max-w-3xl">{% comments_block post %}</div>
 {% endblock %}

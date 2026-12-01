@@ -22,7 +22,7 @@ class DashboardLayoutTests(TestCase):
         self.client.force_login(self.editor)
         page = self.client.get(reverse("core:dashboard"))
         self.assertEqual(page.status_code, 200)
-        self.assertEqual(len(page.context["stats"]), 6)
+        self.assertEqual(len(page.context["stats"]), 7)  # + کارت نظرهای در انتظار
         orders = [w["order"] for w in page.context["stats"]]
         self.assertEqual(orders, sorted(orders))
         sizes = {w["size"] for w in page.context["boxes"]}

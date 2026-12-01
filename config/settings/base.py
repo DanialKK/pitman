@@ -42,6 +42,7 @@ LOCAL_APPS = [
     "apps.tutorials",
     "apps.blog",
     "apps.contact",
+    "apps.comments",
     # --- اسکلت اپ‌های بعدی (فعلاً بدون مدل) ---
     "apps.breeding",
     "apps.events",
@@ -135,6 +136,12 @@ MEDIA_MAX_VIDEO_MB = env.int("MEDIA_MAX_VIDEO_MB", default=300)
 # اگر می‌خواهید فقط لینک‌های دامنه‌های مشخص (مثلاً باکت S3 خودتان) پذیرفته شود،
 # مقدار زیر را پر کنید؛ خالی = همهٔ دامنه‌ها مجاز.
 MEDIA_ALLOWED_HOSTS = env.list("MEDIA_ALLOWED_HOSTS", default=[])
+
+# ---------------------------------------------------------------- نظرات
+# اگر False باشد (پیش‌فرض، امن‌تر) همهٔ نظرهای بازدیدکننده اول «در انتظار» می‌مانند.
+COMMENTS_AUTO_APPROVE = env.bool("COMMENTS_AUTO_APPROVE", default=False)
+# فقط پشت reverse proxy (nginx) که X-Forwarded-For را تنظیم می‌کند روشن کنید.
+COMMENTS_TRUST_PROXY = env.bool("COMMENTS_TRUST_PROXY", default=False)
 
 # ---------------------------------------------------------------- لاگ
 LOGGING = {

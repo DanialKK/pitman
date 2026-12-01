@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load core_tags humanize %}
+{% extends "base.html" %}{% load core_tags humanize comment_tags %}
 {% block title %}{{ dog.name }}{% endblock %}
 {% block content %}
 <a href="{% url 'pedigree:dog_list' %}" class="text-sm text-steel-600 hover:underline">‹ همهٔ سگ‌ها</a>
@@ -186,4 +186,5 @@
   <ul class="divide-y divide-steel-100 text-sm">{% for t in dog.titles.all %}<li class="flex flex-wrap items-center justify-between gap-2 py-2"><span>{{ t.title }} <span class="text-xs text-steel-400">{{ t.get_category_display }}</span></span><span class="text-steel-500">{{ t.event_name }} {{ t.awarded_on|jalali }}</span>{% include "pedigree/_child_actions.html" with resource="title" obj=t %}</li>{% empty %}<li class="py-3 text-steel-500">عنوانی ثبت نشده.</li>{% endfor %}</ul>
 </section>
 </div>
+{% comments_block dog %}
 {% endblock %}

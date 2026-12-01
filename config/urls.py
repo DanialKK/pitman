@@ -10,6 +10,7 @@ urlpatterns = [
     path("", include("apps.pedigree.urls")),
     path("blog/", include("apps.blog.urls")),
     path("messages/", include("apps.contact.urls")),
+    path("comments/", include("apps.comments.urls")),
     # اسکلت اپ‌های بعدی:
     path("breeding/", include("apps.breeding.urls")),
     path("events/", include("apps.events.urls")),
