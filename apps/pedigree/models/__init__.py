@@ -9,9 +9,11 @@ from .people import DogOwnership, Person
 from .media import DogMedia
 from .records import DogRegistration, DogTitle
 
-__all__ = [
+__all__ = ["VarietyFAQ", 
     "Bloodline", "Breed", "CoatColor", "Disease", "Dog", "DogDisease", "DogMedia", "DogOwnership",
     "DogRegistration", "DogTitle", "HealthRecord", "HealthTestType", "Interest", "Litter",
     "MedicalEvent", "Person", "PersonalityTag", "Registry", "TemperamentProfile",
     "TemperamentTest", "Variety", "WeightLog",
 ]
+
+from .faq import VarietyFAQ  # noqa: E402

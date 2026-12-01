@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}سوال و جواب{% endblock %}
+{% block content %}
+<a href="{{ back_url }}" class="text-sm text-steel-600 hover:underline">‹ {{ parent_label }}</a>
+<h1 class="mb-1 mt-2 text-2xl font-bold">سوال و جواب — {{ parent_label }}</h1>
+<p class="mb-6 text-sm text-steel-500">این سؤال‌ها فقط مربوط به همین مورد هستند و جای دیگری نمایش داده نمی‌شوند.</p>
+
+<div class="mb-8 space-y-3">
+  {% for item in items %}
+  <article class="rounded-xl bg-white p-5 shadow-sm {% if not item.is_active %}opacity-60{% endif %}">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <h2 class="font-bold">{{ item.question }}</h2>
+      <div class="flex shrink-0 items-center gap-3 text-xs">
+        <span class="text-steel-400">ترتیب {{ item.sort_order }}{% if not item.is_active %} · مخفی{% endif %}</span>
+        <a class="text-steel-700 hover:underline" href="{% url 'core:faq_edit' kind item.pk %}">ویرایش</a>
+        {% if user.is_panel_admin %}
+        <form method="post" action="{% url 'core:faq_delete' kind item.pk %}" onsubmit="return confirm('این سؤال حذف شود؟')">{% csrf_token %}
+          <button class="text-rose-700 hover:underline">حذف</button></form>
+        {% endif %}
+      </div>
+    </div>
+    <p class="mt-2 whitespace-pre-line text-sm leading-7 text-steel-700">{{ item.answer }}</p>
+  </article>
+  {% empty %}
+  <p class="rounded-xl bg-white p-6 text-sm text-steel-500 shadow-sm">هنوز سؤالی ثبت نشده است.</p>
+  {% endfor %}
+</div>
+
+<section class="max-w-2xl rounded-xl bg-white p-6 shadow-sm">
+  <h2 class="mb-4 font-bold">افزودن سؤال</h2>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}{% include "partials/form_errors.html" %}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">افزودن</button>
+  </form>
+</section>
+{% endblock %}

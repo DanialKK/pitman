@@ -69,4 +69,9 @@
     {% empty %}<tr><td class="p-6 text-center text-steel-500">کارتی نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
+<section class="mb-10 max-w-3xl rounded-xl bg-white p-6 shadow-sm">
+  <div class="flex items-center justify-between"><div><h2 class="text-lg font-bold">سؤال‌های متداول صفحهٔ اصلی</h2><p class="text-xs text-steel-500">{{ home_faq_count }} سؤال · فقط در صفحهٔ اصلی نمایش داده می‌شود.</p></div>
+  <a href="{% url 'core:faq_manage' 'home' 0 %}" class="rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">مدیریت سؤال‌ها</a></div>
+</section>
 {% endblock %}
+

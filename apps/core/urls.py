@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_faq
 
 app_name = "core"
 urlpatterns = [
@@ -13,4 +13,8 @@ urlpatterns = [
     path("settings/counters/new/", views.HomeCounterCreateView.as_view(), name="counter_create"),
     path("settings/counters/<int:pk>/edit/", views.HomeCounterUpdateView.as_view(), name="counter_update"),
     path("settings/counters/<int:pk>/delete/", views.HomeCounterDeleteView.as_view(), name="counter_delete"),
+    # سوال و جواب (صفحهٔ اصلی / زیررده / نوشته)
+    path("faq/<str:kind>/<int:parent_pk>/", views_faq.FAQManageView.as_view(), name="faq_manage"),
+    path("faq/<str:kind>/item/<int:pk>/", views_faq.FAQEditView.as_view(), name="faq_edit"),
+    path("faq/<str:kind>/item/<int:pk>/delete/", views_faq.FAQDeleteView.as_view(), name="faq_delete"),
 ]

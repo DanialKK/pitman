@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}ویرایش سؤال{% endblock %}
+{% block content %}
+<a href="{{ back_url }}" class="text-sm text-steel-600 hover:underline">‹ {{ parent_label }}</a>
+<h1 class="mb-6 mt-2 text-2xl font-bold">ویرایش سؤال</h1>
+<form method="post" class="max-w-2xl space-y-4 rounded-xl bg-white p-6 shadow-sm">
+  {% csrf_token %}{% include "partials/form_errors.html" %}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <div class="flex gap-3"><button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
+  <a href="{{ back_url }}" class="rounded-lg border border-steel-200 px-5 py-2 hover:bg-steel-50">انصراف</a></div>
+</form>
+{% endblock %}

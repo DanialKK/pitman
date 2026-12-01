@@ -18,6 +18,7 @@
     <td class="p-3 text-xs text-steel-500">{% if slug == 'breeds' %}{{ i.n_varieties }} زیررده · {{ i.n_dogs }} سگ{% elif slug == 'varieties' %}{{ i.n_dogs }} سگ{% endif %}{% if not i.is_active %} · غیرفعال{% endif %}</td>
     <td class="p-3"><span class="flex justify-end gap-4 text-xs">
       {% if slug == 'breeds' %}<a class="text-steel-700 hover:underline" href="{% url 'pedigree:lookup_list' 'varieties' %}?breed={{ i.pk }}">زیررده‌ها</a>{% endif %}
+      {% if slug == 'varieties' %}<a class="text-steel-700 hover:underline" href="{% url 'core:faq_manage' 'variety' i.pk %}">سؤال‌ها ({{ i.faqs.count }})</a>{% endif %}
       <a class="text-steel-700 hover:underline" href="{% url 'pedigree:lookup_update' slug i.pk %}">ویرایش</a><a class="text-rose-700 hover:underline" href="{% url 'pedigree:lookup_delete' slug i.pk %}">حذف</a></span></td></tr>
   {% empty %}<tr><td class="p-8 text-center text-steel-500">موردی نیست.</td></tr>{% endfor %}
 </tbody></table></div>

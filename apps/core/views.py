@@ -67,6 +67,9 @@ class KennelSettingsView(AdminRequiredMixin, SuccessMessageMixin, UpdateView):
         ctx = super().get_context_data(**kwargs)
         ctx["cards"] = HomeCard.objects.select_related("storage_config")
         ctx["counters"] = HomeCounter.objects.all()
+        from apps.core.models import HomeFAQ
+
+        ctx["home_faq_count"] = HomeFAQ.objects.count()
         return ctx
 
 

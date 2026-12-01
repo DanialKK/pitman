@@ -133,3 +133,27 @@ class HomeCounter(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title}: {self.number}{self.suffix}"
+
+
+class FAQItem(TimeStampedModel):
+    """پایهٔ «سوال و جواب» (مستقل برای هر مالک: زیررده، صفحهٔ اصلی، نوشتهٔ وبلاگ)."""
+
+    question = models.CharField("سوال", max_length=300)
+    answer = models.TextField("پاسخ", max_length=3000,
+                              help_text="متن ساده؛ خط‌ها حفظ می‌شوند. HTML نوشته نشود.")
+    sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0, help_text="عدد کمتر، زودتر.")
+    is_active = models.BooleanField("نمایش داده شود", default=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return self.question
+
+
+class HomeFAQ(FAQItem):
+    class Meta:
+        verbose_name = "سؤال صفحهٔ اصلی"
+        verbose_name_plural = "سؤال‌های صفحهٔ اصلی"
+        ordering = ["sort_order", "id"]
