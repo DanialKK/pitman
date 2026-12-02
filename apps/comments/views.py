@@ -22,7 +22,11 @@ class CommentSubmitView(View):
 
     def post(self, request, kind, pk):
         target = get_target(kind, pk)
-        back = target.get_absolute_url() + "#comments"
+        nxt = request.POST.get("next", "").strip()
+        if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+            back = nxt.split("#", 1)[0] + "#comments"
+        else:
+            back = target.get_absolute_url() + "#comments"
         form = PublicCommentForm(request.POST)
         if not form.is_valid():
             messages.error(request, "لطفاً خطاهای فرم را بررسی کنید.")

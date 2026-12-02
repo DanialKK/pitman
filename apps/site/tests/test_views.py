@@ -1,7 +1,8 @@
 import time
 from datetime import timedelta
-from unittest import mock
 
+from django.core import signing
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -13,7 +14,7 @@ from apps.contact.models import ContactMessage
 from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings
 from apps.pedigree.models import Breed, Dog, Variety, VarietyFAQ
 from apps.pedigree.tests.factories import make_dog
-from django.core import signing
+from apps.site.views import ContactView
 
 
 class PublicHomeAndMenuTests(TestCase):
@@ -59,6 +60,9 @@ class PublicHomeAndMenuTests(TestCase):
 
 
 class PublicBreedAndDogTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     @classmethod
     def setUpTestData(cls):
         cls.pit = Breed.objects.create(name="پیت‌بول", description="توضیح نژاد")
@@ -125,8 +129,39 @@ class PublicBreedAndDogTests(TestCase):
         # Non-public dog returns 404
         self.assertEqual(self.client.get(reverse("site:dog_detail", args=[self.hidden.pk])).status_code, 404)
 
+    def test_dog_detail_renders_comments_block_and_submits_pending(self):
+        dog_url = reverse("site:dog_detail", args=[self.puppy.pk])
+        r = self.client.get(dog_url)
+        self.assertEqual(r.status_code, 200)
+        submit_url = reverse("comments:submit", args=["dog", self.puppy.pk])
+        self.assertContains(r, f'action="{submit_url}"')
+        self.assertContains(r, 'name="token"')
+        self.assertContains(r, 'name="website"')
+        self.assertContains(r, f'name="next" value="{dog_url}"')
+
+        aged_token = signing.dumps(time.time() - 10, salt=TOKEN_SALT)
+        r_post = self.client.post(
+            submit_url,
+            {
+                "name": "بازدیدکننده",
+                "phone": "09120001122",
+                "email": "",
+                "body": "تولهٔ بسیار زیبایی است",
+                "website": "",
+                "token": aged_token,
+                "next": dog_url,
+            },
+        )
+        self.assertRedirects(r_post, f"{dog_url}#comments", fetch_redirect_response=False)
+        c = Comment.objects.get(name="بازدیدکننده")
+        self.assertEqual(c.status, Comment.Status.PENDING)
+        self.assertEqual(c.target, self.puppy)
+
 
 class PublicBlogTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     @classmethod
     def setUpTestData(cls):
         cls.cat = Category.objects.create(name="آموزش", slug="training")
@@ -188,8 +223,59 @@ class PublicBlogTests(TestCase):
         self.assertContains(r, "آموزش توله")
         self.assertNotContains(r, "پیش‌نویس مخفی")
 
+    def test_post_detail_renders_comments_block_and_submits_pending(self):
+        post_url = reverse("site:post_detail", args=[self.live.slug])
+        r = self.client.get(post_url)
+        self.assertEqual(r.status_code, 200)
+        submit_url = reverse("comments:submit", args=["post", self.live.pk])
+        self.assertContains(r, f'action="{submit_url}"')
+        self.assertContains(r, 'name="token"')
+        self.assertContains(r, 'name="website"')
+        self.assertContains(r, f'name="next" value="/articles/{self.live.slug}/"')
+
+        aged_token = signing.dumps(time.time() - 10, salt=TOKEN_SALT)
+        r_post = self.client.post(
+            submit_url,
+            {
+                "name": "خواننده",
+                "phone": "",
+                "email": "reader@example.com",
+                "body": "مطلب بسیار مفیدی بود، ممنون",
+                "website": "",
+                "token": aged_token,
+                "next": post_url,
+            },
+        )
+        self.assertRedirects(r_post, f"{post_url}#comments", fetch_redirect_response=False)
+        c = Comment.objects.get(name="خواننده")
+        self.assertEqual(c.status, Comment.Status.PENDING)
+        self.assertEqual(c.target, self.live)
+
+        # Unsafe external next URL falls back to target.get_absolute_url()
+        r_unsafe = self.client.post(
+            submit_url,
+            {
+                "name": "کاربر",
+                "phone": "",
+                "email": "",
+                "body": "نظر با مسیر نامعتبر",
+                "website": "",
+                "token": signing.dumps(time.time() - 10, salt=TOKEN_SALT),
+                "next": "https://evil.test/phish",
+            },
+            REMOTE_ADDR="9.9.9.9",
+        )
+        self.assertRedirects(
+            r_unsafe,
+            f"{self.live.get_absolute_url()}#comments",
+            fetch_redirect_response=False,
+        )
+
 
 class PublicAboutAndContactTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     @classmethod
     def setUpTestData(cls):
         cls.sale_dog = make_dog(
@@ -250,3 +336,46 @@ class PublicAboutAndContactTests(TestCase):
         )
         self.assertRedirects(r_bot, reverse("site:contact"), fetch_redirect_response=False)
         self.assertFalse(ContactMessage.objects.exists())
+
+    def test_contact_rate_limit_per_ip(self):
+        url = reverse("site:contact")
+        for i in range(3):
+            r = self.client.post(
+                url,
+                {
+                    "name": f"کاربر {i}",
+                    "phone": "09120000000",
+                    "message": f"پیام شماره {i}",
+                    "token": self._valid_token(),
+                },
+            )
+            self.assertEqual(r.status_code, 302)
+        self.assertEqual(ContactMessage.objects.count(), 3)
+
+        # 4th message from same IP is blocked with Persian message
+        r_limited = self.client.post(
+            url,
+            {
+                "name": "کاربر ۴",
+                "phone": "09120000000",
+                "message": "پیام چهارم",
+                "token": self._valid_token(),
+            },
+        )
+        self.assertEqual(r_limited.status_code, 200)
+        self.assertContains(r_limited, ContactView.RATE_MESSAGE)
+        self.assertEqual(ContactMessage.objects.count(), 3)
+
+        # Different IP can still submit
+        r_other_ip = self.client.post(
+            url,
+            {
+                "name": "کاربر دیگر",
+                "phone": "09121111111",
+                "message": "پیام از آی‌پی دیگر",
+                "token": self._valid_token(),
+            },
+            REMOTE_ADDR="5.6.7.8",
+        )
+        self.assertEqual(r_other_ip.status_code, 302)
+        self.assertEqual(ContactMessage.objects.count(), 4)

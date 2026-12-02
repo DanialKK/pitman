@@ -30,6 +30,7 @@
   <h3 class="mb-3 font-bold">ثبت نظر</h3>
   <form method="post" action="{% url 'comments:submit' kind target.pk %}" class="space-y-4">
     {% csrf_token %}
+    {% if request %}<input type="hidden" name="next" value="{{ request.path }}">{% endif %}
     <div class="grid gap-4 sm:grid-cols-2">
       {% include "partials/field.html" with field=form.name %}
       {% include "partials/field.html" with field=form.phone %}

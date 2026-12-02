@@ -1,4 +1,4 @@
-{% extends "public_base.html" %}{% load static core_tags %}
+{% extends "public_base.html" %}{% load static core_tags comment_tags %}
 {% block title %}{{ post.meta_title|default:post.title }} — {{ kennel.name }}{% endblock %}
 {% block body %}
 <link rel="stylesheet" href="{% static 'blog/blog-content.css' %}">
@@ -59,21 +59,6 @@
   </section>
   {% endif %}
 
-  {% if comments %}
-  <section class="mt-8 rounded-2xl bg-white p-6 shadow-sm" aria-label="نظرها">
-    <h2 class="mb-4 text-lg font-bold">نظرها ({{ comments|length }})</h2>
-    <ul class="space-y-3">
-      {% for c in comments %}
-      <li class="rounded-lg bg-steel-50 p-4 text-sm">
-        <div class="mb-1 flex items-center justify-between">
-          <b>{{ c.name }}</b>
-          <time class="text-xs text-steel-500">{{ c.created_at|jalali }}</time>
-        </div>
-        <p class="whitespace-pre-line leading-7 text-steel-700">{{ c.body }}</p>
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-  {% endif %}
+  {% comments_block post %}
 </div>
 {% endblock %}

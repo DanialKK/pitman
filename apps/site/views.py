@@ -7,8 +7,7 @@ from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
 
 from apps.blog.selectors import categories_with_counts, get_live_post, live_posts, posts_in_category, related_posts
-from apps.comments.services import approved_for
-from apps.comments.spam import check_token, make_token
+from apps.comments.spam import RateLimited, check_rate, check_token, client_ip, ip_hash, make_token
 from apps.contact.models import ContactMessage
 from apps.contact.services import create_message
 from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings
@@ -128,7 +127,6 @@ class DogDetailView(PublicSiteMixin, DetailView):
             mini_cells=flatten_for_grid(root, gens),
             mini_generations=gens,
             mini_total_rows=2**gens,
-            comments=approved_for(dog),
         )
         return ctx
 
@@ -182,7 +180,6 @@ class BlogDetailView(PublicSiteMixin, View):
             post=post,
             faqs=post.faqs.filter(is_active=True),
             related=related_posts(post),
-            comments=approved_for(post),
         )
         return render(request, self.template_name, ctx)
 
@@ -210,6 +207,8 @@ class ContactView(PublicSiteMixin, View):
     """Public Contact Us page saving ContactMessage entries."""
 
     template_name = "site/contact.html"
+    RATE_WINDOWS = ((600, 3), (86400, 10))
+    RATE_MESSAGE = "تعداد پیام‌های ارسالی شما زیاد است؛ لطفاً کمی بعد دوباره تلاش کنید."
 
     def _selected_dog(self, request):
         raw = request.GET.get("dog") or request.POST.get("dog")
@@ -241,6 +240,12 @@ class ContactView(PublicSiteMixin, View):
                 form.add_error(None, err)
             else:
                 try:
+                    check_rate(
+                        ip_hash(client_ip(request)),
+                        prefix="contact",
+                        windows=self.RATE_WINDOWS,
+                        message=self.RATE_MESSAGE,
+                    )
                     create_message(
                         name=form.cleaned_data["name"],
                         phone=form.cleaned_data.get("phone", ""),
@@ -250,6 +255,8 @@ class ContactView(PublicSiteMixin, View):
                         source=ContactMessage.Source.DOG_BUTTON if dog else ContactMessage.Source.CONTACT_PAGE,
                         dog=dog,
                     )
+                except RateLimited as exc:
+                    form.add_error(None, str(exc))
                 except ValidationError as exc:
                     form.add_error(None, exc.message if hasattr(exc, "message") else "; ".join(exc.messages))
                 else:
