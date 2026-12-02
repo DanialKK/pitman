@@ -4,7 +4,7 @@ This file is for AI coding agents (and humans) working on this repository. Read 
 
 ## What this project is
 
-A Django 5.2 admin panel for a pit bull breeding kennel ("پیت من"). Persian (RTL) UI, Jalali dates in views, Tailwind CSS via django-tailwind, SQLite in dev and PostgreSQL in prod.
+A Django 5.2 admin panel for a dog breeding kennel ("پیت من"). Persian (RTL) UI, Jalali dates in views, Tailwind CSS via django-tailwind, SQLite in dev and PostgreSQL in prod.
 
 Domain: dogs (with pedigree up to 8 generations), breeds (`Breed`) and subtypes (`Variety`), breeding (`Mating`), litters (`Litter`), health (diseases, tests, medical events, weight), temperament, sale and contact-button flags, owners (`Person`, `DogOwnership`), media (uploaded to S3 or local), blog, FAQs, and comments.
 
@@ -82,10 +82,36 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 - S3 secret keys are stored in the database (`StorageConfig`). Do not print them, log them, or put them in fixtures.
 - Changing the active S3 config does not move existing files. Each file keeps its own `storage_config`.
 
+## Public site (next step)
+
+The visitor-facing site lives in its own Django app (for example `apps/site`) with its own URLconf, views and templates. Templates extend `public_base.html`, and shared pieces go in `templates/components/` (header, menu, dog card, post card, footer). It uses Django templates and Tailwind; small interactions use HTMX and Alpine.js as static files. The layout is RTL and mobile first.
+
+**Menu** (hamburger, the same on mobile and desktop):
+
+- Breeds: every breed, with its subtypes under it.
+- Blog: the categories, plus a few random posts from the selected category.
+- About us.
+- Contact us.
+
+**Pages**
+
+- Subtype: the subtype's dogs in two rows, breeders and puppies. A card shows a short badge when it applies ("for sale", "breeder", or "for sale - breeder"). Below the rows: the breed and subtype description, then the subtype FAQ.
+- Dog: the profile, a contact button when `contact_button_enabled`, and the pedigree.
+- Blog: post list with a category filter, the post page, and comments.
+- About us: a static page. Contact us: a form that saves a `ContactMessage`.
+
+**Data it reads**
+
+- Dogs: those with `is_public`, through one selector in `pedigree/selectors.py`. The field exists on `Dog` but is excluded from the dog form, so the form gets it first.
+- Breed and subtype text: `Breed` and `Variety` both have `description`. `VarietyFAQ` holds subtype FAQs; a breed-level FAQ would be a new model in `pedigree`, with a migration and a panel screen.
+- Posts: `live_posts()` and `post.html`. Comments: `approved_for()`.
+- Blog slugs are Persian (`allow_unicode`), so public post URLs use `<str:slug>`. Old slugs redirect through `selectors.get_live_post`.
+- The comment and contact forms issue the anti-spam token when the form renders.
+
 ## Not built yet (do not assume these exist)
 
 - The public website: visitor-facing dog pages, public blog, breeds menu, contact form endpoint, and public FAQ and comments. The components exist; the pages do not.
-- `Dog.is_public` is unused; visibility rules for the public site are not implemented.
+- `Dog.is_public` exists on the model but is not in the dog form and is unused; visibility rules for the public site are not implemented.
 - Breeding waiting list and puppy sale flow (deposit, reservation).
 - `events`, `reports`, and `api` apps are empty.
 
