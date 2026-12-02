@@ -13,7 +13,7 @@ from apps.contact.services import create_message
 from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings
 from apps.pedigree.models import Breed, Dog, Variety
 from apps.pedigree.selectors import group_dogs_by_variety, public_dogs, split_dogs_by_role
-from apps.pedigree.services.tree import build_pedigree, flatten_for_grid
+from apps.pedigree.public_profile import build_public_profile
 
 from .forms import PublicContactForm
 
@@ -104,29 +104,23 @@ class VarietyDetailView(PublicSiteMixin, TemplateView):
 
 
 class DogDetailView(PublicSiteMixin, DetailView):
-    """Public profile for a dog marked is_public=True."""
+    """Public profile for a dog marked is_public=True. Only whitelisted data reaches the template."""
 
     template_name = "site/dog_detail.html"
     context_object_name = "dog"
 
     def get_queryset(self):
-        return (
-            public_dogs()
-            .select_related("sire", "dam", "bloodline")
-            .prefetch_related("titles", "health_records__test_type", "registrations__registry")
-        )
+        return public_dogs().select_related("bloodline")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         dog = self.object
-        gens = min(KennelSettings.load().default_generations, 3)
-        root = build_pedigree(dog, gens)
+        gens = min(KennelSettings.load().default_generations, 4)
+        media = list(dog.media.all())
         ctx.update(
-            photos=[m for m in dog.media.all() if m.kind == "photo"],
-            videos=[m for m in dog.media.all() if m.kind == "video"],
-            mini_cells=flatten_for_grid(root, gens),
-            mini_generations=gens,
-            mini_total_rows=2**gens,
+            profile=build_public_profile(dog, gens),
+            photos=[m for m in media if m.kind == "photo"],
+            videos=[m for m in media if m.kind == "video"],
         )
         return ctx
 

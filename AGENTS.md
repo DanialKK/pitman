@@ -96,9 +96,15 @@ The visitor-facing site lives in its own Django app (for example `apps/site`) wi
 **Pages**
 
 - Subtype: the subtype's dogs in two rows, breeders and puppies. A card shows a short badge when it applies ("for sale", "breeder", or "for sale - breeder"). Below the rows: the breed and subtype description, then the subtype FAQ.
-- Dog: the profile, a contact button when `contact_button_enabled`, and the pedigree.
+- Dog: a full profile built by `pedigree/public_profile.py` (`build_public_profile`): basics, appearance, temperament (scales, tags, interests, summary), health (tests, diseases, vaccines, behaviour tests), litters and puppies born alive, public offspring, titles and registrations, photos and videos, and the pedigree. Sections with no data are hidden. A contact button shows when `contact_button_enabled` (plus a fixed bar on phones).
 - Blog: post list with a category filter, the post page, and comments.
 - About us: a static page. Contact us: a form that saves a `ContactMessage`.
+
+**Public dog page rules**
+
+- `public_profile.py` is the single whitelist of what visitors may see; templates read only what it returns. Not shown anywhere: owners and buyers, phone numbers, prices, microchip and tattoo numbers, `notes`, `role_note`, `created_by`, mating records, lab and vet names, document links, free-text notes of health and temperament records, and the behaviour, training and incident logs.
+- Pedigree: every ancestor's name is shown. Only public ancestors get a link; a non-public ancestor is reduced to its name (no id, photo or other data), and its own profile URL returns 404.
+- Pages are mobile first. The pedigree chart and wide tables scroll inside their own box; the blog stylesheet `blog/blog-content.css` keeps post images, tables and iframes inside the page.
 
 **Data it reads**
 
