@@ -47,3 +47,26 @@ if (existsSync(langPack)) {
   console.warn("[copy-vendor] بستهٔ زبان فارسی پیدا نشد؛ ویرایشگر انگلیسی می‌شود.");
 }
 console.log("[copy-vendor] TinyMCE →", relative(here, out));
+
+const singleVendors = [
+  {
+    src: join(here, "node_modules", "alpinejs", "dist", "cdn.min.js"),
+    dest: join(here, "..", "static", "vendor", "alpinejs", "alpine.min.js"),
+    label: "Alpine.js",
+  },
+  {
+    src: join(here, "node_modules", "htmx.org", "dist", "htmx.min.js"),
+    dest: join(here, "..", "static", "vendor", "htmx", "htmx.min.js"),
+    label: "HTMX",
+  },
+];
+
+for (const item of singleVendors) {
+  if (!existsSync(item.src)) {
+    console.warn(`[copy-vendor] ${item.label} not found; run npm install.`);
+    continue;
+  }
+  mkdirSync(dirname(item.dest), { recursive: true });
+  cpSync(item.src, item.dest);
+  console.log(`[copy-vendor] ${item.label} →`, relative(here, item.dest));
+}

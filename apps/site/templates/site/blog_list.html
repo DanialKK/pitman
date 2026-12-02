@@ -1,0 +1,39 @@
+{% extends "public_base.html" %}
+{% block title %}{% if selected_category %}{{ selected_category.name }} — {% endif %}وبلاگ — {{ kennel.name }}{% endblock %}
+{% block body %}
+<div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+  <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold">{% if selected_category %}{{ selected_category.name }}{% else %}وبلاگ{% endif %}</h1>
+      {% if selected_category and selected_category.description %}
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-steel-600">{{ selected_category.description }}</p>
+      {% endif %}
+    </div>
+    <form method="get" class="flex gap-2">
+      <input type="search" name="q" value="{{ q }}" placeholder="جستجو در نوشته‌ها..." class="rounded-lg border border-steel-200 bg-white px-3 py-2 text-sm">
+      <button class="rounded-lg bg-steel-700 px-4 py-2 text-sm text-white hover:bg-steel-800">جستجو</button>
+    </form>
+  </header>
+
+  {% if menu_categories %}
+  <nav class="mb-8 flex flex-wrap gap-2 text-sm" aria-label="دسته‌بندی‌های وبلاگ">
+    <a href="{% url 'site:blog_list' %}" class="rounded-full px-4 py-1.5 {% if not selected_category %}bg-ink-900 text-white{% else %}bg-white text-steel-700 ring-1 ring-steel-200 hover:bg-steel-50{% endif %}">همه</a>
+    {% for cat in menu_categories %}
+    <a href="{% url 'site:blog_category' cat.slug %}" class="rounded-full px-4 py-1.5 {% if selected_category and selected_category.pk == cat.pk %}bg-ink-900 text-white{% else %}bg-white text-steel-700 ring-1 ring-steel-200 hover:bg-steel-50{% endif %}">
+      {{ cat.name }}
+    </a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for post in posts %}
+      {% include "components/post_card.html" with post=post %}
+    {% empty %}
+      <p class="col-span-full rounded-xl bg-white p-10 text-center text-sm text-steel-500 shadow-sm">هنوز نوشته‌ای منتشر نشده است.</p>
+    {% endfor %}
+  </div>
+
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock %}

@@ -6,32 +6,12 @@
   <title>{% block title %}{{ kennel.name }}{% endblock %}</title>
   {% if kennel.short_description %}<meta name="description" content="{{ kennel.short_description }}">{% endif %}
   {% tailwind_css %}
+  <script defer src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+  <script defer src="{% static 'vendor/alpinejs/alpine.min.js' %}"></script>
 </head>
-<body class="bg-steel-50 font-sans text-ink-900 antialiased">
-<header class="bg-ink-900 text-white">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-    <a href="{% url 'core:home' %}" class="flex items-center gap-3">
-      {% if kennel.logo_url %}<img src="{{ kennel.logo_url }}" alt="" class="h-9 w-9 rounded-lg object-cover">{% endif %}
-      <span class="text-lg font-bold">{{ kennel.name }}</span>
-    </a>
-    <nav class="flex items-center gap-2 text-sm">
-      {% if user.is_authenticated %}
-        <a href="{% url 'core:dashboard' %}" class="rounded-lg bg-white px-4 py-2 font-medium text-ink-900 hover:bg-steel-100">ورود به پنل</a>
-      {% else %}
-        <a href="{% url 'accounts:login' %}" class="rounded-lg border border-steel-500 px-4 py-2 hover:bg-ink-700">ورود</a>
-      {% endif %}
-    </nav>
-  </div>
-</header>
-<main>{% block body %}{% endblock %}</main>
-<footer class="bg-ink-900 text-steel-300">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm sm:px-6">
-    <span>{{ kennel.name }}{% if kennel.name_en %} · <span dir="ltr">{{ kennel.name_en }}</span>{% endif %}</span>
-    <span class="flex flex-wrap gap-x-5 gap-y-1">
-      {% if kennel.phone %}<a href="tel:{{ kennel.phone }}" dir="ltr" class="hover:text-white">{{ kennel.phone }}</a>{% endif %}
-      {% if kennel.address %}<span>{{ kennel.address }}</span>{% endif %}
-    </span>
-  </div>
-</footer>
+<body class="flex min-h-screen flex-col bg-steel-50 font-sans text-ink-900 antialiased">
+{% include "components/header.html" %}
+<main class="flex-1">{% block body %}{% endblock %}</main>
+{% include "components/footer.html" %}
 </body>
 </html>

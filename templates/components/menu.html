@@ -1,0 +1,113 @@
+<div id="site-menu"
+     x-cloak
+     x-show="menuOpen"
+     x-transition.opacity
+     class="fixed inset-0 z-40 flex"
+     role="dialog"
+     aria-modal="true"
+     aria-label="منوی سایت">
+  <div class="fixed inset-0 bg-black/50" @click="menuOpen = false" aria-hidden="true"></div>
+  <nav class="relative z-10 flex h-full w-80 max-w-[85vw] flex-col overflow-y-auto bg-ink-900 p-5 text-steel-100 shadow-xl"
+       aria-label="منوی اصلی سایت">
+    <div class="mb-5 flex items-center justify-between border-b border-ink-700 pb-4">
+      <a href="{% url 'site:home' %}" @click="menuOpen = false" class="text-lg font-bold text-white">{{ kennel.name }}</a>
+      <button type="button"
+              @click="menuOpen = false"
+              aria-label="بستن منو"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink-700 text-steel-200 hover:bg-ink-800">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6l-12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <ul class="space-y-4 text-sm">
+      <li>
+        <a href="{% url 'site:home' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">صفحهٔ اصلی</a>
+      </li>
+
+      <li x-data="{ open: false }" class="border-t border-ink-800 pt-3">
+        <button type="button"
+                @click="open = !open"
+                :aria-expanded="open.toString()"
+                class="flex w-full items-center justify-between rounded-lg px-3 py-2 font-bold text-white hover:bg-ink-800">
+          <span>نژادها</span>
+          <span class="text-xs text-steel-400" x-text="open ? '−' : '+'">+</span>
+        </button>
+        <div x-show="open" x-cloak class="mt-2 space-y-2 ps-3">
+          {% for breed in menu_breeds %}
+          <div x-data="{ breedOpen: false }" class="rounded-lg bg-ink-800/60 p-2">
+            <div class="flex items-center justify-between gap-2">
+              <a href="{% url 'site:breed_detail' breed.pk %}" @click="menuOpen = false" class="font-medium text-steel-100 hover:text-white">
+                {{ breed.name }}
+              </a>
+              {% if breed.active_varieties %}
+              <button type="button"
+                      @click="breedOpen = !breedOpen"
+                      :aria-expanded="breedOpen.toString()"
+                      aria-label="زیررده‌های {{ breed.name }}"
+                      class="rounded px-2 py-0.5 text-xs text-steel-300 hover:bg-ink-700">
+                <span x-text="breedOpen ? 'بستن' : 'زیررده‌ها'">زیررده‌ها</span>
+              </button>
+              {% endif %}
+            </div>
+            {% if breed.active_varieties %}
+            <ul x-show="breedOpen" x-cloak class="mt-2 space-y-1 border-s border-ink-700 ps-3 text-xs">
+              {% for v in breed.active_varieties %}
+              <li>
+                <a href="{% url 'site:variety_detail' breed.pk v.pk %}" @click="menuOpen = false" class="block rounded py-1 text-steel-300 hover:text-white">
+                  {{ v.name }}
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+          {% empty %}
+          <p class="px-2 text-xs text-steel-400">نژادی ثبت نشده است.</p>
+          {% endfor %}
+        </div>
+      </li>
+
+      <li x-data="{ open: false }" class="border-t border-ink-800 pt-3">
+        <button type="button"
+                @click="open = !open"
+                :aria-expanded="open.toString()"
+                class="flex w-full items-center justify-between rounded-lg px-3 py-2 font-bold text-white hover:bg-ink-800">
+          <span>وبلاگ</span>
+          <span class="text-xs text-steel-400" x-text="open ? '−' : '+'">+</span>
+        </button>
+        <div x-show="open" x-cloak class="mt-2 space-y-2 ps-3">
+          <a href="{% url 'site:blog_list' %}" @click="menuOpen = false" class="block rounded-lg px-2 py-1.5 text-brass-100 hover:bg-ink-800">همهٔ نوشته‌ها</a>
+          {% for cat in menu_categories %}
+          <div class="flex items-center justify-between gap-2 rounded-lg px-2 py-1 hover:bg-ink-800">
+            <a href="{% url 'site:blog_category' cat.slug %}" @click="menuOpen = false" class="text-steel-200 hover:text-white">
+              {{ cat.name }}
+              {% if cat.post_count %}<span class="text-xs text-steel-400">({{ cat.post_count }})</span>{% endif %}
+            </a>
+            {% if cat.post_count %}
+            <button type="button"
+                    hx-get="{% url 'site:menu_blog_posts' %}?category={{ cat.slug|urlencode }}"
+                    hx-target="#menu-blog-preview"
+                    hx-swap="innerHTML"
+                    class="rounded border border-ink-700 px-2 py-0.5 text-[11px] text-steel-300 hover:bg-ink-700 hover:text-white">
+              پیشنهادها
+            </button>
+            {% endif %}
+          </div>
+          {% empty %}
+          <p class="px-2 text-xs text-steel-400">دسته‌ای ثبت نشده است.</p>
+          {% endfor %}
+          <div id="menu-blog-preview" class="pt-1"></div>
+        </div>
+      </li>
+
+      <li class="border-t border-ink-800 pt-3">
+        <a href="{% url 'site:about' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">درباره ما</a>
+      </li>
+      <li>
+        <a href="{% url 'site:contact' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">تماس با ما</a>
+      </li>
+    </ul>
+  </nav>
+</div>

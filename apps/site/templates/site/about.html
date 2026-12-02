@@ -1,0 +1,19 @@
+{% extends "public_base.html" %}
+{% block title %}{{ kennel.about_title|default:"درباره ما" }} — {{ kennel.name }}{% endblock %}
+{% block body %}
+<div class="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+  <article class="rounded-2xl bg-white p-6 shadow-sm sm:p-10">
+    <h1 class="mb-5 text-3xl font-bold">{{ kennel.about_title|default:"درباره ما" }}</h1>
+    {% if kennel.about_image_url %}
+    <img src="{{ kennel.about_image_url }}" alt="{{ kennel.about_title|default:kennel.name }}" class="mb-6 max-h-96 w-full rounded-xl object-cover">
+    {% endif %}
+    {% if kennel.full_description %}
+      <div class="whitespace-pre-line leading-8 text-steel-700">{{ kennel.full_description }}</div>
+    {% elif kennel.short_description %}
+      <p class="leading-8 text-steel-700">{{ kennel.short_description }}</p>
+    {% else %}
+      <p class="text-sm text-steel-500">توضیحات مجموعه به‌زودی تکمیل می‌شود.</p>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

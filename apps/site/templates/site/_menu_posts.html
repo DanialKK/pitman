@@ -1,0 +1,14 @@
+{% if posts %}
+<div class="rounded-lg bg-ink-800/80 p-3 text-xs">
+  {% if category %}<div class="mb-2 font-medium text-brass-100">پیشنهادهایی از «{{ category.name }}»</div>{% endif %}
+  <ul class="space-y-1.5">
+    {% for p in posts %}
+    <li>
+      <a href="{% url 'site:post_detail' p.slug %}" @click="menuOpen = false" class="block truncate text-steel-200 hover:text-white">{{ p.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<p class="px-2 text-xs text-steel-400">نوشته‌ای در این دسته نیست.</p>
+{% endif %}

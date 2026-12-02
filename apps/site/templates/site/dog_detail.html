@@ -1,0 +1,110 @@
+{% extends "public_base.html" %}{% load core_tags %}
+{% block title %}{{ dog.name }} — {{ kennel.name }}{% endblock %}
+{% block body %}
+<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+  <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
+    <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
+    {% if dog.breed %}
+      <span> / </span><a href="{% url 'site:breed_detail' dog.breed_id %}" class="hover:underline">{{ dog.breed.name }}</a>
+      {% if dog.variety %}
+        <span> / </span><a href="{% url 'site:variety_detail' dog.breed_id dog.variety_id %}" class="hover:underline">{{ dog.variety.name }}</a>
+      {% endif %}
+    {% endif %}
+    <span> / </span><span>{{ dog.name }}</span>
+  </nav>
+
+  <section class="rounded-2xl bg-white p-6 shadow-sm">
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="overflow-hidden rounded-xl bg-steel-100">
+        {% with cover=dog.cover_photo %}
+          {% if cover %}
+            <img src="{{ cover.preview_url }}" alt="{{ dog.name }}" class="h-full max-h-96 w-full object-cover">
+          {% else %}
+            <div class="flex h-64 w-full items-center justify-center text-steel-300">{% icon "paw" "h-16 w-16" %}</div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold">{{ dog.name }}</h1>
+        {% if dog.call_name %}<p class="mt-1 text-steel-500">{{ dog.call_name }}</p>{% endif %}
+
+        <div class="mt-3 flex flex-wrap gap-2 text-xs">
+          <span class="rounded-full bg-steel-100 px-3 py-1">{{ dog.get_sex_display }}</span>
+          {% if dog.breed %}<span class="rounded-full bg-steel-100 px-3 py-1">{{ dog.breed.name }}{% if dog.variety %} · {{ dog.variety.name }}{% endif %}</span>{% endif %}
+          {% if dog.is_for_sale %}<span class="rounded-full bg-brass-100 px-3 py-1 text-brass-600">برای فروش</span>{% endif %}
+        </div>
+
+        <dl class="mt-6 grid grid-cols-2 gap-4 text-sm">
+          <div><dt class="text-steel-500">سن</dt><dd class="font-medium">{{ dog.age_display }}</dd></div>
+          {% if dog.birth_date %}<div><dt class="text-steel-500">تاریخ تولد</dt><dd class="font-medium">{{ dog.birth_date|jalali }}</dd></div>{% endif %}
+          {% if dog.coat_color %}<div><dt class="text-steel-500">رنگ مو</dt><dd class="font-medium">{{ dog.coat_color }}</dd></div>{% endif %}
+          {% if dog.bloodline %}<div><dt class="text-steel-500">خط خون</dt><dd class="font-medium">{{ dog.bloodline }}</dd></div>{% endif %}
+        </dl>
+
+        {% if dog.show_contact_button %}
+        <div class="mt-6">
+          <a href="{% url 'site:contact' %}?dog={{ dog.pk }}" class="inline-block rounded-lg bg-brass-500 px-6 py-3 text-sm font-medium text-ink-900 hover:bg-brass-100">
+            تماس برای این سگ
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if photos|length > 1 %}
+  <section class="mt-8 rounded-2xl bg-white p-6 shadow-sm" aria-label="گالری عکس">
+    <h2 class="mb-4 text-lg font-bold">گالری تصاویر</h2>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {% for m in photos %}
+      <a href="{{ m.display_url }}" target="_blank" rel="noopener" class="overflow-hidden rounded-lg bg-steel-100">
+        <img src="{{ m.preview_url }}" alt="{{ m.caption|default:dog.name }}" loading="lazy" class="h-40 w-full object-cover">
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="mt-8 rounded-2xl bg-white p-6 shadow-sm" aria-label="شجره‌نامه">
+    <h2 class="mb-4 text-lg font-bold">شجره‌نامه</h2>
+    <div class="overflow-x-auto">
+      <div class="grid gap-2" dir="ltr" style="grid-template-columns: repeat({{ mini_generations|add:1 }}, minmax(8rem, 1fr)); grid-template-rows: repeat({{ mini_total_rows }}, minmax(2.6rem, auto));">
+        {% for c in mini_cells %}
+        <div class="flex" style="grid-column: {{ c.generation|add:1 }}; grid-row: {{ c.row_start }} / span {{ c.row_span }};">
+          {% if c.dog %}
+            {% if c.dog.is_public %}
+            <a href="{% url 'site:dog_detail' c.dog.pk %}" dir="rtl" class="my-auto w-full rounded-lg border border-steel-200 bg-steel-50 px-3 py-2 text-xs leading-tight hover:border-steel-400">
+              <span class="block truncate font-medium">{{ c.dog.name }}</span>
+            </a>
+            {% else %}
+            <div dir="rtl" class="my-auto w-full rounded-lg border border-steel-200 bg-steel-50 px-3 py-2 text-xs leading-tight">
+              <span class="block truncate font-medium">{{ c.dog.name }}</span>
+            </div>
+            {% endif %}
+          {% else %}
+            <div dir="rtl" class="my-auto w-full rounded-lg border border-dashed border-steel-200 px-3 py-2 text-xs text-steel-400">نامشخص</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if comments %}
+  <section class="mt-8 rounded-2xl bg-white p-6 shadow-sm" aria-label="نظرها">
+    <h2 class="mb-4 text-lg font-bold">نظرها ({{ comments|length }})</h2>
+    <ul class="space-y-3">
+      {% for c in comments %}
+      <li class="rounded-lg bg-steel-50 p-4 text-sm">
+        <div class="mb-1 flex items-center justify-between">
+          <b>{{ c.name }}</b>
+          <time class="text-xs text-steel-500">{{ c.created_at|jalali }}</time>
+        </div>
+        <p class="whitespace-pre-line leading-7 text-steel-700">{{ c.body }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

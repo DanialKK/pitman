@@ -67,3 +67,48 @@ def sales_dogs():
         .prefetch_related(media_prefetch())
         .order_by("name")
     )
+
+
+BREEDER_ROLES = (Dog.Role.BREEDER_READY, Dog.Role.BREEDER_RESTING)
+PUPPY_ROLES = (Dog.Role.PUPPY_FOR_SALE, Dog.Role.PUPPY_NOT_FOR_SALE)
+
+
+def public_dogs(breed=None, variety=None):
+    """Return only dogs marked for the public site, optionally filtered by breed or variety."""
+    qs = (
+        Dog.objects.filter(is_public=True)
+        .select_related("breed", "variety", "coat_color")
+        .prefetch_related(media_prefetch())
+    )
+    if breed is not None:
+        qs = qs.filter(breed_id=getattr(breed, "pk", breed))
+    if variety is not None:
+        qs = qs.filter(variety_id=getattr(variety, "pk", variety))
+    return qs.order_by("breed__sort_order", "breed__name", "variety__sort_order", "variety__name", "name")
+
+
+def split_dogs_by_role(dogs):
+    """Split dogs into breeders, puppies, and others based on Dog.Role."""
+    breeders, puppies, others = [], [], []
+    for dog in dogs:
+        if dog.role in BREEDER_ROLES:
+            breeders.append(dog)
+        elif dog.role in PUPPY_ROLES:
+            puppies.append(dog)
+        else:
+            others.append(dog)
+    return {"breeders": breeders, "puppies": puppies, "others": others}
+
+
+def group_dogs_by_variety(dogs):
+    """Group dogs by their Variety in order, placing dogs without a variety under None at the end."""
+    groups = {}
+    without_variety = []
+    for dog in dogs:
+        if dog.variety_id is None:
+            without_variety.append(dog)
+        else:
+            groups.setdefault(dog.variety, []).append(dog)
+    if without_variety:
+        groups[None] = without_variety
+    return groups

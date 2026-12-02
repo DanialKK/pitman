@@ -1,0 +1,52 @@
+{% extends "public_base.html" %}
+{% block title %}تماس با ما — {{ kennel.name }}{% endblock %}
+{% block body %}
+<div class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+  <h1 class="mb-6 text-3xl font-bold">تماس با ما</h1>
+
+  {% if messages %}
+  <div class="mb-6 space-y-2" role="status">
+    {% for m in messages %}
+    <div class="rounded-xl px-4 py-3 text-sm {% if m.tags == 'error' %}bg-rose-50 text-rose-800 border border-rose-200{% else %}bg-emerald-50 text-emerald-800 border border-emerald-200{% endif %}">{{ m }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="grid gap-8 md:grid-cols-3">
+    <section class="rounded-2xl bg-white p-6 shadow-sm md:col-span-2">
+      {% if selected_dog %}
+      <div class="mb-5 rounded-xl bg-brass-100 px-4 py-3 text-sm text-brass-600">
+        استعلام دربارهٔ سگ: <a href="{% url 'site:dog_detail' selected_dog.pk %}" class="font-bold underline">{{ selected_dog.name }}</a>
+      </div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% if selected_dog %}<input type="hidden" name="dog" value="{{ selected_dog.pk }}">{% endif %}
+        {% include "partials/form_errors.html" %}
+        {% include "partials/field.html" with field=form.name %}
+        <div class="grid gap-4 sm:grid-cols-2">
+          {% include "partials/field.html" with field=form.phone %}
+          {% include "partials/field.html" with field=form.email %}
+        </div>
+        {% include "partials/field.html" with field=form.subject %}
+        {% include "partials/field.html" with field=form.message %}
+        <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">{{ form.website }}</div>
+        {{ form.token }}
+        <button class="rounded-lg bg-steel-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-steel-800">ارسال پیام</button>
+      </form>
+    </section>
+
+    <aside class="space-y-4 rounded-2xl bg-white p-6 text-sm shadow-sm">
+      <h2 class="text-lg font-bold">راه‌های ارتباطی</h2>
+      {% if kennel.phone %}<div><span class="block text-steel-500">تلفن</span><a href="tel:{{ kennel.phone }}" dir="ltr" class="font-medium hover:underline">{{ kennel.phone }}</a></div>{% endif %}
+      {% if kennel.email %}<div><span class="block text-steel-500">ایمیل</span><a href="mailto:{{ kennel.email }}" dir="ltr" class="font-medium hover:underline">{{ kennel.email }}</a></div>{% endif %}
+      {% if kennel.whatsapp %}<div><span class="block text-steel-500">واتساپ</span><span dir="ltr" class="font-medium">{{ kennel.whatsapp }}</span></div>{% endif %}
+      {% if kennel.telegram %}<div><span class="block text-steel-500">تلگرام</span><span dir="ltr" class="font-medium">{{ kennel.telegram }}</span></div>{% endif %}
+      {% if kennel.instagram %}<div><span class="block text-steel-500">اینستاگرام</span><span dir="ltr" class="font-medium">{{ kennel.instagram }}</span></div>{% endif %}
+      {% if kennel.working_hours %}<div><span class="block text-steel-500">ساعت کاری</span><span>{{ kennel.working_hours }}</span></div>{% endif %}
+      {% if kennel.address %}<div><span class="block text-steel-500">آدرس</span><span class="whitespace-pre-line">{{ kennel.address }}</span></div>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -43,6 +43,7 @@ LOCAL_APPS = [
     "apps.blog",
     "apps.contact",
     "apps.comments",
+    "apps.site",
     # --- اسکلت اپ‌های بعدی (فعلاً بدون مدل) ---
     "apps.breeding",
     "apps.events",
