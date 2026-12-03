@@ -119,7 +119,7 @@ class Command(BaseCommand):
         self._photos(opts)
         self._extras()
         self._blog()
-        self._core()
+        self._core(opts)
         self.stdout.write(self.style.SUCCESS("داده‌ی نمایشی سایت عمومی آماده است."))
 
     # ------------------------------------------------------------------ نژادها
@@ -328,7 +328,7 @@ class Command(BaseCommand):
                                    approved_at=now if status == "approved" else None)
 
     # ------------------------------------------------------------------ تنظیمات و صفحهٔ اصلی
-    def _core(self):
+    def _core(self, opts):
         ks = KennelSettings.load()
         ks.about_title = ks.about_title or "دربارهٔ مجموعهٔ ما"
         ks.full_description = ks.full_description or (
@@ -354,5 +354,17 @@ class Command(BaseCommand):
             ("مشاوره", "مشاورهٔ انتخاب توله، تغذیه، رفتار و برنامهٔ واکسن."),
             ("آموزش فرمان", "آموزش فرمان‌های پایه و اجتماعی‌سازی."),
             ("پشتیبانی بعد از واگذاری", "پاسخ به سؤال‌های نگهداری بعد از تحویل توله."),
+            ("ثبت و شجره‌نامه", "شجرهٔ هر سگ و سابقهٔ زایمان و سلامت او ثبت و قابل مشاهده است."),
+            ("بازدید از مجموعه", "با هماهنگی قبلی می‌توانید سگ‌ها را از نزدیک ببینید."),
         ]):
             HomeCard.objects.get_or_create(title=title, defaults={"text": text, "sort_order": i})
+
+        # عکس‌های رنگی ساده برای کارت‌های حلقهٔ خدمات (همان قاعدهٔ عکس سگ‌ها دربارهٔ S3)
+        if opts["no_photos"] or (get_active_config() is not None and not opts["with_photos_on_s3"]):
+            return
+        for i, card in enumerate(HomeCard.objects.order_by("sort_order", "pk")):
+            if card.image or card.image_url:
+                continue
+            top, bottom = PALETTES[i % len(PALETTES)]
+            png = make_png(480, 680, top, bottom, band=(i % 2 == 0))
+            card.image.save(f"demo-card-{card.pk}.png", ContentFile(png), save=True)
