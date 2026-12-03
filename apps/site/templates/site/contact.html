@@ -31,7 +31,7 @@
         </div>
         {% include "partials/field.html" with field=form.subject %}
         {% include "partials/field.html" with field=form.message %}
-        <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">{{ form.website }}</div>
+        <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap" aria-hidden="true">{{ form.website }}</div>
         {{ form.token }}
         <button class="rounded-lg bg-steel-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-steel-800">ارسال پیام</button>
       </form>

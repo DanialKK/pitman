@@ -37,7 +37,7 @@
     </div>
     {% include "partials/field.html" with field=form.email %}
     {% include "partials/field.html" with field=form.body %}
-    <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">{{ form.website }}</div>
+    <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap" aria-hidden="true">{{ form.website }}</div>
     {{ form.token }}
     <p class="rounded-lg bg-brass-100 px-4 py-3 text-xs leading-6 text-brass-600">
       نام و متن نظر الزامی است. ایمیل و شماره اختیاری‌اند، اما <b>اگر نیاز به پاسخ یا پیگیری دارید، حتماً ایمیل یا شماره‌ی درست و قابل‌تماس بنویسید</b>؛ بدون آن امکان پاسخ نیست.
