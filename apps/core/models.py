@@ -3,6 +3,7 @@ import uuid
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 
 from apps.filestore.mixins import StoredFileMixin
@@ -51,6 +52,13 @@ class KennelSettings(models.Model):
     logo_url = models.URLField("لینک لوگو", max_length=1000, blank=True)
     default_generations = models.PositiveSmallIntegerField(
         "تعداد نسل پیش‌فرض شجره", default=4
+    )
+    qr_label = models.CharField(
+        "نوشتهٔ وسط QR (انگلیسی)", max_length=12, blank=True, default="PITMAN",
+        validators=[RegexValidator(
+            r"^[A-Za-z0-9 .&-]*$", "فقط حرف انگلیسی، عدد، فاصله و - . & مجاز است.")],
+        help_text="نام لاتین کوتاه مجموعه که وسط QR هر سگ چاپ می‌شود، مثلاً PITMAN یا PETCITY. "
+                  "هرچه کوتاه‌تر، اسکن در اندازهٔ کوچک راحت‌تر. خالی = بدون نوشته (راحت‌ترین اسکن).",
     )
 
     class Meta:

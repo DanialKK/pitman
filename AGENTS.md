@@ -30,6 +30,7 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 | `contact` | `ContactMessage` from the "تماس با ما" form. Panel inbox only. |
 | `filestore` | `StorageConfig` (S3 servers, one active), `StoredFileMixin`, `ConfigurableStorage` (the `FileField` storage), `services.storage_for(config)`. |
 | `tutorials` | Legacy model only, kept for the data migration into `blog`. Do not add features here. |
+| `site` | Public visitor-facing app (no models). Currently: dog lookup/tracking `GET /track/` and profile `GET /track/<code>/`. Views use `selectors.public_dog_by_code`. |
 | `events`, `reports`, `api` | Empty skeletons for future phases. |
 
 ## Conventions (follow these)
@@ -54,6 +55,12 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 - Neutered dogs (`breeding_block_reason`) cannot be parents of new litters or matings after their neutered date.
 - `DogOwnership` controls status: a sale sets `sold`, a transfer sets `transferred`, and closing the open ownership restores `in_kennel`. Selling clears the sale flags.
 - Breed and subtype: `Variety` belongs to a `Breed`; a dog's `variety.breed` must equal its `breed`.
+
+**Dog code, QR and public lookup**
+- `Dog.code`: 8 chars from `services/codes.ALPHABET` (no look-alike characters), unique, `editable=False`, generated in `Dog.save()` and never changed. Printed QR codes depend on it. Display as `XXXX-XXXX` with `dog.display_code`. User input goes through `normalize_code` (case, dashes, Persian digits) before any query.
+- Public pages show a dog only if `is_public`. A non-public dog and an unknown code get the same 404 page ("this dog does not exist"). Never show owner, phone, notes or microchip there.
+- QR (`services/qr.py`): content is `PUBLIC_BASE_URL + /track/<code>/`, error level Q, 4 module quiet zone, black on white. The Latin label (`KennelSettings.qr_label`, editable in Django admin) is a small box in the exact center, drawn as vector pixel-font rectangles (`qr_font.py`), not as `<text>`, so SVG looks the same everywhere. The label is dropped (not squeezed) when it would be under `MIN_CAP` modules tall or when the URL makes the QR version 7 or higher (alignment pattern at the center). Do not enlarge the label box or lower the error level without re-running the decode tests in `pedigree/tests/test_codes_qr.py`.
+- Changing `PUBLIC_BASE_URL` or the `/track/<code>/` route breaks every printed QR. Keep old routes alive if you must change them.
 
 **Litters and matings**
 - Gestation: a `Litter` must be 50–75 days after mating; the usual range is 58–68 (warnings only). `Mating.gestation_days` defaults to 63 (allowed 55–70).
@@ -116,8 +123,8 @@ The visitor-facing site lives in its own Django app (for example `apps/site`) wi
 
 ## Not built yet (do not assume these exist)
 
-- The public website: visitor-facing dog pages, public blog, breeds menu, contact form endpoint, and public FAQ and comments. The components exist; the pages do not.
-- `Dog.is_public` exists on the model but is not in the dog form and is unused; visibility rules for the public site are not implemented.
+- The rest of the public website (only `/track/` exists): subtype lists, full dog pages, public blog, breeds menu, contact form endpoint, and public FAQ and comments. The components exist; the pages do not.
+- `Dog.is_public` is now in the dog form and gates the public lookup (`selectors.public_dogs()`). Other public pages (breeds, blog, subtype lists) are still not built.
 - Breeding waiting list and puppy sale flow (deposit, reservation).
 - `events`, `reports`, and `api` apps are empty.
 
