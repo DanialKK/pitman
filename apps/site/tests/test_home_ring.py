@@ -34,15 +34,14 @@ class HomeRingTests(TestCase):
         for frame in ("border", "ring-1", "shadow", "bg-white"):
             self.assertNotIn(frame, card)
 
-    def test_controls_only_when_there_is_more_than_one_card(self):
-        HomeCard.objects.create(title="تنها", text="x")
-        self.assertNotContains(self.get_home(), "data-ring-controls")
+    def test_ring_has_no_title_buttons_dots_or_hint_text(self):
+        HomeCard.objects.create(title="اول", text="x")
         HomeCard.objects.create(title="دوم", text="y")
-        r = self.get_home()
-        self.assertContains(r, "data-ring-controls")
-        self.assertContains(r, "data-ring-prev")
-        self.assertContains(r, "data-ring-next")
-        self.assertEqual(r.content.decode().count("data-ring-dot"), 2)
+        html = self.get_home().content.decode()
+        for gone in ("data-ring-head", "data-ring-foot", "data-ring-controls",
+                     "data-ring-prev", "data-ring-next", "data-ring-dot"):
+            self.assertNotIn(gone, html)
+        self.assertNotIn("اسکرول کنید یا کارت‌ها را بکشید", html)
 
     def test_inactive_cards_are_not_shown(self):
         HomeCard.objects.create(title="فعال", text="x")
@@ -64,8 +63,6 @@ class HomeRingTests(TestCase):
         html = self.get_home().content.decode()
         self.assertIn("data-ring-pin", html)
         self.assertIn("data-ring-sticky", html)
-        self.assertIn("data-ring-head", html)
-        self.assertIn("data-ring-foot", html)
         start = html.index("data-ring>")
         section_tag = html[html.rindex("<section", 0, start):start]
         # `overflow-hidden` on the section would stop `position: sticky` from working

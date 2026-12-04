@@ -3,19 +3,20 @@
 
   - کارت‌ها روی یک حلقه چیده می‌شوند و فقط نیمهٔ جلویی دیده می‌شود (نیمهٔ پشتی با backface-visibility پنهان است).
   - اسکرول: وقتی صفحه به بخش خدمات می‌رسد، بخش زیر هدر می‌چسبد (position: sticky) و اسکرول کاربر حلقه را
-    می‌چرخاند. بعد از یک دور کامل بخش آزاد می‌شود و صفحه ادامه پیدا می‌کند. (اسکرول معمولی مرورگر است؛ قفل نمی‌شود.)
+    می‌چرخاند. هر کارت اصلی فقط یک بار نمایش داده می‌شود؛ با رسیدن به آخرین کارت بخش آزاد می‌شود و صفحه
+    ادامه پیدا می‌کند. (اسکرول معمولی مرورگر است؛ قفل نمی‌شود.)
   - کشیدن (ماوس یا لمس)، دکمه‌های قبلی/بعدی، نقطه‌ها و کلید چپ/راست هم کار می‌کنند و روی همان چرخش اثر می‌گذارند.
   - بدون جاوااسکریپت یا با prefers-reduced-motion: کارت‌ها شبکهٔ ساده‌اند / بدون چسبیدن اسکرول.
   تعداد کارت‌های کم (کمتر از ۸) برای پر شدن حلقه تکرار می‌شوند؛ نسخه‌های تکراری aria-hidden هستند.
 
-  تنظیم‌ها: SCROLL_PER_CARD (چقدر اسکرول برای هر کارت)، SCROLL_MIN / SCROLL_MAX (به‌اندازهٔ ارتفاع صفحه).
+  تنظیم‌ها: SCROLL_PER_CARD (چقدر اسکرول برای رفتن به کارت بعدی)، SCROLL_MIN / SCROLL_MAX (به‌اندازهٔ ارتفاع صفحه).
 */
 (function () {
   "use strict";
 
   var MIN_SLOTS = 8;
-  var SCROLL_PER_CARD = 0.5;  // ارتفاع صفحه به‌ازای هر کارت اصلی
-  var SCROLL_MIN = 2;         // حداقل/حداکثر طول اسکرول برای یک دور کامل (برحسب ارتفاع صفحه)
+  var SCROLL_PER_CARD = 0.6;  // ارتفاع صفحه به‌ازای رفتن از یک کارت به کارت بعدی
+  var SCROLL_MIN = 1.2;       // حداقل/حداکثر طول اسکرول کل بخش (برحسب ارتفاع صفحه)
   var SCROLL_MAX = 4;
 
   function mod(n, m) { return ((n % m) + m) % m; }
@@ -52,10 +53,10 @@
     var dots = Array.prototype.slice.call(root.querySelectorAll("[data-ring-dot]"));
     var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var EASE = reduce ? "transform .01s linear" : "transform .7s cubic-bezier(.2,.8,.2,1)";
-    var canPin = !!(pin && sticky) && !reduce;
+    var canPin = !!(pin && sticky) && !reduce && real > 1;
 
     var angle = 0;        // چرخش دستی (کشیدن، دکمه‌ها): همیشه مضرب گام بعد از رها کردن
-    var scrollAngle = 0;  // چرخش ناشی از اسکرول: از 0 تا -360
+    var scrollAngle = 0;  // چرخش ناشی از اسکرول: از 0 تا -(real-1)*step (آخرین کارت اصلی)
     var radius = 0;
     var pxPerStep = 240;  // چند پیکسل کشیدن = یک کارت
     var pinTop = 0;       // فاصلهٔ چسبیدن از بالا (ارتفاع هدر)
@@ -106,7 +107,7 @@
       var cardW = Math.round(w < 640 ? Math.max(240, w * 0.7) : Math.min(400, Math.max(300, w * 0.28)));
       var cardH = Math.round(cardW * 1.35);
       if (canPin) {
-        var used = (head ? head.offsetHeight : 0) + (foot ? foot.offsetHeight : 0) + 64;
+        var used = (head ? head.offsetHeight : 0) + (foot ? foot.offsetHeight : 0) + 32;
         var maxStage = pinH - used;
         if (cardH + 80 > maxStage) {
           cardH = Math.max(240, maxStage - 80);
@@ -125,7 +126,7 @@
       });
 
       if (canPin) {
-        scrollLen = vh * clamp(real * SCROLL_PER_CARD, SCROLL_MIN, SCROLL_MAX);
+        scrollLen = vh * clamp((real - 1) * SCROLL_PER_CARD, SCROLL_MIN, SCROLL_MAX);
         pin.style.height = pinH + scrollLen + "px";
       }
       updateScroll();
@@ -154,8 +155,8 @@
     function updateScroll() {
       if (!canPin || !scrollLen) return;
       var top = pin.getBoundingClientRect().top;
-      var p = clamp((pinTop - top) / scrollLen, 0, 1); // 0 = هنوز نرسیده، 1 = یک دور کامل شد
-      scrollAngle = -p * 360;
+      var p = clamp((pinTop - top) / scrollLen, 0, 1); // 0 = هنوز نرسیده، 1 = آخرین کارت جلو آمد
+      scrollAngle = -p * (real - 1) * step; // هر کارت اصلی فقط یک بار (کپی‌ها دیده نمی‌شوند)
     }
     function onScroll() {
       if (!canPin || ticking) return;

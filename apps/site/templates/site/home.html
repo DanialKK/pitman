@@ -32,12 +32,8 @@
 <section class="overflow-x-clip py-14 sm:py-20" aria-label="خدمات" data-ring>
   <div data-ring-pin>
   <div class="sticky top-0" data-ring-sticky>
-  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6" data-ring-head>
-    <h2 class="text-2xl font-bold sm:text-3xl">خدمات ما</h2>
-  </div>
-
   {# تمام‌عرض: کارت‌ها از دو طرف صفحه می‌آیند و می‌روند. بدون جاوااسکریپت: شبکهٔ ساده (ring-carousel.js) #}
-  <div class="relative mt-4 touch-pan-y select-none outline-offset-4 sm:mt-6" data-ring-stage tabindex="0" role="group"
+  <div class="relative touch-pan-y select-none outline-offset-4" data-ring-stage tabindex="0" role="group"
        aria-roledescription="چرخ‌فلک" aria-label="خدمات ما؛ با اسکرول یا کشیدن می‌چرخد، یا از کلیدهای چپ و راست استفاده کنید"
        style="display:flex;align-items:center;justify-content:center;touch-action:pan-y">
     <div class="grid w-full max-w-6xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3" data-ring-track>
@@ -60,22 +56,6 @@
     </div>
   </div>
 
-  {% if cards|length > 1 %}
-  <div class="mx-auto mt-4 w-full max-w-6xl px-4 sm:px-6" data-ring-foot>
-    <div class="flex items-center justify-center gap-4" data-ring-controls>
-      <button type="button" data-ring-prev aria-label="کارت قبلی" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-steel-300 text-steel-700 hover:bg-steel-100">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <div class="flex items-center gap-2">
-        {% for card in cards %}<button type="button" data-ring-dot aria-label="رفتن به «{{ card.title }}»" class="h-2.5 w-2.5 rounded-full bg-ink-900"></button>{% endfor %}
-      </div>
-      <button type="button" data-ring-next aria-label="کارت بعدی" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-steel-300 text-steel-700 hover:bg-steel-100">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-      </button>
-    </div>
-    <p class="mt-3 text-center text-xs text-steel-500">اسکرول کنید یا کارت‌ها را بکشید</p>
-  </div>
-  {% endif %}
   </div>
   </div>
 </section>
