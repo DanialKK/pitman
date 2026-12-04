@@ -18,6 +18,7 @@
   var SCROLL_PER_CARD = 0.6;  // ارتفاع صفحه به‌ازای رفتن از یک کارت به کارت بعدی
   var SCROLL_MIN = 1.2;       // حداقل/حداکثر طول اسکرول کل بخش (برحسب ارتفاع صفحه)
   var SCROLL_MAX = 4;
+  var STAGE_PAD = 24;         // فضای خالی بالا و پایین حلقه (پیکسل، جمعاً)
 
   function mod(n, m) { return ((n % m) + m) % m; }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
@@ -103,21 +104,21 @@
         sticky.style.justifyContent = "center";
       }
 
-      // اندازهٔ کارت: از روی عرض صفحه، ولی طوری که کل بخش (عنوان + حلقه + دکمه‌ها) در یک صفحه جا شود
-      var cardW = Math.round(w < 640 ? Math.max(240, w * 0.7) : Math.min(400, Math.max(300, w * 0.28)));
-      var cardH = Math.round(cardW * 1.35);
-      if (canPin) {
-        var used = (head ? head.offsetHeight : 0) + (foot ? foot.offsetHeight : 0) + 32;
-        var maxStage = pinH - used;
-        if (cardH + 80 > maxStage) {
-          cardH = Math.max(240, maxStage - 80);
-          cardW = Math.min(cardW, Math.round(cardH / 1.35));
-        }
-      }
-      var gap = cardW * 0.3;
+      // اندازهٔ کارت: تا جای ممکن بزرگ. ارتفاعش صفحهٔ دیدنی (زیر هدر) را تقریباً پر می‌کند و عرضش با عرض صفحه
+      // محدود می‌شود؛ در گوشی کارت بلندتر می‌شود تا بالا و پایینش خالی نماند.
+      var narrow = w < 640;
+      var portrait = vh > vw * 1.1; // گوشی و تبلت عمودی: عرض کارت از روی عرض صفحه، ارتفاع تا پر شدن صفحه
+      var usedH = (head ? head.offsetHeight : 0) + (foot ? foot.offsetHeight : 0);
+      var maxCardH = Math.max(200, pinH - usedH - STAGE_PAD - 8);
+      var widthCap = narrow ? w * 0.86 : (portrait ? w * 0.62 : Math.min(760, w * 0.4));
+      var cardW = Math.min(widthCap, maxCardH / 1.35);
+      var cardH = Math.min(maxCardH, cardW * (narrow ? 2 : 1.85));
+      cardW = Math.round(cardW);
+      cardH = Math.round(cardH);
+      var gap = cardW * (narrow ? 0.12 : 0.3);
       track.style.width = cardW + "px";
       track.style.height = cardH + "px";
-      stage.style.height = cardH + 80 + "px";
+      stage.style.height = cardH + STAGE_PAD + "px";
       stage.style.perspective = Math.max(1200, cardW * 3.4) + "px";
       radius = (cardW + gap) / 2 / Math.tan(Math.PI / slots);
       pxPerStep = cardW * 0.9;
