@@ -4,15 +4,26 @@ This file is for AI coding agents (and humans) working on this repository. Read 
 
 ## What this project is
 
-A Django 5.2 admin panel for a dog breeding kennel ("پیت من"). Persian (RTL) UI, Jalali dates in views, Tailwind CSS via django-tailwind, SQLite in dev and PostgreSQL in prod.
+A Django 5.2 project for a dog breeding kennel ("پیت من"): a staff-only admin panel **and** the public visitor site (`apps/site`) in one codebase. Persian (RTL) UI, Jalali dates in views, Tailwind CSS via django-tailwind, SQLite in dev and PostgreSQL in prod.
 
 Domain: dogs (with pedigree up to 8 generations), breeds (`Breed`) and subtypes (`Variety`), breeding (`Mating`), litters (`Litter`), health (diseases, tests, medical events, weight), temperament, sale and contact-button flags, owners (`Person`, `DogOwnership`), media (uploaded to S3 or local), blog, FAQs, and comments.
 
+## Status at a glance (read this first)
+
+State of `main` at commit `a09e6cd` (2026-12-05). Everything below was read from the repository and its commit history; the test suite and the running site were **not** re-run when this section was written, so run the tests before relying on it.
+
+- **Panel:** complete (dogs, pedigree, matings and litters, health, owners and sales, blog, FAQs, comments, contact inbox, settings, dashboard). Not touched by agents unless a task says so.
+- **Public site:** built and merged into `main` (`apps/site`): home with 3D ring of service cards, about, contact form, breed and subtype pages, public dog profile, blog list and post pages with comments, dog lookup `/track/` and QR addresses. See "Public site (built)".
+- **Dog code and QR:** built (unique `Dog.code`, `/track/<code>/`, printable QR in the panel). Printed QRs depend on it; see the business rules.
+- **Panel and public site coexist** without URL collisions; the compatibility rules are in "Panel and public site compatibility".
+- **What a previous agent already debugged** (do not redo it): see "Change history and debugging notes". Check there before investigating overflow, sticky, honeypot, comment-redirect or rate-limit problems.
+- **Open work:** see "Not built yet".
+
 ## Stack and environment
 
-- Python 3.12/3.13, Django 5.2, django-environ, django-tailwind (Node 22 needed to build CSS), django-storages[s3], jdatetime, nh3 (HTML sanitizer), whitenoise.
+- Python 3.12/3.13, Django 5.2, django-environ, django-tailwind (Node 22 needed to build CSS), django-storages[s3], jdatetime, nh3 (HTML sanitizer), whitenoise. QR generation dependencies were added to `requirements/base.txt` and `dev.txt` with the dog-code work (see those files). The public site uses HTMX and Alpine.js as **local static files**: `theme/static_src/copy-vendor.mjs` copies them from `node_modules` to `theme/static/vendor/{htmx,alpinejs}/` during `tailwind install` / `build`, next to TinyMCE. No CDN.
 - Settings: `config/settings/{base,dev,prod,test}.py`. `base.py` reads `.env`. `manage.py` defaults to `config.settings.dev`. **Tests use `--settings=config.settings.test`.**
-- Install: see README.md. Run tests: `python manage.py test apps --settings=config.settings.test`. The suite is about 260 tests and must stay green. S3 tests need `moto[s3]` and skip without it.
+- Install: see README.md. Run tests: `python manage.py test apps --settings=config.settings.test`. The suite was about 260 tests before the public site was added and is larger now (new files under `apps/site/tests/`, `apps/pedigree/tests/test_public_selectors.py`, `test_codes_qr.py`). It must stay green. S3 tests need `moto[s3]` and skip without it.
 - Never commit `.env`, `db.sqlite3`, `media/`, `.venv/`, `theme/static/vendor/`, `theme/static/css/dist/`, or `node_modules/`. They are in `.gitignore`.
 
 ## Layout and ownership
@@ -21,16 +32,16 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 
 | App | Owns |
 |---|---|
-| `core` | `KennelSettings` (singleton, `KennelSettings.load()`), `HomeCard`, `HomeCounter`, `HomeFAQ`, `FAQItem` (abstract base), navigation registry, dashboard registry, mixins, shared forms, template tags (`core_tags`: `jalali`, `icon`, `commas`). Public home view. |
+| `core` | `KennelSettings` (singleton, `KennelSettings.load()`), `HomeCard`, `HomeCounter`, `HomeFAQ`, `FAQItem` (abstract base), navigation registry, dashboard registry, mixins, shared forms, template tags (`core_tags`: `jalali`, `icon`, `commas`). `KennelSettings.qr_label` (Latin text in the QR center, edited in Django admin only). The old panel `HomeView` still exists but `/` is now served by `site:home` (see compatibility). |
 | `accounts` | `User` (custom, has `role`), `Role` (`viewer` < `editor` < `admin`, `Role.at_least`). |
-| `pedigree` | `Dog`, `Breed`, `Variety`, `Litter`, `Person`, `DogOwnership`, `DogRegistration`, `DogTitle`, `DogDisease`, `HealthRecord`, `MedicalEvent`, `WeightLog`, `TemperamentProfile`, `TemperamentTest`, `DogMedia`, `VarietyFAQ`, lookups (`Bloodline`, `CoatColor`, `Registry`, `HealthTestType`, `PersonalityTag`, `Interest`, `Disease`). Services: `services/tree.py` (ancestors, cycles), `services/inbreeding.py` (COI), `services/media.py`. Selectors in `selectors.py`. Seeds in `seed_data.py`. |
+| `pedigree` | `Dog`, `Breed`, `Variety`, `Litter`, `Person`, `DogOwnership`, `DogRegistration`, `DogTitle`, `DogDisease`, `HealthRecord`, `MedicalEvent`, `WeightLog`, `TemperamentProfile`, `TemperamentTest`, `DogMedia`, `VarietyFAQ`, lookups (`Bloodline`, `CoatColor`, `Registry`, `HealthTestType`, `PersonalityTag`, `Interest`, `Disease`). Services: `services/tree.py` (ancestors, cycles, `build_pedigree(..., with_media=False)`), `services/inbreeding.py` (COI), `services/media.py`, `services/codes.py` (dog code), `services/qr.py` + `services/qr_font.py` (QR). Selectors in `selectors.py` (including the public ones: `public_dogs`, `public_dog_by_code`, `public_offspring`, `split_dogs_by_role`, `group_dogs_by_variety`, `breeding_summary`). `public_profile.py` is the whitelist for the public dog page. Seeds in `seed_data.py`; demo commands `seed_demo` and `seed_public_demo`. |
 | `breeding` | `Mating` (+ `gestation_days`, expected due date, status). Services: `services.py` (dog summary, warnings, litter linking). |
 | `blog` | `Post`, `PostRevision`, `PostSlugHistory`, `Category` (tree, max 4 levels), `Tag`, `Media` (library), `PostFAQ`. Services, selectors (public-safe queries), sanitizer, renderer, video resolver, JSON API for the editor. |
-| `comments` | `Comment` (generic FK to Dog or Post), `BlockedKeyword`. Anti-spam in `spam.py`, business logic in `services.py`, public template tag `comments_block`. |
+| `comments` | `Comment` (generic FK to Dog or Post), `BlockedKeyword`. Anti-spam in `spam.py` (`check_rate` takes `prefix`, `windows`, `message`, so other forms reuse it), business logic in `services.py`, public template tag `comments_block` (library `comment_tags`). |
 | `contact` | `ContactMessage` from the "تماس با ما" form. Panel inbox only. |
 | `filestore` | `StorageConfig` (S3 servers, one active), `StoredFileMixin`, `ConfigurableStorage` (the `FileField` storage), `services.storage_for(config)`. |
 | `tutorials` | Legacy model only, kept for the data migration into `blog`. Do not add features here. |
-| `site` | Public visitor-facing app (no models). Currently: dog lookup/tracking `GET /track/` and profile `GET /track/<code>/`. Views use `selectors.public_dog_by_code`. |
+| `site` | Public visitor-facing app (no models): `urls.py`, `views.py`, `forms.py` (`PublicContactForm`), `templates/site/`, `static/site/ring-carousel.js`, `tests/`. URL list and rules are in "Public site (built)". |
 | `events`, `reports`, `api` | Empty skeletons for future phases. |
 
 ## Conventions (follow these)
@@ -45,7 +56,7 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 - **Dates:** models use `DateField` / `DateTimeField`; `published_at`, `approved_at`, etc. are timezone-aware.
 - **Migrations:** create them with `makemigrations <app> -n <descriptive_name>`. Never edit an applied migration. Data migrations go in their own file (see `pedigree/0004` and `blog/0002_import_tutorials`).
 - **Tests:** each app has `tests/`. Use `apps.pedigree.tests.factories.make_dog` for dogs. Test permissions (403), not only the happy path.
-- **Templates:** extend `base.html`. Public templates for the future site extend `public_base.html`. Load `core_tags` for `icon`, `jalali`, `commas`.
+- **Templates:** extend `base.html`. Public templates (`apps/site/templates/site/`) extend `public_base.html` and reuse `templates/components/`. Load `core_tags` for `icon`, `jalali`, `commas`.
 
 ## Business rules (do not break)
 
@@ -81,6 +92,10 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 - Anti-spam lives in `comments/spam.py`: honeypot field `website`, signed token `comments.form.v1` with a 4 s minimum and 2 h maximum age, rate limit (3 per 10 min and 15 per day per hashed IP), scoring (threshold 3 = spam), and a 24 h duplicate check. Do not weaken these without a reason. Spam is stored, not discarded, and the user gets the same thank-you message.
 - Deleting a dog or post deletes its comments (`comments/signals.py`). Adding a new commentable model means adding it to `comments/targets.py` and adding its cleanup signal.
 - IPs are stored only as salted hashes.
+- Public pages render the form with `{% comments_block obj %}` (`{% load comment_tags %}`). Views must **not** pass a `comments` context variable or render their own comment list; the tag renders the approved list, the form and the anti-spam token.
+- The form posts a hidden `next` (the public page path). `CommentSubmitView` redirects there only if `url_has_allowed_host_and_scheme(next, allowed_hosts={request.get_host()})` passes; otherwise it falls back to `target.get_absolute_url()` (a panel URL). Keep this check; it prevents an open redirect and keeps visitors on the public page.
+- The honeypot field `website` is hidden with `position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap`. Never hide it with `left:-10000px`: in RTL pages that creates horizontal scrolling (see change history).
+- `check_rate(hashed, *, prefix, windows, message)` is generic. Comments use prefix `comments` (3 per 10 min, 15 per day). The public contact form uses prefix `contact`, windows `((600, 3), (86400, 10))` and its own Persian message (`ContactView.RATE_MESSAGE`).
 
 **FAQs**
 - Three independent lists: `HomeFAQ` (home), `VarietyFAQ` (subtype), `PostFAQ` (post). Generic manager in `core/views_faq.py` with kind `home | variety | post`. Answers are plain text; never render them as HTML.
@@ -89,46 +104,86 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 - S3 secret keys are stored in the database (`StorageConfig`). Do not print them, log them, or put them in fixtures.
 - Changing the active S3 config does not move existing files. Each file keeps its own `storage_config`.
 
-## Public site (next step)
+## Public site (built)
 
-The visitor-facing site lives in its own Django app (for example `apps/site`) with its own URLconf, views and templates. Templates extend `public_base.html`, and shared pieces go in `templates/components/` (header, menu, dog card, post card, footer). It uses Django templates and Tailwind; small interactions use HTMX and Alpine.js as static files. The layout is RTL and mobile first.
+Lives in `apps/site` (no models) and is mounted at the site root in `config/urls.py`, **before** `core.urls`. Every view except `MenuBlogPostsView` uses `PublicSiteMixin`, which adds `kennel` (`KennelSettings.load()`), `menu_breeds` (active breeds with `active_varieties`) and `menu_categories` (`categories_with_counts()`) to the context. Templates extend `public_base.html`; shared pieces are in `templates/components/` (`header`, `menu`, `footer`, `dog_card`, `post_card`). Django templates + Tailwind, HTMX and Alpine.js from local static files. RTL and mobile first.
 
-**Menu** (hamburger, the same on mobile and desktop):
+**URLs** (`apps/site/urls.py`, namespace `site`)
 
-- Breeds: every breed, with its subtypes under it.
-- Blog: the categories, plus a few random posts from the selected category.
-- About us.
-- Contact us.
+| Path | Name | What it does |
+|---|---|---|
+| `/` | `home` | `KennelSettings`, active `HomeCounter`, `HomeCard` (3D ring), `HomeFAQ`. |
+| `/about/` | `about` | Static page driven by `KennelSettings`. |
+| `/contact/` | `contact` | Form that saves a `ContactMessage`. `?dog=<pk>` pre-fills the subject, only for a public dog with `show_contact_button`. |
+| `/breeds/<pk>/` | `breed_detail` | Breed page: active subtypes and public dogs grouped by subtype. |
+| `/breeds/<breed_pk>/varieties/<pk>/` | `variety_detail` | Subtype page: breeders row, puppies row, other dogs, descriptions, `VarietyFAQ`. |
+| `/track/` | `track` | Lookup by dog code (`?code=`). Invalid input shows the form again; valid input redirects. |
+| `/track/<code>/` | `track_detail` | **The address printed in QR codes.** Redirects to the dog profile; unknown or non-public code gives a 404 "does not exist" page. Never change or remove. |
+| `/dog/<pk>/` | `dog_detail` | Public dog profile (singular `dog`; the panel uses `/dogs/<pk>/`). |
+| `/articles/` | `blog_list` | Live posts, 12 per page, `?q=` search, `?category=<slug>`. |
+| `/articles/menu-posts/` | `menu_blog_posts` | HTMX partial: up to 3 random live posts for the category chosen in the menu. |
+| `/articles/category/<slug>/` | `blog_category` | Same list filtered by category. |
+| `/articles/<slug>/` | `post_detail` | Post with `PostFAQ`, related posts, comments. An old slug answers 301 to the new one (`get_live_post`). |
 
-**Pages**
+Route order matters: `articles/menu-posts/` and `articles/category/<slug>/` must stay above `articles/<str:slug>/`, or they are taken as slugs.
 
-- Subtype: the subtype's dogs in two rows, breeders and puppies. A card shows a short badge when it applies ("for sale", "breeder", or "for sale - breeder"). Below the rows: the breed and subtype description, then the subtype FAQ.
-- Dog: a full profile built by `pedigree/public_profile.py` (`build_public_profile`): basics, appearance, temperament (scales, tags, interests, summary), health (tests, diseases, vaccines, behaviour tests), litters and puppies born alive, public offspring, titles and registrations, photos and videos, and the pedigree. Sections with no data are hidden. A contact button shows when `contact_button_enabled` (plus a fixed bar on phones).
-- Blog: post list with a category filter, the post page, and comments.
-- About us: a static page. Contact us: a form that saves a `ContactMessage`.
+**Menu** (hamburger, same on mobile and desktop): breeds with their subtypes, "استعلام و رهگیری" (`/track/`), blog categories plus a few random posts of the selected category (HTMX), about us, contact us.
+
+**Dog page.** `DogDetailView` uses `public_dogs()` as its queryset and `build_public_profile(dog, generations)` for everything else. `generations = min(KennelSettings.default_generations, 4)`. Photos and videos come from `dog.media`. Sections with no data are hidden. A contact button shows when `contact_button_enabled` (plus a fixed bar on phones). Comments use `comments_block`.
+
+**Contact flow.** `ContactView.post`: honeypot `website` filled -> pretend success, store nothing. Then `check_token` (same signed token as comments), then `check_rate` (prefix `contact`), then `contact.services.create_message(... source=DOG_BUTTON or CONTACT_PAGE, dog=...)`. Errors go back to the form; success redirects to `site:contact` with a message.
+
+**Home ring carousel** (`static/site/ring-carousel.js`, markup in `site/home.html`, tests in `tests/test_home_ring.py`)
+- Cards sit on a 3D ring. When the section reaches the top it sticks under the header (`position: sticky` inside `[data-ring-pin]`) and the user's scroll rotates the ring. Each real card is shown once; when the last card is in front the section is released. Drag, arrow keys and touch also rotate it.
+- The section must use `overflow-x-clip`, never `overflow-hidden` (hidden breaks sticky). A test enforces this. Vertical padding is `py-4 sm:py-6`.
+- The title, prev/next buttons, dots and hint text were removed on purpose (tests assert they are absent).
+- Fewer than 8 cards are repeated to fill the ring; the copies are `aria-hidden`. Pinning needs more than one real card. Without JavaScript, or with `prefers-reduced-motion`, the cards are a plain grid and nothing sticks.
+- Tuning constants at the top of the file: `MIN_SLOTS`, `SCROLL_PER_CARD`, `SCROLL_MIN`, `SCROLL_MAX`, `STAGE_PAD`. Card size is computed from the visible viewport so the ring fills the screen on phones.
+
+**No horizontal overflow rule.** Pages are RTL, so anything pushed off the left edge makes the page scroll sideways. `public_base.html` puts `overflow-x-clip` on `<body>`, hidden fields stay in normal flow, and `tests/test_no_horizontal_overflow.py` fails if `left:-` or `10000px` appears in the public pages.
 
 **Public dog page rules**
 
 - `public_profile.py` is the single whitelist of what visitors may see; templates read only what it returns. Not shown anywhere: owners and buyers, phone numbers, prices, microchip and tattoo numbers, `notes`, `role_note`, `created_by`, mating records, lab and vet names, document links, free-text notes of health and temperament records, and the behaviour, training and incident logs.
-- Pedigree: every ancestor's name is shown. Only public ancestors get a link; a non-public ancestor is reduced to its name (no id, photo or other data), and its own profile URL returns 404.
+- Pedigree: every ancestor's name is shown. Only public ancestors get a link; a non-public ancestor is reduced to its name (no id, photo or other data), and its own profile URL returns 404. `public_pedigree_cells` calls `build_pedigree(dog, generations, with_media=False)`.
 - Pages are mobile first. The pedigree chart and wide tables scroll inside their own box; the blog stylesheet `blog/blog-content.css` keeps post images, tables and iframes inside the page.
 
 **Data it reads**
 
-- Dogs: those with `is_public`, through one selector in `pedigree/selectors.py`. The field exists on `Dog` but is excluded from the dog form, so the form gets it first.
+- Dogs: only `is_public` dogs, through the selectors in `pedigree/selectors.py` (`public_dogs`, `public_dog_by_code`, `public_offspring`). `is_public` is in the dog form in the panel. **Never query `Dog` for a public page without `is_public=True`.**
 - Breed and subtype text: `Breed` and `Variety` both have `description`. `VarietyFAQ` holds subtype FAQs; a breed-level FAQ would be a new model in `pedigree`, with a migration and a panel screen.
-- Posts: `live_posts()` and `post.html`. Comments: `approved_for()`.
-- Blog slugs are Persian (`allow_unicode`), so public post URLs use `<str:slug>`. Old slugs redirect through `selectors.get_live_post`.
+- Posts: `live_posts()`, `posts_in_category()`, `related_posts()`, `get_live_post()` and `post.html`. Comments: `comments_block`.
+- Blog slugs are Persian (`allow_unicode`), so public post URLs use `<str:slug>`.
 - The comment and contact forms issue the anti-spam token when the form renders.
+
+**Demo data.** `python manage.py seed_public_demo` creates breeds and subtypes with FAQs, breeders and puppies, sample photos, blog posts, comments and home content so the public site can be checked by eye. It is idempotent; `--no-photos` skips photos, and with an active S3 server it does not upload photos by default. Covered by `tests/test_seed_public_demo.py`.
+
+## Panel and public site compatibility
+
+The panel and the public site share one URLconf, one database and the same `KennelSettings`. They do not collide today; keep it that way.
+
+| Public | Panel (login required) |
+|---|---|
+| `/` (`site:home`) | `/dashboard/` (`core:dashboard`), `/settings/` |
+| `/dog/<pk>/` | `/dogs/<pk>/`, `/dogs/<pk>/qr/` |
+| `/breeds/<pk>/`, `/breeds/<breed_pk>/varieties/<pk>/` | `/breeds/` (breed browser) |
+| `/articles/...` | `/blog/...` |
+| `/contact/` | `/messages/` (inbox) |
+| `POST /comments/submit/<dog\|post>/<pk>/` (no login) | `/comments/...` moderation |
+
+- `config/urls.py` includes `apps.site.urls` before `apps.core.urls`. Both define `""`, so `/` is served by `site:home`; the panel's old `core:home` view is shadowed. `LOGIN_REDIRECT_URL = "core:dashboard"` (panel) and `LOGOUT_REDIRECT_URL = "core:home"` (resolves to `/`, the public home). Do not reorder the includes.
+- `apps.core.context_processors.panel` runs for every template, public pages included. Keep it cheap and free of anything that assumes a logged-in user.
+- Panel settings that feed the public site: `Dog.is_public` and `contact_button_enabled` (dog form), `role` (breeder or puppy rows), `Breed`/`Variety` descriptions and `VarietyFAQ`, `HomeCard`/`HomeCounter`/`HomeFAQ` and `KennelSettings` (settings screens), blog `status` and `published_at`, comment moderation (`COMMENTS_AUTO_APPROVE=False` means new comments wait for approval). `KennelSettings.qr_label` is edited only in Django admin.
+- A panel change that renames or removes a field used by `public_profile.py`, the public selectors or the home templates must update the public side and its tests in the same change.
+- If you add a panel URL, check it does not shadow a public one (and the other way round). Public routes use the exact prefixes in the table above.
 
 ## Not built yet (do not assume these exist)
 
-- The rest of the public website (only `/track/` exists): subtype lists, full dog pages, public blog, breeds menu, contact form endpoint, and public FAQ and comments. The components exist; the pages do not.
-- `Dog.is_public` is now in the dog form and gates the public lookup (`selectors.public_dogs()`). Other public pages (breeds, blog, subtype lists) are still not built.
+- Breed-level FAQ (needs a new model, migration and panel screen).
 - Breeding waiting list and puppy sale flow (deposit, reservation).
-- `events`, `reports`, and `api` apps are empty.
-
-When building the public site, only use `selectors.py`, `live_posts()`, `approved_for()`, `post.html`, and `KennelSettings`. Never query `Dog` for public pages without filtering on `is_public` once that rule exists.
+- `events`, `reports`, and `api` apps are empty skeletons.
+- No sitemap, `robots.txt` or SEO/Open Graph handling was found in the URLconf; check before assuming.
+- Public dog search or filtering beyond breed, subtype and `/track/` does not exist.
 
 ## Workflow for changes
 
@@ -145,4 +200,43 @@ When building the public site, only use `selectors.py`, `live_posts()`, `approve
 - `runserver` prints a dev-server warning; that is expected.
 - Tests that check 403 print tracebacks in the log; that is normal.
 - Local media uploads go to `media/`, which git ignores.
-- Comment rate limits use Django's cache (per process by default).
+- Comment and contact rate limits use Django's cache (per process by default). With several workers use a shared cache (Redis) or the limits are per worker.
+- If the public menu, the HTMX blog posts or Alpine behaviour do nothing, `theme/static/vendor/{htmx,alpinejs}` is missing: run `python manage.py tailwind install` (or `build`). Those files are not in git.
+- Rate-limit tests need `cache.clear()` in `setUp` (the site tests do this); otherwise counters leak between tests.
+- Changing `PUBLIC_BASE_URL` or the `/track/<code>/` route invalidates printed QR codes.
+
+## Change history and debugging notes
+
+Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-site` and `feature/dog-code-qr` were merged and only `main` remains on the remote.
+
+**Panel (before the public site)**
+- 2026-11-27 `dbc0509`, `d10151f`: first commit and initial pedigree panel.
+- 2026-11-28 `c38d6f4`: home page content and descriptions.
+- 2026-12-01 `8c1debd`, `9bc776d`, `6a51212`, `d6099e7`: panel completed (contact inbox, sales, mating/litter sync, dashboard), blog, FAQs for subtypes/home/posts, comments for dogs and posts.
+- 2026-12-02 `0b62335`: README and AGENTS cleaned for coding agents.
+
+**Public site**
+- 2026-12-02 `6606ec5`: docs describing the planned public site structure.
+- 2026-12-02 `393a671` "public site structure": `apps/site` (views, urls, forms, templates), `templates/components/*`, public selectors in `pedigree/selectors.py` (`public_dogs`, `split_dogs_by_role`, `group_dogs_by_variety`) with `pedigree/tests/test_public_selectors.py`, `is_public` added to the dog form, HTMX and Alpine copied by `copy-vendor.mjs`, `apps/site/tests/test_views.py`, `apps.site` added to `INSTALLED_APPS`.
+- 2026-12-02 `8073b1a` "public comments form and contact rate limit": public pages switched to `{% comments_block %}`; hidden `next` field with safe redirect; `check_rate` made generic; contact form rate limit (tests added).
+- 2026-12-02 `f4803ee`: `seed_public_demo` command and its test.
+- 2026-12-02 `a075862` "full public dog profile, safe pedigree, responsive dog and blog pages": `pedigree/public_profile.py`, `build_pedigree(..., with_media=False)`, `public_offspring`, `breeding_summary`, dog and blog pages made responsive, `blog-content.css` keeps media inside the page, `test_dog_profile.py`.
+- 2026-12-03 `74555f7` "hidden honeypot no longer causes horizontal scroll in RTL": see debugging note 1.
+- 2026-12-03 `a7eb66f` "3D ring carousel for home services": `ring-carousel.js`, `test_home_ring.py`.
+- 2026-12-04 `8cdbc28` "clean services ring and scroll each card once": see note 3.
+- 2026-12-04 `90b9e63` "unique dog code, /track/ lookup and printable QR" (authored by Claude, committed by Danial): `Dog.code` with migrations `pedigree/0010`-`0012`, `core/0005_kennel_qr_label`, `services/codes.py`, `services/qr.py`, `services/qr_font.py`, panel QR page and image views, `PUBLIC_BASE_URL`, `/track/` pages, menu item, tests `test_codes_qr.py` and `test_track.py`.
+- 2026-12-04 `b62c730`: the message says "docs: sync", but the commit only changed `ring-carousel.js`, `home.html` and `test_home_ring.py` (card sizing for phones, tighter section spacing). The docs were **not** synced then; that is why this file was stale until now.
+- 2026-12-05 `7138473`, `a09e6cd`: merges of `feature/dog-code-qr` into `public-site` and of `public-site` into `main`.
+
+**Debugging notes (problems already solved; do not redo)**
+1. *RTL horizontal scroll.* A honeypot moved with `left:-10000px` made every public page with a form scroll sideways, because the page is RTL. Fixed by `clip-path` hiding in `comments/_block.html` and `site/contact.html`, `overflow-x-clip` on `<body>`, and `test_no_horizontal_overflow.py`.
+2. *Comment redirects.* After submitting a comment visitors were sent to `target.get_absolute_url()`, a panel page. Public forms now post `next` and the view validates it (see Comments rules).
+3. *Ring carousel.* Sticky pinning fails if any ancestor has `overflow: hidden`, so the section uses `overflow-x-clip`. The ring first made a full 360° turn and showed repeated cards; it now scrolls through each real card once. Cards are sized from the visible viewport, with narrower gaps on phones, so the ring fills the screen. Title, buttons, dots and hint were removed.
+4. *Contact form had no rate limit.* Added per-IP limits with the shared `check_rate`.
+5. *Non-public ancestors in the pedigree.* They are shown by name only, with no link, id or photo.
+6. *Stale docs.* README and AGENTS still said the public site was "next step". Fixed in this update.
+
+**Needs identified so far**
+- Done: unique, printable dog identification (code + QR + `/track/`); public-safe data whitelist; `is_public` gating; spam protection for public forms; mobile-first layout.
+- Open: breed-level FAQ, waiting list and puppy sale flow, SEO (sitemap, meta tags), shared cache for rate limits in production, `events`/`reports`/`api`.
+- Before printing QR codes: set the final `PUBLIC_BASE_URL`.
