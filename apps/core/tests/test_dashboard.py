@@ -75,7 +75,7 @@ class ContactSettingsTests(TestCase):
         self.assertEqual((ks.about_title, ks.email, ks.whatsapp, ks.telegram, ks.instagram), ("داستان ما", "info@pitman.test", "0912", "@pitman", "pitman.kennel"))
         self.assertEqual((ks.working_hours, ks.map_url, ks.about_image_url), ("شنبه تا چهارشنبه ۹ تا ۱۷", "https://maps.test/x", "https://x.test/a.jpg"))
         page = self.client.get(reverse("core:settings"))
-        self.assertContains(page, "دربارهٔ ما")
+        self.assertContains(page, "معرفی ما")
         self.assertContains(page, "تماس با ما")
 
     def test_invalid_email_rejected(self):

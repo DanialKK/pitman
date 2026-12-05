@@ -1,10 +1,14 @@
-{% extends "base.html" %}{% load core_tags %}
+{% extends "base.html" %}{% load static core_tags %}
 {% block title %}تنظیمات مجموعه{% endblock %}
 {% block content %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <h1 class="text-2xl font-bold">تنظیمات مجموعه</h1>
   <a href="{% url 'core:home' %}" target="_blank" rel="noopener" class="text-sm text-steel-600 underline">مشاهدهٔ صفحهٔ اصلی</a>
 </div>
+
+<link rel="stylesheet" href="{% static 'blog/blog-editor.css' %}">
+<div id="blog-editor-config" hidden data-target="id_rules_html" data-upload="{{ editor_api.upload }}" data-browse="{{ editor_api.browse }}" data-embed="{{ editor_api.embed }}" data-category="{{ editor_api.category }}"
+     data-tinymce-base="{% static 'vendor/tinymce' %}" data-content-css="{% static 'blog/blog-content.css' %}"></div>
 
 <form method="post" class="mb-10 max-w-3xl space-y-6">
   {% csrf_token %}{% include "partials/form_errors.html" %}
@@ -19,7 +23,33 @@
       {% with field=form.default_generations %}{% include "partials/field.html" %}{% endwith %}
     </div>
   </fieldset>
-  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">دربارهٔ ما</legend>
+  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">عکس هدر صفحهٔ اصلی</legend>
+    <p class="text-xs text-steel-500">عکس‌ها را از کتابخانهٔ رسانه انتخاب یا آپلود کنید. گوشی: عکس کل هدر را می‌پوشاند (وسط عکس دیده می‌شود). صفحهٔ بزرگ: عکس بدون پس‌زمینه (PNG شفاف) سمت چپ هدر، بزرگ و چپ‌چسب، قرار می‌گیرد. اگر فقط عکس گوشی را بگذارید، در صفحهٔ بزرگ کل هدر را می‌پوشاند.</p>
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div data-media-field>
+        <span class="mb-1 block text-sm font-medium text-steel-700">{{ form.hero_image_mobile.label }}</span>
+        {{ form.hero_image_mobile }}
+        <img data-mf-preview alt="" class="mb-2 aspect-[2/3] max-h-56 rounded-lg object-cover" {% if form.instance.hero_mobile_url %}src="{{ form.instance.hero_mobile_url }}"{% else %}style="display:none"{% endif %}>
+        <p data-mf-empty class="mb-2 rounded-lg bg-steel-50 p-6 text-center text-xs text-steel-500" {% if form.instance.hero_mobile_url %}style="display:none"{% endif %}>عکسی انتخاب نشده</p>
+        <div class="flex gap-2"><button type="button" data-mf-pick class="rounded-lg border border-steel-200 px-3 py-1.5 text-sm hover:bg-steel-50">{% if form.instance.hero_mobile_url %}تغییر عکس{% else %}انتخاب عکس{% endif %}</button>
+          <button type="button" data-mf-remove class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50" {% if not form.instance.hero_mobile_url %}style="display:none"{% endif %}>حذف</button></div>
+        <p class="mt-1 text-xs text-steel-500">{{ form.hero_image_mobile.help_text }}</p>
+        {% for e in form.hero_image_mobile.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+      </div>
+      <div data-media-field>
+        <span class="mb-1 block text-sm font-medium text-steel-700">{{ form.hero_image_desktop.label }}</span>
+        {{ form.hero_image_desktop }}
+        <img data-mf-preview alt="" class="mb-2 max-h-56 rounded-lg bg-ink-900 object-contain p-2" {% if form.instance.hero_desktop_url %}src="{{ form.instance.hero_desktop_url }}"{% else %}style="display:none"{% endif %}>
+        <p data-mf-empty class="mb-2 rounded-lg bg-steel-50 p-6 text-center text-xs text-steel-500" {% if form.instance.hero_desktop_url %}style="display:none"{% endif %}>عکسی انتخاب نشده</p>
+        <div class="flex gap-2"><button type="button" data-mf-pick class="rounded-lg border border-steel-200 px-3 py-1.5 text-sm hover:bg-steel-50">{% if form.instance.hero_desktop_url %}تغییر عکس{% else %}انتخاب عکس{% endif %}</button>
+          <button type="button" data-mf-remove class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50" {% if not form.instance.hero_desktop_url %}style="display:none"{% endif %}>حذف</button></div>
+        <p class="mt-1 text-xs text-steel-500">{{ form.hero_image_desktop.help_text }}</p>
+        {% for e in form.hero_image_desktop.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+      </div>
+    </div>
+  </fieldset>
+  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">معرفی ما</legend>
+    <p class="text-xs text-steel-500">این متن در همان بخش «معرفی ما» صفحهٔ اصلی نمایش داده می‌شود (صفحهٔ جدا ندارد).</p>
     {% with field=form.about_title %}{% include "partials/field.html" %}{% endwith %}
     {% with field=form.full_description %}{% include "partials/field.html" %}{% endwith %}
     {% with field=form.about_image_url %}{% include "partials/field.html" %}{% endwith %}
@@ -36,6 +66,15 @@
     {% with field=form.address %}{% include "partials/field.html" %}{% endwith %}
     {% with field=form.map_url %}{% include "partials/field.html" %}{% endwith %}
     <p class="text-xs text-steel-500">پیام‌هایی که از فرم تماس سایت می‌رسند در منوی «پیام‌ها» دیده می‌شوند.</p>
+  </fieldset>
+  <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">قوانین</legend>
+    <p class="text-xs text-steel-500">در منوی سایت با عنوان زیر و در آدرس <span dir="ltr">/rules/</span> نمایش داده می‌شود. عکس، جدول و فیلم را از نوار ابزار درج کنید.</p>
+    {% with field=form.rules_title %}{% include "partials/field.html" %}{% endwith %}
+    <div>
+      <label for="{{ form.rules_html.id_for_label }}" class="mb-1 block text-sm font-medium text-steel-700">{{ form.rules_html.label }}</label>
+      {{ form.rules_html }}
+      {% for e in form.rules_html.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+    </div>
   </fieldset>
   <button class="rounded-lg bg-steel-700 px-5 py-2 font-medium text-white hover:bg-steel-800">ذخیره</button>
 </form>
@@ -55,7 +94,7 @@
   </tbody></table></div>
 </section>
 
-<section id="cards" class="max-w-3xl">
+<section id="cards" class="mb-10 max-w-3xl">
   <div class="mb-3 flex items-center justify-between">
     <div><h2 class="text-lg font-bold">کارت‌های صفحهٔ اصلی</h2><p class="text-xs text-steel-500">هر کارت یک عکس، عنوان و متن دارد؛ مثلاً «داگ واکر» یا «مشاوره».</p></div>
     <a href="{% url 'core:card_create' %}" class="inline-flex items-center gap-1 rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} کارت</a>
@@ -69,9 +108,22 @@
     {% empty %}<tr><td class="p-6 text-center text-steel-500">کارتی نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
-<section class="mb-10 max-w-3xl rounded-xl bg-white p-6 shadow-sm">
-  <div class="flex items-center justify-between"><div><h2 class="text-lg font-bold">سؤال‌های متداول صفحهٔ اصلی</h2><p class="text-xs text-steel-500">{{ home_faq_count }} سؤال · فقط در صفحهٔ اصلی نمایش داده می‌شود.</p></div>
-  <a href="{% url 'core:faq_manage' 'home' 0 %}" class="rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">مدیریت سؤال‌ها</a></div>
+<section id="faq" class="mb-10 max-w-3xl">
+  <div class="mb-3 flex items-center justify-between gap-3">
+    <div><h2 class="text-lg font-bold">سؤال‌های متداول صفحهٔ اصلی</h2><p class="text-xs text-steel-500">{{ home_faq_count }} سؤال · فقط در صفحهٔ اصلی نمایش داده می‌شود.</p></div>
+    <a href="{% url 'core:faq_manage' 'home' 0 %}" class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">مدیریت سؤال‌ها</a>
+  </div>
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+    {% for f in home_faqs %}<tr class="hover:bg-steel-50">
+      <td class="p-3"><div class="font-medium {% if not f.is_active %}text-steel-400 line-through{% endif %}">{{ f.question }}</div><div class="line-clamp-1 text-xs text-steel-500">{{ f.answer }}</div></td>
+      <td class="p-3 text-xs text-steel-500">ترتیب {{ f.sort_order }}{% if not f.is_active %} · مخفی{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td class="p-6 text-center text-steel-500">سؤالی نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
+  </tbody></table></div>
 </section>
+
+<script src="{% static 'vendor/tinymce/tinymce.min.js' %}" referrerpolicy="origin"></script>
+<script src="{% static 'blog/blog-editor.js' %}"></script>
+<script src="{% static 'core/media-field.js' %}"></script>
 {% endblock %}
 

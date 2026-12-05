@@ -113,7 +113,7 @@ Lives in `apps/site` (no models) and is mounted at the site root in `config/urls
 | Path | Name | What it does |
 |---|---|---|
 | `/` | `home` | `KennelSettings`, active `HomeCounter`, `HomeCard` (3D ring), `HomeFAQ`. |
-| `/about/` | `about` | Static page driven by `KennelSettings`. |
+| `/rules/` | `rules` | Rules page. Text is `KennelSettings.rules_html` (full blog editor in panel settings, sanitized with `blog.sanitize`, rendered with `blog.render`). There is no separate about page: «معرفی ما» is a section of the home page. |
 | `/contact/` | `contact` | Form that saves a `ContactMessage`. `?dog=<pk>` pre-fills the subject, only for a public dog with `show_contact_button`. |
 | `/breeds/<pk>/` | `breed_detail` | Breed page: active subtypes and public dogs grouped by subtype. |
 | `/breeds/<breed_pk>/varieties/<pk>/` | `variety_detail` | Subtype page: breeders row, puppies row, other dogs, descriptions, `VarietyFAQ`. |
@@ -127,7 +127,7 @@ Lives in `apps/site` (no models) and is mounted at the site root in `config/urls
 
 Route order matters: `articles/menu-posts/` and `articles/category/<slug>/` must stay above `articles/<str:slug>/`, or they are taken as slugs.
 
-**Menu** (hamburger, same on mobile and desktop): breeds with their subtypes, "استعلام و رهگیری" (`/track/`), blog categories plus a few random posts of the selected category (HTMX), about us, contact us.
+**Menu** (hamburger, same on mobile and desktop): breeds with their subtypes, "استعلام و رهگیری" (`/track/`), blog categories plus a few random posts of the selected category (HTMX), rules (قوانین), contact us.
 
 **Dog page.** `DogDetailView` uses `public_dogs()` as its queryset and `build_public_profile(dog, generations)` for everything else. `generations = min(KennelSettings.default_generations, 4)`. Photos and videos come from `dog.media`. Sections with no data are hidden. A contact button shows when `contact_button_enabled` (plus a fixed bar on phones). Comments use `comments_block`.
 
@@ -240,3 +240,5 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - Done: unique, printable dog identification (code + QR + `/track/`); public-safe data whitelist; `is_public` gating; spam protection for public forms; mobile-first layout.
 - Open: breed-level FAQ, waiting list and puppy sale flow, SEO (sitemap, meta tags), shared cache for rate limits in production, `events`/`reports`/`api`.
 - Before printing QR codes: set the final `PUBLIC_BASE_URL`.
+
+- 2026-12-05 (patch): `/about/` removed, `/rules/` added; `KennelSettings.hero_image_mobile/desktop` (FK to `blog.Media`, `<picture>` in the home hero), `rules_title`, `rules_html` (core migration `0006`); media used in settings cannot be deleted (`Media.used_in_settings`); comment redirect now lands on `#comment-form`; map link on the contact page; ring cards fill the phone viewport.

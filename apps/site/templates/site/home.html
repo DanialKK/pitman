@@ -1,21 +1,61 @@
 {% extends "public_base.html" %}{% load static core_tags %}
 {% block body %}
-<section class="bg-ink-900 text-white">
-  <div class="mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20">
-    {% if kennel.name_en %}<p class="mb-3 text-sm tracking-widest text-brass-500"><span dir="ltr">{{ kennel.name_en|upper }}</span></p>{% endif %}
+<style>
+  /* هدر دسکتاپ: دو ستون (متن راست، عکس چپ). عکس داخل جریان صفحه است و با نسبت واقعی‌اش، همراه عرض صفحه
+     متناسب کوچک و بزرگ می‌شود؛ پس در تغییر سایز به‌هم نمی‌ریزد و همیشه یک ترکیب می‌ماند.
+     عکس: چپ‌چسب (هم‌تراز لبهٔ چپ شمارنده‌ها)، بالا مماس با خط هدر، پایین دقیقاً روی لبهٔ بالای کارت شمارنده‌ها
+     (۳rem بالاتر از خط پایین هدر)؛ پشت شمارنده‌ها نمی‌رود و هیچ گرادیان/ماسکی روی آن نیست.
+     هندسه عمداً اینجاست (نه کلاس Tailwind) تا به بیلد CSS وابسته نباشد. */
+  @media (min-width: 768px) {
+    [data-hero-grid] { display: grid; grid-template-columns: 22rem minmax(0, 1fr); column-gap: 1.5rem; padding-top: 0; padding-bottom: 0; }
+    [data-hero-grid="counters"] { padding-bottom: 3rem; }
+    [data-hero-grid] > [data-hero-text] { align-self: center; padding-top: 3rem; padding-bottom: 3rem; }
+    [data-hero-art] { align-self: end; min-width: 0; }
+    [data-hero-art] img { display: block; width: 100%; height: auto; max-height: 34rem; object-fit: contain; object-position: left bottom; }
+  }
+  @media (min-width: 1024px) {
+    [data-hero-grid] { grid-template-columns: 30rem minmax(0, 1fr); }
+  }
+</style>
+<section class="relative isolate bg-ink-900 text-white" data-hero>
+  {# گوشی: عکس کل هدر را می‌پوشاند (هیچ نوار سیاهی نمی‌ماند). اگر عکس گوشی نیست، عکس دسکتاپ جایگزین می‌شود. #}
+  {% if kennel.hero_mobile_url or kennel.hero_desktop_url %}
+  <div class="absolute inset-0 -z-10 overflow-hidden md:hidden" aria-hidden="true" data-hero-mobile>
+    {% if kennel.hero_mobile_url %}
+    <img src="{{ kennel.hero_mobile_url }}" alt="" loading="lazy" class="block h-full w-full object-cover object-center">
+    {% else %}
+    <img src="{{ kennel.hero_desktop_url }}" alt="" loading="lazy" class="block h-full w-full object-contain object-right-bottom">
+    {% endif %}
+    <div class="absolute inset-0 bg-ink-900/55"></div>
+  </div>
+  {% endif %}
+  {% if not kennel.hero_desktop_url and kennel.hero_mobile_url %}
+  {# فقط عکس گوشی گذاشته شده: روی صفحهٔ بزرگ هم همان کل هدر را می‌پوشاند #}
+  <img src="{{ kennel.hero_mobile_url }}" alt="" loading="lazy" class="absolute inset-0 -z-10 hidden h-full w-full object-cover md:block">
+  <div class="absolute inset-0 -z-10 hidden bg-ink-900/65 md:block" aria-hidden="true"></div>
+  {% endif %}
+  <div class="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pb-28 sm:pt-20"{% if kennel.hero_desktop_url %} data-hero-grid="{% if counters %}counters{% else %}plain{% endif %}"{% endif %}>
+    <div data-hero-text>
+    {% if kennel.name_en %}<p class="mb-2 text-sm tracking-widest text-brass-500 sm:mb-3"><span dir="ltr">{{ kennel.name_en|upper }}</span></p>{% endif %}
     <h1 class="max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">{{ kennel.name }}</h1>
-    {% if kennel.short_description %}<p class="mt-5 max-w-2xl text-lg leading-8 text-steel-200">{{ kennel.short_description }}</p>{% endif %}
-    <div class="mt-8 flex flex-wrap gap-3">
+    {% if kennel.short_description %}<p class="mt-3 max-w-2xl text-lg leading-8 text-steel-200 sm:mt-5">{{ kennel.short_description }}</p>{% endif %}
+    <div class="mt-5 flex flex-wrap gap-3 sm:mt-8">
       {% if kennel.phone %}
       <a href="tel:{{ kennel.phone }}" class="inline-block rounded-lg bg-brass-500 px-6 py-3 font-medium text-ink-900 hover:bg-brass-100">تماس با ما <span dir="ltr">{{ kennel.phone }}</span></a>
       {% endif %}
       <a href="{% url 'site:contact' %}" class="inline-block rounded-lg border border-steel-500 px-6 py-3 font-medium text-white hover:bg-ink-800">ارسال پیام</a>
     </div>
+    </div>
+    {% if kennel.hero_desktop_url %}
+    <div data-hero-art class="pointer-events-none hidden md:block" aria-hidden="true">
+      <img src="{{ kennel.hero_desktop_url }}" alt="" data-hero-desktop>
+    </div>
+    {% endif %}
   </div>
 </section>
 
 {% if counters %}
-<section class="mx-auto -mt-12 max-w-6xl px-4 sm:px-6" aria-label="آمار">
+<section class="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6" aria-label="آمار">
   <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-steel-200 shadow-lg {% if counters|length >= 4 %}lg:grid-cols-4{% elif counters|length == 3 %}sm:grid-cols-3{% endif %}">
     {% for c in counters %}
     <div class="bg-white px-4 py-7 text-center">
@@ -65,7 +105,7 @@
 {% if kennel.full_description %}
 <section class="bg-white">
   <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-    <h2 class="mb-5 text-2xl font-bold">{{ kennel.about_title|default:"دربارهٔ ما" }}</h2>
+    <h2 class="mb-5 text-2xl font-bold">{{ kennel.about_title|default:"معرفی ما" }}</h2>
     {% if kennel.about_image_url %}<img src="{{ kennel.about_image_url }}" alt="" loading="lazy" class="mb-6 max-h-80 w-full rounded-2xl object-cover">{% endif %}
     <div class="whitespace-pre-line leading-8 text-steel-700">{{ kennel.full_description }}</div>
   </div>

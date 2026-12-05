@@ -192,10 +192,10 @@ class MenuBlogPostsView(View):
         return render(request, "site/_menu_posts.html", {"posts": posts, "category": category})
 
 
-class AboutView(PublicSiteMixin, TemplateView):
-    """Public About Us page driven by KennelSettings."""
+class RulesView(PublicSiteMixin, TemplateView):
+    """Public rules page; the text is written in the panel (settings) with the full blog editor."""
 
-    template_name = "site/about.html"
+    template_name = "site/rules.html"
 
 
 class ContactView(PublicSiteMixin, View):

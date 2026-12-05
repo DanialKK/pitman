@@ -31,13 +31,13 @@ class KennelSettings(models.Model):
         "توضیح کوتاه", max_length=300, blank=True,
         help_text="یک یا دو جمله؛ بالای صفحهٔ اصلی و در توضیحات صفحه (meta) نمایش داده می‌شود.",
     )
-    # ---- دربارهٔ ما
-    about_title = models.CharField("عنوان «دربارهٔ ما»", max_length=120, default="دربارهٔ ما")
+    # ---- معرفی ما (بخش صفحهٔ اصلی؛ صفحهٔ جدا ندارد)
+    about_title = models.CharField("عنوان «معرفی ما»", max_length=120, default="معرفی ما")
     full_description = models.TextField(
-        "متن دربارهٔ ما (توضیح کامل)", blank=True,
-        help_text="در بخش «دربارهٔ ما» سایت نمایش داده می‌شود (خط‌ها حفظ می‌شوند).",
+        "متن «معرفی ما» (توضیح کامل)", blank=True,
+        help_text="در بخش «معرفی ما» صفحهٔ اصلی نمایش داده می‌شود (خط‌ها حفظ می‌شوند).",
     )
-    about_image_url = models.URLField("لینک عکس «دربارهٔ ما» (اختیاری)", max_length=1000, blank=True)
+    about_image_url = models.URLField("لینک عکس «معرفی ما» (اختیاری)", max_length=1000, blank=True)
 
     # ---- تماس با ما (آدرس و تلفن پایین‌تر هست)
     email = models.EmailField("ایمیل", blank=True)
@@ -61,6 +61,25 @@ class KennelSettings(models.Model):
                   "هرچه کوتاه‌تر، اسکن در اندازهٔ کوچک راحت‌تر. خالی = بدون نوشته (راحت‌ترین اسکن).",
     )
 
+    # ---- عکس هدر صفحهٔ اصلی (از کتابخانهٔ رسانهٔ وبلاگ)
+    hero_image_mobile = models.ForeignKey(
+        "blog.Media", verbose_name="عکس هدر برای گوشی", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+        help_text="کل هدر گوشی را می‌پوشاند (لبه‌ها ممکن است کمی بریده شود؛ سوژه را وسط بگذارید). مثلاً ۸۰۰×۵۰۰. اگر خالی باشد، عکس دسکتاپ جایگزین می‌شود.",
+    )
+    hero_image_desktop = models.ForeignKey(
+        "blog.Media", verbose_name="عکس هدر برای صفحهٔ بزرگ", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+        help_text="عکس بدون پس‌زمینه (PNG یا WebP شفاف)؛ سمت چپ هدر، بزرگ و چپ‌چسب می‌نشیند؛ بالایش به خط هدر می‌چسبد و پایینش روی لبهٔ بالای شمارنده‌ها می‌نشیند (بدون رفتن پشت آن‌ها). بدون شمارنده، مماس با خط پایین هدر است. حاشیهٔ شفاف دور عکس را در فایل کم کنید. عکس قدی یا نزدیک به مربع بهتر است.",
+    )
+
+    # ---- قوانین (صفحهٔ /rules/)
+    rules_title = models.CharField("عنوان صفحهٔ قوانین", max_length=120, blank=True, default="قوانین")
+    rules_html = models.TextField(
+        "متن قوانین", blank=True,
+        help_text="با ویرایشگر کامل (عکس، جدول، فیلم). فقط HTML امن ذخیره می‌شود.",
+    )
+
     class Meta:
         verbose_name = "تنظیمات مجموعه"
         verbose_name_plural = "تنظیمات مجموعه"
@@ -74,6 +93,21 @@ class KennelSettings(models.Model):
 
     def delete(self, *args, **kwargs):  # Singleton قابل حذف نیست
         pass
+
+    @property
+    def hero_mobile_url(self) -> str:
+        return self.hero_image_mobile.display_url if self.hero_image_mobile_id else ""
+
+    @property
+    def hero_desktop_url(self) -> str:
+        return self.hero_image_desktop.display_url if self.hero_image_desktop_id else ""
+
+    @property
+    def rules_rendered(self) -> str:
+        """HTML امنِ قوانین با آدرس به‌روز رسانه‌ها (همان رندر وبلاگ)."""
+        from apps.blog.render import render_html
+
+        return render_html(self.rules_html)
 
     @classmethod
     def load(cls) -> "KennelSettings":

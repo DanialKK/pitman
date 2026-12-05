@@ -2,12 +2,6 @@
 <section id="comments" class="mt-10 scroll-mt-24 rounded-xl bg-white p-6 shadow-sm" aria-labelledby="comments-title">
   <h2 id="comments-title" class="mb-4 text-lg font-bold">نظرها ({{ comments|length }})</h2>
 
-  {% if messages %}
-  <div class="mb-4 space-y-2" role="status">
-    {% for m in messages %}<div class="rounded-lg px-4 py-3 text-sm {% if m.tags == 'error' %}bg-rose-50 text-rose-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">{{ m }}</div>{% endfor %}
-  </div>
-  {% endif %}
-
   <ul class="mb-8 space-y-4">
     {% for c in comments %}
     <li class="rounded-lg bg-steel-50 p-4">
@@ -27,7 +21,12 @@
     {% endfor %}
   </ul>
 
-  <h3 class="mb-3 font-bold">ثبت نظر</h3>
+  <h3 id="comment-form" class="mb-3 scroll-mt-24 font-bold">ثبت نظر</h3>
+  {% if messages %}
+  <div class="mb-4 space-y-2" role="status" id="comment-status">
+    {% for m in messages %}<div class="rounded-lg border px-4 py-3 text-sm leading-7 {% if m.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
   <form method="post" action="{% url 'comments:submit' kind target.pk %}" class="space-y-4">
     {% csrf_token %}
     {% if request %}<input type="hidden" name="next" value="{{ request.path }}">{% endif %}

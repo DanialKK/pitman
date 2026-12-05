@@ -45,14 +45,24 @@ class KennelSettingsForm(StyledModelForm):
         model = KennelSettings
         fields = [
             "name", "name_en", "short_description", "logo_url", "default_generations",
+            "hero_image_mobile", "hero_image_desktop",
             "about_title", "full_description", "about_image_url",
+            "rules_title", "rules_html",
             "phone", "email", "whatsapp", "telegram", "instagram", "address", "working_hours", "map_url",
         ]
         widgets = {
             "short_description": forms.Textarea(attrs={"rows": 2}),
             "full_description": forms.Textarea(attrs={"rows": 8}),
             "address": forms.Textarea(attrs={"rows": 2}),
+            "hero_image_mobile": forms.HiddenInput(),
+            "hero_image_desktop": forms.HiddenInput(),
+            "rules_html": forms.Textarea(attrs={"rows": 14}),
         }
+
+    def clean_rules_html(self):
+        from apps.blog.sanitize import sanitize_html
+
+        return sanitize_html(self.cleaned_data.get("rules_html", ""))
 
 
 class KennelSettingsView(AdminRequiredMixin, SuccessMessageMixin, UpdateView):
@@ -70,6 +80,13 @@ class KennelSettingsView(AdminRequiredMixin, SuccessMessageMixin, UpdateView):
         from apps.core.models import HomeFAQ
 
         ctx["home_faq_count"] = HomeFAQ.objects.count()
+        ctx["home_faqs"] = HomeFAQ.objects.all()[:4]
+        from django.urls import reverse as _r
+
+        ctx["editor_api"] = {
+            "upload": _r("blog:api_media_upload"), "browse": _r("blog:api_media_browse"),
+            "embed": _r("blog:api_embed"), "category": _r("blog:api_category"),
+        }
         return ctx
 
 

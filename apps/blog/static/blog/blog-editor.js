@@ -165,7 +165,7 @@
   }
 
   /* ------------------------------------------------------------------ TinyMCE */
-  var textarea = document.getElementById("id_content");
+  var textarea = document.getElementById(cfg.target || "id_content"); // صفحهٔ قوانین: data-target="id_rules_html"
   if (textarea && window.tinymce) {
     var align = function (cls) { return { selector: "p,h2,h3,h4,h5,h6,li,td,th,figure,pre,div,blockquote", classes: cls }; };
     window.tinymce.init({

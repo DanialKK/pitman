@@ -133,6 +133,17 @@ class Media(StoredFileMixin, TimeStampedModel):
             self.title = os.path.splitext(self.original_name)[0][:200] if self.original_name else ""
         super().save(*args, **kwargs)
 
+    def used_in_settings(self) -> bool:
+        """آیا در عکس هدر یا متن قوانین «تنظیمات مجموعه» استفاده شده است؟"""
+        from apps.core.models import KennelSettings
+
+        ks = KennelSettings.objects.filter(pk=1).first()
+        if not ks:
+            return False
+        if self.pk in (ks.hero_image_mobile_id, ks.hero_image_desktop_id):
+            return True
+        return f'data-media-id="{self.pk}"' in (ks.rules_html or "")
+
     def used_in(self):
         """نوشته‌هایی که این رسانه در متن یا به‌عنوان تصویر شاخص دارند."""
         from .post import Post

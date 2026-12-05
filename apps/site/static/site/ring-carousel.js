@@ -18,7 +18,7 @@
   var SCROLL_PER_CARD = 0.6;  // ارتفاع صفحه به‌ازای رفتن از یک کارت به کارت بعدی
   var SCROLL_MIN = 1.2;       // حداقل/حداکثر طول اسکرول کل بخش (برحسب ارتفاع صفحه)
   var SCROLL_MAX = 4;
-  var STAGE_PAD = 24;         // فضای خالی بالا و پایین حلقه (پیکسل، جمعاً)
+  var STAGE_PAD = 12;         // فضای خالی بالا و پایین حلقه (پیکسل، جمعاً)
 
   function mod(n, m) { return ((n % m) + m) % m; }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
@@ -110,9 +110,9 @@
       var portrait = vh > vw * 1.1; // گوشی و تبلت عمودی: عرض کارت از روی عرض صفحه، ارتفاع تا پر شدن صفحه
       var usedH = (head ? head.offsetHeight : 0) + (foot ? foot.offsetHeight : 0);
       var maxCardH = Math.max(200, pinH - usedH - STAGE_PAD - 8);
-      var widthCap = narrow ? w * 0.86 : (portrait ? w * 0.62 : Math.min(760, w * 0.4));
+      var widthCap = narrow ? w * 0.92 : (portrait ? w * 0.62 : Math.min(760, w * 0.4));
       var cardW = Math.min(widthCap, maxCardH / 1.35);
-      var cardH = Math.min(maxCardH, cardW * (narrow ? 2 : 1.85));
+      var cardH = narrow ? maxCardH : Math.min(maxCardH, cardW * 1.85); // موبایل: کل ارتفاع زیر هدر
       cardW = Math.round(cardW);
       cardH = Math.round(cardH);
       var gap = cardW * (narrow ? 0.12 : 0.3);

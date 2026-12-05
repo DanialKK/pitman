@@ -51,7 +51,8 @@ class PublicHomeAndMenuTests(TestCase):
         self.assertNotContains(r, "نژاد غیرفعال")
         self.assertNotContains(r, "زیررده غیرفعال")
         self.assertContains(r, "تغذیه")
-        self.assertContains(r, reverse("site:about"))
+        self.assertContains(r, reverse("site:rules"))
+        self.assertNotContains(r, "/about/")
         self.assertContains(r, reverse("site:contact"))
         self.assertContains(r, "vendor/alpinejs/alpine.min.js")
         self.assertContains(r, "vendor/htmx/htmx.min.js")
@@ -152,7 +153,7 @@ class PublicBreedAndDogTests(TestCase):
                 "next": dog_url,
             },
         )
-        self.assertRedirects(r_post, f"{dog_url}#comments", fetch_redirect_response=False)
+        self.assertRedirects(r_post, f"{dog_url}#comment-form", fetch_redirect_response=False)
         c = Comment.objects.get(name="بازدیدکننده")
         self.assertEqual(c.status, Comment.Status.PENDING)
         self.assertEqual(c.target, self.puppy)
@@ -246,7 +247,7 @@ class PublicBlogTests(TestCase):
                 "next": post_url,
             },
         )
-        self.assertRedirects(r_post, f"{post_url}#comments", fetch_redirect_response=False)
+        self.assertRedirects(r_post, f"{post_url}#comment-form", fetch_redirect_response=False)
         c = Comment.objects.get(name="خواننده")
         self.assertEqual(c.status, Comment.Status.PENDING)
         self.assertEqual(c.target, self.live)
@@ -267,12 +268,12 @@ class PublicBlogTests(TestCase):
         )
         self.assertRedirects(
             r_unsafe,
-            f"{self.live.get_absolute_url()}#comments",
+            f"{self.live.get_absolute_url()}#comment-form",
             fetch_redirect_response=False,
         )
 
 
-class PublicAboutAndContactTests(TestCase):
+class PublicContactTests(TestCase):
     def setUp(self):
         cache.clear()
 
@@ -284,16 +285,6 @@ class PublicAboutAndContactTests(TestCase):
 
     def _valid_token(self):
         return signing.dumps(time.time() - 10, salt=TOKEN_SALT)
-
-    def test_about_page(self):
-        ks = KennelSettings.load()
-        ks.about_title = "داستان پیت من"
-        ks.full_description = "معرفی کامل مجموعه"
-        ks.save()
-        r = self.client.get(reverse("site:about"))
-        self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "داستان پیت من")
-        self.assertContains(r, "معرفی کامل مجموعه")
 
     def test_contact_page_submit_and_dog_inquiry(self):
         r = self.client.get(reverse("site:contact") + f"?dog={self.sale_dog.pk}")

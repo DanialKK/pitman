@@ -46,6 +46,7 @@
       {% if kennel.instagram %}<div><span class="block text-steel-500">اینستاگرام</span><span dir="ltr" class="font-medium">{{ kennel.instagram }}</span></div>{% endif %}
       {% if kennel.working_hours %}<div><span class="block text-steel-500">ساعت کاری</span><span>{{ kennel.working_hours }}</span></div>{% endif %}
       {% if kennel.address %}<div><span class="block text-steel-500">آدرس</span><span class="whitespace-pre-line">{{ kennel.address }}</span></div>{% endif %}
+      {% if kennel.map_url %}<div><a href="{{ kennel.map_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg bg-steel-700 px-4 py-2 font-medium text-white hover:bg-steel-800">مشاهده روی نقشه</a></div>{% endif %}
     </aside>
   </div>
 </div>

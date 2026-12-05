@@ -107,7 +107,7 @@
       </li>
 
       <li class="border-t border-ink-800 pt-3">
-        <a href="{% url 'site:about' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">درباره ما</a>
+        <a href="{% url 'site:rules' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">{{ kennel.rules_title|default:"قوانین" }}</a>
       </li>
       <li>
         <a href="{% url 'site:contact' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">تماس با ما</a>

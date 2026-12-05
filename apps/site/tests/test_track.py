@@ -19,7 +19,7 @@ class TrackSearchTests(TestCase):
 
     def test_menu_has_track_link_on_public_pages(self):
         for url in (reverse("site:home"), reverse("site:track"), reverse("site:dog_detail", args=[self.dog.pk]),
-                    reverse("site:about"), reverse("site:contact")):
+                    reverse("site:rules"), reverse("site:contact")):
             r = self.client.get(url)
             self.assertContains(r, reverse("site:track"), msg_prefix=url)
             self.assertContains(r, "استعلام و رهگیری", msg_prefix=url)

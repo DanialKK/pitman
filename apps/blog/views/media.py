@@ -101,6 +101,9 @@ class MediaDeleteView(EditorRequiredMixin, View):
         if used.exists():
             messages.error(request, f"این رسانه در {used.count()} نوشته استفاده شده و حذف نمی‌شود. اول از نوشته‌ها بردارید.")
             return redirect("blog:media_update", pk=media.pk)
+        if media.used_in_settings():
+            messages.error(request, "این رسانه در «تنظیمات مجموعه» (عکس هدر یا قوانین) استفاده شده و حذف نمی‌شود.")
+            return redirect("blog:media_update", pk=media.pk)
         media.delete()
         messages.success(request, "رسانه حذف شد.")
         return redirect("blog:media_list")

@@ -13,7 +13,7 @@ from .forms import BlockedKeywordForm, CommentCreateForm, CommentEditForm, Comme
 from .models import BlockedKeyword, Comment
 from .targets import KINDS, get_target, kind_label, kind_of_content_type
 
-THANKS = "نظر شما دریافت شد. پس از بررسی، در صفحه نمایش داده می‌شود."
+THANKS = "ممنون که نظرتان را نوشتید 🙏 نظر شما ثبت شد و بعد از بررسی، در همین صفحه نمایش داده می‌شود."
 
 
 # ---------------------------------------------------------------- عمومی (بدون ورود)
@@ -24,12 +24,12 @@ class CommentSubmitView(View):
         target = get_target(kind, pk)
         nxt = request.POST.get("next", "").strip()
         if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
-            back = nxt.split("#", 1)[0] + "#comments"
+            back = nxt.split("#", 1)[0] + "#comment-form"
         else:
-            back = target.get_absolute_url() + "#comments"
+            back = target.get_absolute_url() + "#comment-form"
         form = PublicCommentForm(request.POST)
         if not form.is_valid():
-            messages.error(request, "لطفاً خطاهای فرم را بررسی کنید.")
+            messages.error(request, "نظر ارسال نشد. لطفاً نام و متن نظر را کامل بنویسید و دوباره تلاش کنید.")
             return redirect(back)
         try:
             services.create_public(target, form.cleaned_data, token=form.cleaned_data["token"],

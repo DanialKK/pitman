@@ -21,7 +21,7 @@ class SeedPublicDemoTests(TestCase):
         self.assertEqual(Post.objects.count(), posts)
 
     def test_public_pages_render(self):
-        urls = [reverse("site:home"), reverse("site:about"), reverse("site:contact")]
+        urls = [reverse("site:home"), reverse("site:rules"), reverse("site:contact")]
         for breed in Breed.objects.all():
             urls.append(reverse("site:breed_detail", args=[breed.pk]))
         for variety in Variety.objects.all():
