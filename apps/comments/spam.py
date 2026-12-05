@@ -75,10 +75,16 @@ def check_token(token: str):
     return True, ""
 
 
-def check_rate(hashed: str) -> None:
+def check_rate(
+    hashed: str,
+    *,
+    prefix: str = "comments",
+    windows: tuple[tuple[int, int], ...] = RATE_WINDOWS,
+    message: str = "تعداد نظرهای شما زیاد است؛ کمی بعد دوباره تلاش کنید.",
+) -> None:
     """هر تلاش را می‌شمارد؛ اگر از سقف گذشته باشد RateLimited."""
-    for window, limit in RATE_WINDOWS:
-        key = f"comments:rate:{window}:{hashed}"
+    for window, limit in windows:
+        key = f"{prefix}:rate:{window}:{hashed}"
         cache.add(key, 0, window)
         try:
             count = cache.incr(key)
@@ -86,7 +92,7 @@ def check_rate(hashed: str) -> None:
             cache.set(key, 1, window)
             count = 1
         if count > limit:
-            raise RateLimited("تعداد نظرهای شما زیاد است؛ کمی بعد دوباره تلاش کنید.")
+            raise RateLimited(message)
 
 
 def score(body: str, keywords: list[str]) -> tuple[int, list[str]]:

@@ -1,0 +1,9 @@
+<footer class="mt-12 bg-ink-900 text-steel-300">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm sm:px-6">
+    <span>{{ kennel.name }}{% if kennel.name_en %} · <span dir="ltr">{{ kennel.name_en }}</span>{% endif %}</span>
+    <span class="flex flex-wrap gap-x-5 gap-y-1">
+      {% if kennel.phone %}<a href="tel:{{ kennel.phone }}" dir="ltr" class="hover:text-white">{{ kennel.phone }}</a>{% endif %}
+      {% if kennel.address %}<span>{{ kennel.address }}</span>{% endif %}
+    </span>
+  </div>
+</footer>

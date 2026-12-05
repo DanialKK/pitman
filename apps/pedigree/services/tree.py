@@ -37,7 +37,7 @@ def _dog_model():
     return Dog
 
 
-def build_pedigree(dog, generations: int = 4) -> PedigreeNode:
+def build_pedigree(dog, generations: int = 4, with_media: bool = True) -> PedigreeNode:
     """
     درخت اجداد را نسل‌به‌نسل با یک query در هر نسل می‌سازد (نه یک query برای هر سگ).
     """
@@ -54,7 +54,9 @@ def build_pedigree(dog, generations: int = 4) -> PedigreeNode:
         if ids:
             from apps.pedigree.selectors import media_prefetch
 
-            qs = Dog.objects.filter(pk__in=ids).select_related("breed", "variety", "coat_color").prefetch_related(media_prefetch())
+            qs = Dog.objects.filter(pk__in=ids).select_related("breed", "variety", "coat_color")
+            if with_media:
+                qs = qs.prefetch_related(media_prefetch())
             dogs = {d.pk: d for d in qs}
         next_level = []
         for node in level:

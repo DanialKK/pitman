@@ -1,0 +1,16 @@
+{% extends "public_base.html" %}
+{% block title %}سگی با این کد وجود ندارد — {{ kennel.name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<section class="mx-auto max-w-xl px-4 py-12 text-center sm:px-6 sm:py-20">
+  <h1 class="mb-3 text-2xl font-bold">این سگ وجود ندارد</h1>
+  <p class="mb-8 leading-7 text-steel-600">سگی با کد <span dir="ltr" class="font-bold">{{ entered }}</span> در {{ kennel.name }} ثبت نشده است. لطفاً کد را دوباره بررسی کنید.</p>
+  <form method="get" action="{% url 'site:track' %}" class="rounded-2xl bg-white p-5 text-start shadow-sm ring-1 ring-steel-100" role="search">
+    <label for="code" class="mb-2 block text-sm font-medium">کد شناسایی دیگری را امتحان کنید</label>
+    <input id="code" name="code" type="text" dir="ltr" lang="en" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required
+           placeholder="XXXX-XXXX"
+           class="w-full rounded-lg border border-steel-200 px-4 py-3 text-center text-xl uppercase tracking-widest focus:border-steel-500 focus:outline-none">
+    <button class="mt-4 w-full rounded-lg bg-steel-700 px-5 py-3 font-medium text-white hover:bg-steel-800">استعلام</button>
+  </form>
+</section>
+{% endblock %}

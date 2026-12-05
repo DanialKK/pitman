@@ -26,7 +26,9 @@ class VarietySelect(forms.Select):
 class DogForm(StyledModelForm):
     class Meta:
         model = Dog
-        exclude = ["created_by", "is_public"]
+        exclude = ["created_by"]
+        labels = {"is_public": "نمایش در سایت عمومی"}
+        help_texts = {"is_public": "با فعال‌بودن، این سگ در سایت عمومی نمایش داده می‌شود."}
         widgets = {"notes": forms.Textarea(attrs={"rows": 4}), "variety": VarietySelect}
 
     def __init__(self, *args, **kwargs):

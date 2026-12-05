@@ -42,6 +42,9 @@
 }
 
 @layer base {
+  [x-cloak] {
+    display: none !important;
+  }
   :focus-visible {
     outline: 2px solid var(--color-brass-500);
     outline-offset: 2px;

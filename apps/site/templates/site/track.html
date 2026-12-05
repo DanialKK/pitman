@@ -1,0 +1,18 @@
+{% extends "public_base.html" %}
+{% block title %}استعلام و رهگیری — {{ kennel.name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<section class="mx-auto max-w-xl px-4 py-12 sm:px-6 sm:py-20">
+  <h1 class="mb-2 text-2xl font-bold sm:text-3xl">استعلام و رهگیری سگ</h1>
+  <p class="mb-8 leading-7 text-steel-600">کد شناسایی روی پلاک یا لباس سگ را وارد کنید، یا QR آن را اسکن کنید تا پروفایلش نمایش داده شود.</p>
+  <form method="get" action="{% url 'site:track' %}" class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-steel-100" role="search">
+    <label for="code" class="mb-2 block text-sm font-medium">کد شناسایی</label>
+    <input id="code" name="code" type="text" value="{{ entered|default:'' }}" dir="ltr" lang="en" inputmode="text"
+           autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required autofocus
+           placeholder="XXXX-XXXX"
+           class="w-full rounded-lg border border-steel-200 px-4 py-3 text-center text-xl uppercase tracking-widest focus:border-steel-500 focus:outline-none">
+    {% if invalid %}<p class="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">کد واردشده معتبر نیست. کد شناسایی ۸ حرف و رقم دارد (مثل <span dir="ltr">K7M2-QX4D</span>)؛ لطفاً دوباره بررسی کنید.</p>{% endif %}
+    <button class="mt-4 w-full rounded-lg bg-steel-700 px-5 py-3 font-medium text-white hover:bg-steel-800">استعلام</button>
+  </form>
+</section>
+{% endblock %}
