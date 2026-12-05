@@ -12,7 +12,8 @@ from apps.contact.models import ContactMessage
 from apps.contact.services import create_message
 from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings
 from apps.pedigree.models import Breed, Dog, Variety
-from apps.pedigree.selectors import group_dogs_by_variety, public_dogs, split_dogs_by_role
+from apps.pedigree.selectors import group_dogs_by_variety, public_dog_by_code, public_dogs, split_dogs_by_role
+from apps.pedigree.services.codes import normalize_code
 from apps.pedigree.public_profile import build_public_profile
 
 from .forms import PublicContactForm
@@ -259,3 +260,37 @@ class ContactView(PublicSiteMixin, View):
         ctx = self.get_public_context()
         ctx.update(form=form, selected_dog=dog)
         return render(request, self.template_name, ctx)
+
+
+class TrackView(PublicSiteMixin, TemplateView):
+    """Lookup and tracking: the visitor types a dog's identification code and is sent to its public profile."""
+
+    template_name = "site/track.html"
+
+    def get(self, request, *args, **kwargs):
+        raw = request.GET.get("code", "").strip()
+        if not raw:
+            return super().get(request, *args, **kwargs)
+        code = normalize_code(raw)
+        if code is None:
+            return self.render_to_response(self.get_context_data(entered=raw[:40], invalid=True))
+        return redirect("site:track_detail", code=code)
+
+
+class TrackDetailView(PublicSiteMixin, TemplateView):
+    """
+    Stable address printed in QR codes: /track/<code>/. Sends the visitor to the public dog profile.
+    A non-public dog and an unknown code get the same "does not exist" page, so nothing leaks.
+    """
+
+    template_name = "site/track_not_found.html"
+
+    def get(self, request, code, *args, **kwargs):
+        normalized = normalize_code(code)
+        if normalized and normalized != code:  # lowercase / dashes -> canonical address
+            return redirect("site:track_detail", code=normalized)
+        dog = public_dog_by_code(normalized)
+        if dog is None:
+            ctx = self.get_context_data(entered=code[:40])
+            return self.render_to_response(ctx, status=404)
+        return redirect("site:dog_detail", pk=dog.pk)

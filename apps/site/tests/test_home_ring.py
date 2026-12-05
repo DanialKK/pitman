@@ -69,3 +69,15 @@ class HomeRingTests(TestCase):
         self.assertIn("overflow-x-clip", section_tag)
         self.assertNotIn("overflow-hidden", section_tag)
         self.assertIn("sticky", html[start:html.index("data-ring-stage", start)])
+
+    def test_section_has_tight_vertical_spacing(self):
+        HomeCard.objects.create(title="a", text="b")
+        HomeCard.objects.create(title="c", text="d")
+        html = self.get_home().content.decode()
+        start = html.index("data-ring>")
+        section_tag = html[html.rindex("<section", 0, start):start]
+        # the pinned area already fills the screen, so the section itself adds only a little space
+        self.assertIn("py-4", section_tag)
+        self.assertNotIn("py-14", section_tag)
+        self.assertNotIn("sm:py-20", section_tag)
+

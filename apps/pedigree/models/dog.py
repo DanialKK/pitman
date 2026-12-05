@@ -82,6 +82,10 @@ class Dog(TimeStampedModel):
         DOCKED = "docked", "کوتاه‌شده"
 
     # --- هویت
+    code = models.CharField(
+        "کد شناسایی", max_length=8, unique=True, editable=False,
+        help_text="کد یکتای عمومی برای استعلام و رهگیری و QR؛ خودکار ساخته می‌شود و تغییر نمی‌کند.",
+    )
     name = models.CharField("نام رسمی", max_length=150)
     call_name = models.CharField("نام صدا‌زدن", max_length=80, blank=True)
     sex = models.CharField("جنسیت", max_length=1, choices=Sex.choices)
@@ -155,7 +159,10 @@ class Dog(TimeStampedModel):
     country_of_origin = models.CharField("کشور مبدأ", max_length=60, default="ایران", blank=True)
 
     notes = models.TextField("یادداشت", blank=True)
-    is_public = models.BooleanField("نمایش عمومی (آینده)", default=False)
+    is_public = models.BooleanField(
+        "نمایش عمومی (استعلام و رهگیری)", default=False,
+        help_text="اگر فعال باشد، هرکس با کد شناسایی (یا اسکن QR) می‌تواند پروفایل عمومی این سگ را ببیند.",
+    )
     created_by = models.ForeignKey(
         "accounts.User", verbose_name="ثبت‌کننده", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="+", editable=False,
@@ -332,7 +339,21 @@ class Dog(TimeStampedModel):
         if errors:
             raise ValidationError(errors)
 
+    @property
+    def display_code(self):
+        """کد برای نمایش و چاپ: XXXX-XXXX"""
+        from apps.pedigree.services.codes import format_code
+
+        return format_code(self.code)
+
+    def get_public_url(self):
+        return reverse("site:track_detail", args=[self.code])
+
     def save(self, *args, **kwargs):
+        if not self.code:
+            from apps.pedigree.services.codes import generate_unique_code
+
+            self.code = generate_unique_code()
         self.microchip = (self.microchip or "").strip() or None
         # سازگاری داده‌ها حتی وقتی save مستقیم (بدون فرم) صدا زده می‌شود
         if self.role == self.Role.PUPPY_FOR_SALE:

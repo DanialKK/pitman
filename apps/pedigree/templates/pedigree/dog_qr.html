@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}QR {{ dog.name }}{% endblock %}
+{% block content %}
+<div class="mb-6 print:hidden">
+  <a href="{{ dog.get_absolute_url }}" class="text-sm text-steel-600 hover:underline">‹ {{ dog.name }}</a>
+  <h1 class="text-2xl font-bold">QR و کد شناسایی {{ dog.name }}</h1>
+</div>
+
+{% if not dog.is_public %}
+<div class="mb-6 rounded-xl border border-brass-500 bg-brass-100 px-4 py-3 text-sm text-brass-600 print:hidden" role="alert">
+  این سگ هنوز «نمایش عمومی» نیست؛ تا فعال نشود، اسکن QR یا وارد کردن کد، «این سگ وجود ندارد» نشان می‌دهد.
+  {% if user.is_editor %}<a class="underline" href="{% url 'pedigree:dog_update' dog.pk %}">ویرایش سگ و فعال‌کردن نمایش عمومی</a>{% endif %}
+</div>
+{% endif %}
+{% if label_dropped %}
+<div class="mb-6 rounded-xl border border-steel-200 bg-white px-4 py-3 text-sm text-steel-700 print:hidden">
+  نوشتهٔ «{{ kennel.qr_label }}» وسط این QR چاپ نشد، چون برای خوانا ماندن باید خیلی کوچک یا طولانی می‌شد و اسکن را سخت می‌کرد.
+  نوشتهٔ کوتاه‌تر (مثلاً تا ۷ حرف) انتخاب کنید یا آدرس سایت (<span dir="ltr">PUBLIC_BASE_URL</span>) را کوتاه‌تر کنید.
+</div>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-[auto_1fr]">
+  <section class="rounded-xl bg-white p-6 text-center shadow-sm">
+    <img id="qr-img" src="{% url 'pedigree:dog_qr_image' dog.pk 'svg' %}" alt="QR {{ dog.name }}" width="288" height="288"
+         class="mx-auto block bg-white" style="width:288px;height:288px">
+    <p dir="ltr" class="mt-3 text-xl font-bold tracking-widest">{{ dog.display_code }}</p>
+    <p class="text-sm text-steel-600">{{ dog.name }}</p>
+  </section>
+
+  <section class="space-y-6 print:hidden">
+    <div class="rounded-xl bg-white p-6 shadow-sm">
+      <h2 class="mb-3 font-bold">دانلود برای چاپ</h2>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <a href="{% url 'pedigree:dog_qr_image' dog.pk 'png' %}?download=1" class="rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800">دانلود PNG</a>
+        <a href="{% url 'pedigree:dog_qr_image' dog.pk 'svg' %}?download=1" class="rounded-lg bg-steel-700 px-4 py-2 text-white hover:bg-steel-800">دانلود SVG (برداری)</a>
+        <button type="button" onclick="window.print()" class="rounded-lg border border-steel-200 px-4 py-2 hover:bg-steel-50">چاپ</button>
+      </div>
+      <div class="mt-4 flex items-center gap-2 text-sm">
+        <label for="qr-size">اندازهٔ چاپ:</label>
+        <select id="qr-size" class="rounded-lg border border-steel-200 px-3 py-1.5">
+          <option value="">پیش‌نمایش</option>
+          <option value="2">۲ سانتی‌متر</option>
+          <option value="2.5">۲٫۵ سانتی‌متر</option>
+          <option value="3">۳ سانتی‌متر</option>
+          <option value="4">۴ سانتی‌متر</option>
+          <option value="6">۶ سانتی‌متر</option>
+        </select>
+      </div>
+      <p class="mt-4 text-xs leading-6 text-steel-500">PNG برای استفادهٔ سریع و SVG برای چاپخانه و حکاکی (بی‌افت کیفیت در هر اندازه). برای اسکن راحت، اندازهٔ چاپ‌شده را کمتر از ۲ سانتی‌متر نگیرید؛ زمینه سفید و حاشیهٔ سفید دور QR را نبُرید.</p>
+    </div>
+
+    <div class="rounded-xl bg-white p-6 text-sm shadow-sm">
+      <h2 class="mb-3 font-bold">جزئیات</h2>
+      <dl class="space-y-2">
+        <div><dt class="text-steel-500">آدرس داخل QR</dt><dd dir="ltr" class="break-all text-start">{{ url }}</dd></div>
+        <div><dt class="text-steel-500">نوشتهٔ وسط QR</dt><dd dir="ltr" class="text-start">{% if label %}{{ label }}{% else %}— (بدون نوشته){% endif %}
+          {% if user.is_panel_admin %}<a class="ms-2 underline" href="{% url 'admin:core_kennelsettings_change' 1 %}" dir="rtl">تغییر در ادمین جنگو</a>{% endif %}</dd></div>
+      </dl>
+      {% if not configured_base %}
+      <p class="mt-4 rounded-lg bg-steel-50 p-3 text-xs leading-6 text-steel-600">آدرس بالا از دامنهٔ فعلی مرورگر ساخته شده. قبل از چاپ نهایی، <span dir="ltr">PUBLIC_BASE_URL</span> را در فایل <span dir="ltr">.env</span> به دامنهٔ نهایی (مثلاً <span dir="ltr">https://pitman.ir</span>) تنظیم کنید؛ QRِ چاپ‌شده را بعداً نمی‌شود عوض کرد.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var sel = document.getElementById("qr-size"), img = document.getElementById("qr-img");
+  function apply() {
+    if (!sel.value) { img.style.width = img.style.height = "288px"; return; }
+    img.style.width = img.style.height = sel.value + "cm";
+  }
+  sel.addEventListener("change", apply);
+  window.addEventListener("beforeprint", function () { if (!sel.value) sel.value = "3"; apply(); });
+})();
+</script>
+{% endblock %}

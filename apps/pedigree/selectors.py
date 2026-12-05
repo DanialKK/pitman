@@ -128,3 +128,10 @@ def public_offspring(dog):
     """Public offspring only (never exposes non-public dogs)."""
     field = "sire" if dog.sex == Dog.Sex.MALE else "dam"
     return public_dogs().filter(**{field: dog}).order_by("-birth_date", "name")
+
+
+def public_dog_by_code(code):
+    """Public dog by its already-normalized identification code (see services.codes.normalize_code), else None."""
+    if not code:
+        return None
+    return Dog.objects.filter(is_public=True, code=code).only("pk", "code").first()

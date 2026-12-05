@@ -144,6 +144,11 @@ COMMENTS_AUTO_APPROVE = env.bool("COMMENTS_AUTO_APPROVE", default=False)
 # فقط پشت reverse proxy (nginx) که X-Forwarded-For را تنظیم می‌کند روشن کنید.
 COMMENTS_TRUST_PROXY = env.bool("COMMENTS_TRUST_PROXY", default=False)
 
+# ---------------------------------------------------------------- آدرس عمومی سایت (برای QR)
+# آدرسی که داخل QR چاپ می‌شود. QRِ چاپ‌شده را نمی‌شود عوض کرد؛ پس دامنهٔ نهایی را اینجا بگذارید
+# (مثلاً https://pitman.ir) و بعد از چاپ تغییرش ندهید. خالی = از آدرس همین درخواست استفاده می‌شود.
+PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="").rstrip("/")
+
 # ---------------------------------------------------------------- لاگ
 LOGGING = {
     "version": 1,

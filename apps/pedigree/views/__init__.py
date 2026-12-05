@@ -15,3 +15,4 @@ from .people import (  # noqa: F401
 from .lookups import (  # noqa: F401
     LookupCreateView, LookupDeleteView, LookupIndexView, LookupListView, LookupUpdateView,
 )
+from .qr import DogQRImageView, DogQRView  # noqa: F401

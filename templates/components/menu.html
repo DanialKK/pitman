@@ -26,6 +26,10 @@
         <a href="{% url 'site:home' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">صفحهٔ اصلی</a>
       </li>
 
+      <li>
+        <a href="{% url 'site:track' %}" @click="menuOpen = false" class="block rounded-lg px-3 py-2 font-medium text-white hover:bg-ink-800">استعلام و رهگیری</a>
+      </li>
+
       <li x-data="{ open: false }" class="border-t border-ink-800 pt-3">
         <button type="button"
                 @click="open = !open"
