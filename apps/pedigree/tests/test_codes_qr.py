@@ -213,7 +213,7 @@ class PanelQRViewTests(TestCase):
         self.assertEqual(text, f"http://testserver/track/{self.dog.code}/")
         # و همان آدرس واقعاً به پروفایل عمومی می‌رسد
         page = self.client.get(re.sub(r"^http://testserver", "", text), follow=True)
-        self.assertEqual(page.redirect_chain[-1][0], reverse("site:dog_detail", args=[self.dog.pk]))
+        self.assertEqual(page.redirect_chain[-1][0], reverse("site:dog_detail", args=[self.dog.slug]))
         self.assertContains(page, "Rex")
 
     def test_label_change_in_settings_changes_qr(self):

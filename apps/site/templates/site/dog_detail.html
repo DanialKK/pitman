@@ -1,13 +1,16 @@
-{% extends "public_base.html" %}{% load core_tags comment_tags %}
+{% extends "public_base.html" %}{% load core_tags comment_tags site_seo %}
 {% block title %}{{ dog.name }} — {{ kennel.name }}{% endblock %}
+{% block meta_description %}{% if dog.meta_description %}{{ dog.meta_description }}{% else %}{{ dog.name }} — {{ dog.get_sex_display }}{% if dog.breed %}، نژاد {{ dog.breed.name }}{% if dog.variety %} ({{ dog.variety.name }}){% endif %}{% endif %}{% if dog.birth_date %}، سن {{ dog.age_display }}{% endif %} در {{ kennel.name }}.{% endif %}{% endblock %}
+{% block og_image %}{% with cover=dog.cover_photo %}{% if cover %}{{ cover.preview_url }}{% else %}{{ kennel.logo_src }}{% endif %}{% endwith %}{% endblock %}
+{% block jsonld %}{% jsonld "dog" %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 {% if dog.show_contact_button %}pb-28 sm:pb-10{% endif %}">
   <nav class="mb-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-steel-500" aria-label="مسیر">
     <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
     {% if dog.breed %}
-      <span aria-hidden="true">/</span><a href="{% url 'site:breed_detail' dog.breed_id %}" class="hover:underline">{{ dog.breed.name }}</a>
+      <span aria-hidden="true">/</span><a href="{% url 'site:breed_detail' dog.breed.slug %}" class="hover:underline">{{ dog.breed.name }}</a>
       {% if dog.variety %}
-        <span aria-hidden="true">/</span><a href="{% url 'site:variety_detail' dog.breed_id dog.variety_id %}" class="hover:underline">{{ dog.variety.name }}</a>
+        <span aria-hidden="true">/</span><a href="{% url 'site:variety_detail' dog.breed.slug dog.variety.slug %}" class="hover:underline">{{ dog.variety.name }}</a>
       {% endif %}
     {% endif %}
     <span aria-hidden="true">/</span><span class="break-words">{{ dog.name }}</span>
@@ -19,7 +22,7 @@
       <div class="overflow-hidden rounded-xl bg-steel-100">
         {% with cover=dog.cover_photo %}
           {% if cover %}
-            <img src="{{ cover.preview_url }}" alt="{{ dog.name }}" class="aspect-[4/3] w-full object-cover">
+            <img src="{{ cover.preview_url }}" alt="{{ cover.caption|default:dog.image_alt }}" class="aspect-[4/3] w-full object-cover">
           {% else %}
             <div class="flex aspect-[4/3] w-full items-center justify-center text-steel-300">{% icon "paw" "h-16 w-16" %}</div>
           {% endif %}
@@ -216,7 +219,7 @@
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {% for m in photos %}
       <a href="{{ m.display_url }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg bg-steel-100">
-        <img src="{{ m.preview_url }}" alt="{{ m.caption|default:dog.name }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
+        <img src="{{ m.preview_url }}" alt="{{ m.caption|default:dog.image_alt }}" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover">
       </a>
       {% endfor %}
     </div>
@@ -249,8 +252,8 @@
           {% if c.name %}
             {% if c.is_self %}
             <div class="my-auto w-full break-words rounded-lg border-2 border-brass-500 bg-brass-100 px-3 py-2 text-xs font-bold leading-tight">{{ c.name }}</div>
-            {% elif c.pk %}
-            <a href="{% url 'site:dog_detail' c.pk %}" class="my-auto flex min-h-11 w-full items-center break-words rounded-lg border border-steel-200 bg-steel-50 px-3 py-2 text-xs font-medium leading-tight hover:border-steel-400">{{ c.name }}</a>
+            {% elif c.slug %}
+            <a href="{% url 'site:dog_detail' c.slug %}" class="my-auto flex min-h-11 w-full items-center break-words rounded-lg border border-steel-200 bg-steel-50 px-3 py-2 text-xs font-medium leading-tight hover:border-steel-400">{{ c.name }}</a>
             {% else %}
             <div class="my-auto w-full break-words rounded-lg border border-steel-200 bg-white px-3 py-2 text-xs font-medium leading-tight text-steel-700">{{ c.name }}</div>
             {% endif %}

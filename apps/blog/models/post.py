@@ -130,7 +130,7 @@ class Post(TimeStampedModel):
         """HTML آمادهٔ نمایش (آدرس رسانه‌ها از backend فعلی)؛ در قالب: {{ post.html|safe }}"""
         from ..render import render_html
 
-        return render_html(self.content)
+        return render_html(self.content, fallback_alt=self.title)
 
     # ---------------------------------------------------------------- اعتبارسنجی
     def clean(self):

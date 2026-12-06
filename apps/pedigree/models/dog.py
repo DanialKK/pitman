@@ -86,6 +86,7 @@ class Dog(TimeStampedModel):
         "کد شناسایی", max_length=8, unique=True, editable=False,
         help_text="کد یکتای عمومی برای استعلام و رهگیری و QR؛ خودکار ساخته می‌شود و تغییر نمی‌کند.",
     )
+    slug = models.SlugField("اسلاگ", max_length=100, unique=True, allow_unicode=True, editable=False)
     name = models.CharField("نام رسمی", max_length=150)
     call_name = models.CharField("نام صدا‌زدن", max_length=80, blank=True)
     sex = models.CharField("جنسیت", max_length=1, choices=Sex.choices)
@@ -159,6 +160,10 @@ class Dog(TimeStampedModel):
     country_of_origin = models.CharField("کشور مبدأ", max_length=60, default="ایران", blank=True)
 
     notes = models.TextField("یادداشت", blank=True)
+    meta_description = models.CharField(
+        "توضیح سئو", max_length=200, blank=True,
+        help_text="توضیح سئو (۱۴۰ تا ۱۶۰ نویسه). خالی = از نام، جنسیت، نژاد و سن ساخته می‌شود.",
+    )
     is_public = models.BooleanField(
         "نمایش عمومی (استعلام و رهگیری)", default=False,
         help_text="اگر فعال باشد، هرکس با کد شناسایی (یا اسکن QR) می‌تواند پروفایل عمومی این سگ را ببیند.",
@@ -273,6 +278,12 @@ class Dog(TimeStampedModel):
         return f"{rem} ماه"
 
     @property
+    def image_alt(self):
+        """متن alt عکس‌های سگ: «نام - زیررده یا نژاد» (در صورت وجود)."""
+        group = self.variety or self.breed
+        return f"{self.name} - {group.name}" if group else self.name
+
+    @property
     def cover_photo(self):
         photos = [m for m in self.media.all() if m.kind == "photo"]
         for m in photos:
@@ -354,6 +365,10 @@ class Dog(TimeStampedModel):
             from apps.pedigree.services.codes import generate_unique_code
 
             self.code = generate_unique_code()
+        if not self.slug:  # فقط هنگام ساخت؛ با ویرایش نام ثابت می‌ماند
+            from apps.core.slugs import dog_slug
+
+            self.slug = dog_slug(Dog, self.name)
         self.microchip = (self.microchip or "").strip() or None
         # سازگاری داده‌ها حتی وقتی save مستقیم (بدون فرم) صدا زده می‌شود
         if self.role == self.Role.PUPPY_FOR_SALE:

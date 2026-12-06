@@ -83,6 +83,11 @@
     {% with field=form.notes %}{% include "partials/field.html" %}{% endwith %}
   </fieldset>
 
+  <details class="rounded-xl bg-white p-6 shadow-sm"{% if form.meta_description.errors %} open{% endif %}>
+    <summary class="cursor-pointer font-bold">سئو</summary>
+    <div class="mt-4">{% with field=form.meta_description %}{% include "partials/field.html" %}{% endwith %}</div>
+  </details>
+
   <div class="flex gap-3">
     <button class="rounded-lg bg-steel-700 px-6 py-2.5 font-medium text-white hover:bg-steel-800">ذخیره</button>
     <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'pedigree:dog_list' %}{% endif %}" class="rounded-lg border border-steel-200 bg-white px-6 py-2.5 hover:bg-steel-50">انصراف</a>

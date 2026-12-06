@@ -19,7 +19,7 @@ SECRETS = [
 
 
 def url(dog):
-    return reverse("site:dog_detail", args=[dog.pk])
+    return reverse("site:dog_detail", args=[dog.slug])
 
 
 class DogProfileBase(TestCase):

@@ -1,10 +1,13 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Prefetch
-from django.http import Http404
+from django.conf import settings
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
 from django.views import View
-from django.views.generic import DetailView, ListView, TemplateView
+from django.views.generic import DetailView, ListView, RedirectView, TemplateView
 
 from apps.blog.selectors import categories_with_counts, get_live_post, live_posts, posts_in_category, related_posts
 from apps.comments.spam import RateLimited, check_rate, check_token, client_ip, ip_hash, make_token
@@ -17,6 +20,15 @@ from apps.pedigree.services.codes import normalize_code
 from apps.pedigree.public_profile import build_public_profile
 
 from .forms import PublicContactForm
+
+
+def first_cover_url(dogs):
+    """آدرس عکس اصلی اولین سگ عمومی که عکس دارد (برای og:image)؛ وگرنه خالی."""
+    for dog in dogs:
+        cover = dog.cover_photo
+        if cover and cover.preview_url:
+            return cover.preview_url
+    return ""
 
 
 class PublicSiteMixin:
@@ -66,13 +78,14 @@ class BreedDetailView(PublicSiteMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        breed = get_object_or_404(Breed, pk=self.kwargs["pk"], is_active=True)
+        breed = get_object_or_404(Breed, slug=self.kwargs["slug"], is_active=True)
         varieties = list(breed.varieties.filter(is_active=True).order_by("sort_order", "name"))
         grouped = group_dogs_by_variety(public_dogs(breed=breed))
         ctx.update(
             breed=breed,
             varieties=varieties,
             grouped_dogs=grouped,
+            og_cover=first_cover_url(d for dogs in grouped.values() for d in dogs),
         )
         return ctx
 
@@ -86,8 +99,8 @@ class VarietyDetailView(PublicSiteMixin, TemplateView):
         ctx = super().get_context_data(**kwargs)
         variety = get_object_or_404(
             Variety.objects.select_related("breed"),
-            pk=self.kwargs["pk"],
-            breed_id=self.kwargs["breed_pk"],
+            slug=self.kwargs["slug"],
+            breed__slug=self.kwargs["breed_slug"],
             is_active=True,
             breed__is_active=True,
         )
@@ -100,6 +113,7 @@ class VarietyDetailView(PublicSiteMixin, TemplateView):
             puppies=role_groups["puppies"],
             others=role_groups["others"],
             faqs=variety.faqs.filter(is_active=True),
+            og_cover=first_cover_url(dogs),
         )
         return ctx
 
@@ -124,6 +138,39 @@ class DogDetailView(PublicSiteMixin, DetailView):
             videos=[m for m in media if m.kind == "video"],
         )
         return ctx
+
+
+class LegacyBreedRedirectView(RedirectView):
+    """/breeds/<pk>/ قدیمی → ۳۰۱ به آدرس اسلاگی (نژاد ناموجود/غیرفعال: ۴۰۴)."""
+
+    permanent = True
+
+    def get_redirect_url(self, *args, **kwargs):
+        breed = get_object_or_404(Breed, pk=kwargs["pk"], is_active=True)
+        return reverse("site:breed_detail", args=[breed.slug])
+
+
+class LegacyVarietyRedirectView(RedirectView):
+    """/breeds/<pk>/varieties/<pk>/ قدیمی → ۳۰۱ به آدرس اسلاگی."""
+
+    permanent = True
+
+    def get_redirect_url(self, *args, **kwargs):
+        variety = get_object_or_404(
+            Variety.objects.select_related("breed"),
+            pk=kwargs["pk"], breed_id=kwargs["breed_pk"], is_active=True, breed__is_active=True,
+        )
+        return reverse("site:variety_detail", args=[variety.breed.slug, variety.slug])
+
+
+class LegacyDogRedirectView(RedirectView):
+    """/dog/<pk>/ قدیمی → ۳۰۱ به آدرس اسلاگی (سگ غیرعمومی: ۴۰۴ مثل قبل)."""
+
+    permanent = True
+
+    def get_redirect_url(self, *args, **kwargs):
+        dog = get_object_or_404(public_dogs(), pk=kwargs["pk"])
+        return reverse("site:dog_detail", args=[dog.slug])
 
 
 class BlogListView(PublicSiteMixin, ListView):
@@ -293,4 +340,24 @@ class TrackDetailView(PublicSiteMixin, TemplateView):
         if dog is None:
             ctx = self.get_context_data(entered=code[:40])
             return self.render_to_response(ctx, status=404)
-        return redirect("site:dog_detail", pk=dog.pk)
+        return redirect("site:dog_detail", slug=dog.slug)
+
+
+# مسیرهای فقط‌پنل (نیازمند ورود). «/breeds/$» فقط فهرست پنل است؛ صفحهٔ عمومی /breeds/<slug>/ مجاز می‌ماند.
+ROBOTS_DISALLOW = (
+    "/admin/", "/accounts/", "/messages/", "/comments/", "/api/", "/breeding/", "/events/", "/reports/",
+    "/track/", "/articles/menu-posts/",
+    "/blog/", "/dashboard/", "/settings/", "/faq/",
+    "/dogs/", "/sales/", "/litters/", "/people/", "/lookups/", "/breeds/$",
+)
+
+
+@require_GET
+def robots_txt(request):
+    path = reverse("sitemap")
+    base = settings.PUBLIC_BASE_URL
+    sitemap_url = f"{base}{path}" if base else request.build_absolute_uri(path)
+    lines = ["User-agent: *", "Allow: /"]
+    lines += [f"Disallow: {p}" for p in ROBOTS_DISALLOW]
+    lines += ["", f"Sitemap: {sitemap_url}", ""]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")

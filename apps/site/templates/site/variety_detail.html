@@ -1,11 +1,14 @@
-{% extends "public_base.html" %}
-{% block title %}{{ variety.name }} — {{ breed.name }} — {{ kennel.name }}{% endblock %}
+{% extends "public_base.html" %}{% load site_seo %}
+{% block title %}{% if variety.meta_title %}{{ variety.meta_title }}{% else %}{{ variety.name }}{% if variety.name_en %} ({{ variety.name_en }}){% endif %} — {{ breed.name }}{% endif %} — {{ kennel.name }}{% endblock %}
+{% block meta_description %}{% if variety.meta_description %}{{ variety.meta_description }}{% else %}{% if variety.name_en %}{{ variety.name }} ({{ variety.name_en }}): {% endif %}{{ variety.description|default:kennel.short_description }}{% endif %}{% endblock %}
+{% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
+{% block jsonld %}{% jsonld "variety" %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
   <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
     <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
     <span> / </span>
-    <a href="{% url 'site:breed_detail' breed.pk %}" class="hover:underline">{{ breed.name }}</a>
+    <a href="{% url 'site:breed_detail' breed.slug %}" class="hover:underline">{{ breed.name }}</a>
     <span> / </span>
     <span>{{ variety.name }}</span>
   </nav>
@@ -14,6 +17,23 @@
     <h1 class="text-3xl font-bold">{{ breed.name }} — {{ variety.name }}</h1>
     {% if variety.name_en %}<p class="mt-1 text-sm text-steel-500" dir="ltr">{{ variety.name_en }}</p>{% endif %}
   </header>
+
+  {% if breed.description or variety.description %}
+  <section class="mb-10 space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+    {% if breed.description %}
+    <div>
+      <h2 class="mb-2 text-lg font-bold">دربارهٔ نژاد {{ breed.name }}</h2>
+      <p class="whitespace-pre-line leading-7 text-steel-700">{{ breed.description }}</p>
+    </div>
+    {% endif %}
+    {% if variety.description %}
+    <div>
+      <h2 class="mb-2 text-lg font-bold">دربارهٔ زیرردهٔ {{ variety.name }}</h2>
+      <p class="whitespace-pre-line leading-7 text-steel-700">{{ variety.description }}</p>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
 
   {% if breeders %}
   <section class="mb-10" aria-label="مولدها">
@@ -50,23 +70,6 @@
 
   {% if not breeders and not puppies and not others %}
   <p class="mb-10 rounded-xl bg-white p-8 text-center text-sm text-steel-500 shadow-sm">در حال حاضر سگی در این زیررده منتشر نشده است.</p>
-  {% endif %}
-
-  {% if breed.description or variety.description %}
-  <section class="mb-10 space-y-4 rounded-2xl bg-white p-6 shadow-sm">
-    {% if breed.description %}
-    <div>
-      <h2 class="mb-2 text-lg font-bold">دربارهٔ نژاد {{ breed.name }}</h2>
-      <p class="whitespace-pre-line leading-7 text-steel-700">{{ breed.description }}</p>
-    </div>
-    {% endif %}
-    {% if variety.description %}
-    <div>
-      <h2 class="mb-2 text-lg font-bold">دربارهٔ زیرردهٔ {{ variety.name }}</h2>
-      <p class="whitespace-pre-line leading-7 text-steel-700">{{ variety.description }}</p>
-    </div>
-    {% endif %}
-  </section>
   {% endif %}
 
   {% if faqs %}

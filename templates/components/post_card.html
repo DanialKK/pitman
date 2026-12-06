@@ -3,7 +3,7 @@
   <a href="{% url 'site:post_detail' post.slug %}" class="block">
     <div class="aspect-[16/9] bg-steel-100">
       {% if post.cover %}
-        <img src="{{ post.cover.display_url }}" alt="{{ post.cover.alt_text|default:post.title }}" loading="lazy" class="h-full w-full object-cover">
+        <img src="{{ post.cover.display_url }}" alt="{{ post.cover.alt_text|default:post.title }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
       {% else %}
         <div class="flex h-full w-full items-center justify-center text-steel-300">{% icon "image" "h-12 w-12" %}</div>
       {% endif %}

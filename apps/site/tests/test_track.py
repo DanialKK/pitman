@@ -15,10 +15,10 @@ class TrackSearchTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'name="code"')
         self.assertEqual(reverse("site:track"), "/track/")
-        self.assertContains(r, 'name="robots" content="noindex"')
+        self.assertContains(r, 'name="robots" content="noindex,follow"')
 
     def test_menu_has_track_link_on_public_pages(self):
-        for url in (reverse("site:home"), reverse("site:track"), reverse("site:dog_detail", args=[self.dog.pk]),
+        for url in (reverse("site:home"), reverse("site:track"), reverse("site:dog_detail", args=[self.dog.slug]),
                     reverse("site:rules"), reverse("site:contact")):
             r = self.client.get(url)
             self.assertContains(r, reverse("site:track"), msg_prefix=url)
@@ -29,10 +29,10 @@ class TrackSearchTests(TestCase):
             r = self.client.get(reverse("site:track"), {"code": raw})
             self.assertRedirects(r, f"/track/{self.dog.code}/", fetch_redirect_response=False)
         r = self.client.get(f"/track/{self.dog.code}/")
-        self.assertRedirects(r, reverse("site:dog_detail", args=[self.dog.pk]))
+        self.assertRedirects(r, reverse("site:dog_detail", args=[self.dog.slug]))
 
     def test_profile_shows_the_code(self):
-        r = self.client.get(reverse("site:dog_detail", args=[self.dog.pk]))
+        r = self.client.get(reverse("site:dog_detail", args=[self.dog.slug]))
         self.assertContains(r, self.dog.display_code)
 
     def test_malformed_code_shows_message(self):

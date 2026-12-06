@@ -1,8 +1,13 @@
 import datetime
+import html
+import re
 
 import jdatetime
 from django import template
+from django.conf import settings
+from django.utils.html import escape, strip_tags
 from django.utils.safestring import mark_safe
+from django.utils.text import Truncator
 
 register = template.Library()
 
@@ -29,6 +34,60 @@ def commas(value):
 @register.filter
 def getattribute(obj, name):
     return getattr(obj, name, "")
+
+
+@register.simple_tag(takes_context=True)
+def abs_url(context, path=None, page=False):
+    """
+    آدرس مطلق برای canonical / og:url / og:image.
+    پایه: settings.PUBLIC_BASE_URL، وگرنه دامنهٔ همین درخواست. فقط مسیر نگه داشته می‌شود (بدون ?q و ...)؛
+    با page=True در صفحهٔ شمارهٔ N>1 فقط ?page=N اضافه می‌شود.
+    {% abs_url %} = آدرس همین صفحه، {% abs_url some_path %} = آدرس مطلق همان مسیر/لینک.
+    """
+    request = context.get("request")
+    path = (path or "").strip() or (request.path if request else "/")
+    if path.startswith(("http://", "https://")):
+        return path
+    if not path.startswith("/"):
+        path = "/" + path
+    path = path.split("?", 1)[0].split("#", 1)[0]
+    if page:
+        page_obj = context.get("page_obj")
+        number = getattr(page_obj, "number", 1)
+        if number and number > 1:
+            path = f"{path}?page={number}"
+    base = settings.PUBLIC_BASE_URL
+    if base:
+        return base + path
+    return request.build_absolute_uri(path) if request else path
+
+
+class _CaptureNode(template.Node):
+    def __init__(self, nodelist, var):
+        self.nodelist, self.var = nodelist, var
+
+    def render(self, context):
+        context[self.var] = mark_safe(self.nodelist.render(context).strip())
+        return ""
+
+
+@register.tag
+def capture(parser, token):
+    """{% capture as x %}...{% endcapture %}: خروجی بلوک را در متغیر می‌گذارد (برای استفاده در چند متا)."""
+    bits = token.split_contents()
+    if len(bits) != 3 or bits[1] != "as":
+        raise template.TemplateSyntaxError("استفاده: {% capture as نام %}")
+    nodelist = parser.parse(("endcapture",))
+    parser.delete_first_token()
+    return _CaptureNode(nodelist, bits[2])
+
+
+@register.filter
+def seo_text(value, length=160):
+    """متن را بدون تگ، با فاصلهٔ یکدست و کوتاه‌شده (~160 نویسه) برای meta description برمی‌گرداند."""
+    text = strip_tags(html.unescape(str(value or "")))
+    text = re.sub(r"\s+", " ", text).strip()
+    return mark_safe(escape(Truncator(text).chars(int(length))))
 
 
 @register.simple_tag

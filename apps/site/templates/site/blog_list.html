@@ -1,5 +1,8 @@
 {% extends "public_base.html" %}
-{% block title %}{% if selected_category %}{{ selected_category.name }} — {% endif %}وبلاگ — {{ kennel.name }}{% endblock %}
+{% block title %}{% if selected_category %}{{ selected_category.meta_title|default:selected_category.name }} — {% endif %}وبلاگ — {{ kennel.name }}{% endblock %}
+{% block meta_description %}{% if selected_category %}{{ selected_category.meta_description|default:selected_category.description|default:kennel.short_description }}{% else %}{{ kennel.short_description }}{% endif %}{% endblock %}
+{% block canonical %}{% if selected_category %}{% url 'site:blog_category' selected_category.slug %}{% else %}{% url 'site:blog_list' %}{% endif %}{% endblock %}
+{% block robots %}{% if q %}noindex,follow{% endif %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
   <header class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">

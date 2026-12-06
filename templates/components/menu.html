@@ -42,7 +42,7 @@
           {% for breed in menu_breeds %}
           <div x-data="{ breedOpen: false }" class="rounded-lg bg-ink-800/60 p-2">
             <div class="flex items-center justify-between gap-2">
-              <a href="{% url 'site:breed_detail' breed.pk %}" @click="menuOpen = false" class="font-medium text-steel-100 hover:text-white">
+              <a href="{% url 'site:breed_detail' breed.slug %}" @click="menuOpen = false" class="font-medium text-steel-100 hover:text-white">
                 {{ breed.name }}
               </a>
               {% if breed.active_varieties %}
@@ -59,7 +59,7 @@
             <ul x-show="breedOpen" x-cloak class="mt-2 space-y-1 border-s border-ink-700 ps-3 text-xs">
               {% for v in breed.active_varieties %}
               <li>
-                <a href="{% url 'site:variety_detail' breed.pk v.pk %}" @click="menuOpen = false" class="block rounded py-1 text-steel-300 hover:text-white">
+                <a href="{% url 'site:variety_detail' breed.slug v.slug %}" @click="menuOpen = false" class="block rounded py-1 text-steel-300 hover:text-white">
                   {{ v.name }}
                 </a>
               </li>
