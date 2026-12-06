@@ -1,8 +1,11 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Prefetch
-from django.http import Http404
+from django.conf import settings
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
 
@@ -305,3 +308,23 @@ class TrackDetailView(PublicSiteMixin, TemplateView):
             ctx = self.get_context_data(entered=code[:40])
             return self.render_to_response(ctx, status=404)
         return redirect("site:dog_detail", pk=dog.pk)
+
+
+# مسیرهای فقط‌پنل (نیازمند ورود). «/breeds/$» فقط فهرست پنل است؛ صفحهٔ عمومی /breeds/<id>/ مجاز می‌ماند.
+ROBOTS_DISALLOW = (
+    "/admin/", "/accounts/", "/messages/", "/comments/", "/api/", "/breeding/", "/events/", "/reports/",
+    "/track/", "/articles/menu-posts/",
+    "/blog/", "/dashboard/", "/settings/", "/faq/",
+    "/dogs/", "/sales/", "/litters/", "/people/", "/lookups/", "/breeds/$",
+)
+
+
+@require_GET
+def robots_txt(request):
+    path = reverse("sitemap")
+    base = settings.PUBLIC_BASE_URL
+    sitemap_url = f"{base}{path}" if base else request.build_absolute_uri(path)
+    lines = ["User-agent: *", "Allow: /"]
+    lines += [f"Disallow: {p}" for p in ROBOTS_DISALLOW]
+    lines += ["", f"Sitemap: {sitemap_url}", ""]
+    return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
