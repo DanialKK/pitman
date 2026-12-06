@@ -19,6 +19,15 @@ from apps.pedigree.public_profile import build_public_profile
 from .forms import PublicContactForm
 
 
+def first_cover_url(dogs):
+    """آدرس عکس اصلی اولین سگ عمومی که عکس دارد (برای og:image)؛ وگرنه خالی."""
+    for dog in dogs:
+        cover = dog.cover_photo
+        if cover and cover.preview_url:
+            return cover.preview_url
+    return ""
+
+
 class PublicSiteMixin:
     """Provides shared public header/menu/footer context for visitor-facing views."""
 
@@ -73,6 +82,7 @@ class BreedDetailView(PublicSiteMixin, TemplateView):
             breed=breed,
             varieties=varieties,
             grouped_dogs=grouped,
+            og_cover=first_cover_url(d for dogs in grouped.values() for d in dogs),
         )
         return ctx
 
@@ -100,6 +110,7 @@ class VarietyDetailView(PublicSiteMixin, TemplateView):
             puppies=role_groups["puppies"],
             others=role_groups["others"],
             faqs=variety.faqs.filter(is_active=True),
+            og_cover=first_cover_url(dogs),
         )
         return ctx
 

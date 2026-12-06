@@ -15,7 +15,7 @@ class TrackSearchTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, 'name="code"')
         self.assertEqual(reverse("site:track"), "/track/")
-        self.assertContains(r, 'name="robots" content="noindex"')
+        self.assertContains(r, 'name="robots" content="noindex,follow"')
 
     def test_menu_has_track_link_on_public_pages(self):
         for url in (reverse("site:home"), reverse("site:track"), reverse("site:dog_detail", args=[self.dog.pk]),

@@ -1,5 +1,7 @@
 {% extends "public_base.html" %}
 {% block title %}{{ variety.name }} — {{ breed.name }} — {{ kennel.name }}{% endblock %}
+{% block meta_description %}{{ variety.description|default:kennel.short_description }}{% endblock %}
+{% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
   <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">

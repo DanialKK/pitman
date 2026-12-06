@@ -3,8 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{{ kennel.name }}{% endblock %}</title>
-  {% if kennel.short_description %}<meta name="description" content="{{ kennel.short_description }}">{% endif %}
+  {% capture as seo_title %}{% block title %}{{ kennel.name }}{% endblock %}{% endcapture %}
+  {% capture as seo_description %}{% block meta_description %}{{ kennel.short_description }}{% endblock %}{% endcapture %}
+  {% capture as seo_canonical_path %}{% block canonical %}{% endblock %}{% endcapture %}
+  {% capture as seo_robots %}{% block robots %}{% endblock %}{% endcapture %}
+  {% capture as seo_og_type %}{% block og_type %}website{% endblock %}{% endcapture %}
+  {% capture as seo_og_image %}{% block og_image %}{{ kennel.logo_src }}{% endblock %}{% endcapture %}
+  {% abs_url seo_canonical_path page=True as seo_url %}
+  <title>{{ seo_title }}</title>
+  {% if seo_description %}<meta name="description" content="{{ seo_description|seo_text }}">{% endif %}
+  <link rel="canonical" href="{{ seo_url }}">
+  {% if seo_robots %}<meta name="robots" content="{{ seo_robots }}">{% endif %}
+  <meta property="og:type" content="{{ seo_og_type }}">
+  <meta property="og:title" content="{{ seo_title }}">
+  {% if seo_description %}<meta property="og:description" content="{{ seo_description|seo_text }}">{% endif %}
+  <meta property="og:url" content="{{ seo_url }}">
+  {% if seo_og_image %}<meta property="og:image" content="{% abs_url seo_og_image %}">{% endif %}
+  <meta property="og:site_name" content="{{ kennel.name }}">
+  <meta property="og:locale" content="fa_IR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#12161c">
+  {% if kennel.logo_src %}<link rel="icon" href="{{ kennel.logo_src }}">{% endif %}
   {% tailwind_css %}
   <script defer src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
   <script defer src="{% static 'vendor/alpinejs/alpine.min.js' %}"></script>
