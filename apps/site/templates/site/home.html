@@ -1,6 +1,7 @@
-{% extends "public_base.html" %}{% load static core_tags %}
+{% extends "public_base.html" %}{% load static core_tags site_seo %}
 {% block title %}{{ kennel.name }}{% if kennel.short_description %} - {{ kennel.short_description|truncatechars:40 }}{% endif %}{% endblock %}
 {% block og_image %}{% firstof kennel.hero_desktop_url kennel.hero_mobile_url kennel.logo_src %}{% endblock %}
+{% block jsonld %}{% jsonld "home" %}{% endblock %}
 {% block body %}
 <style>
   /* هدر دسکتاپ: دو ستون (متن راست، عکس چپ). عکس داخل جریان صفحه است و با نسبت واقعی‌اش، همراه عرض صفحه

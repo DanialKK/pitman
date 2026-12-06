@@ -1,7 +1,8 @@
-{% extends "public_base.html" %}
+{% extends "public_base.html" %}{% load site_seo %}
 {% block title %}{% if breed.meta_title %}{{ breed.meta_title }}{% else %}{{ breed.name }}{% if breed.name_en %} ({{ breed.name_en }}){% endif %}{% endif %} — {{ kennel.name }}{% endblock %}
 {% block meta_description %}{% if breed.meta_description %}{{ breed.meta_description }}{% else %}{% if breed.name_en %}{{ breed.name }} ({{ breed.name_en }}): {% endif %}{{ breed.description|default:kennel.short_description }}{% endif %}{% endblock %}
 {% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
+{% block jsonld %}{% jsonld "breed" %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
   <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
