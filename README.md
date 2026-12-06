@@ -1,0 +1,136 @@
+# پیت من — پنل مدیریت و شجره‌نامهٔ سگ
+
+پنل و سایت Django برای مدیریت یک مجموعهٔ پرورشی سگ‌های پیت‌بول: شجره‌نامه، نژاد و زیررده، جفت‌گیری و زایمان، سلامت و بیماری، اخلاق، سرپرست و فروش، عکس و فیلم (روی S3 یا سرور اصلی)، وبلاگ، سؤال و جواب، و نظرات بدون ورود با ضد اسپم. صفحه‌های عمومی سایت برای بازدیدکنندگان هم در حال تکمیل نهایی است.
+
+> برای توسعه‌دهندگان و ایجنت‌های کدنویس: [AGENTS.md](AGENTS.md) را بخوانید.
+
+## پیش‌نیازها
+
+- Python **3.12 یا 3.13** (Django 5.2)
+- **Node.js 22** (پکیج‌های Tailwind/PostCSS نسخهٔ ۲۲ به بالا می‌خواهند)
+- Git
+
+## نصب (توسعه، macOS / Linux / Windows)
+
+```bash
+git clone https://github.com/DanialKK/pitman.git
+cd pitman
+
+python3 -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install -r requirements/dev.txt
+
+cp .env.example .env               # Windows: copy .env.example .env
+
+python manage.py tailwind install  # یک‌بار: پکیج‌های Node و کپی TinyMCE
+python manage.py tailwind build    # ساخت CSS
+
+python manage.py migrate
+python manage.py seed_pedigree     # نژادها، رنگ‌ها، بیماری‌ها و ... (قابل اجرای تکراری)
+python manage.py seed_demo         # اختیاری: سگ‌ها و داده‌ی فرضی برای دمو
+python manage.py createsuperuser   # ایمیل معتبر بدهید، مثلاً admin@example.com
+
+python manage.py runserver
+```
+
+بعد از اجرا:
+
+- صفحهٔ اصلی عمومی: http://127.0.0.1:8000/
+- ورود به پنل: http://127.0.0.1:8000/accounts/login/
+- ادمین فنی جنگو: http://127.0.0.1:8000/admin/
+
+دفعهٔ بعد فقط این دو دستور کافی است:
+
+```bash
+source .venv/bin/activate
+python manage.py runserver
+```
+
+اگر صفحه بدون استایل آمد، `python manage.py tailwind build` را بزنید.
+
+### اگر `tailwind install` یا `build` خطا داد
+
+- **`npm` پیدا نشد:** Node 22 را نصب کنید، ترمینال یا VS Code را ببندید و دوباره باز کنید. روی macOS با Homebrew: `brew install node@22` و سپس `brew link --overwrite --force node@22`.
+- **پیام `EBADENGINE`:** Node قدیمی است؛ نسخهٔ ۲۲ را استفاده کنید.
+- **خطا بعد از نصب ناقص:** پوشهٔ `theme/static_src/node_modules` را پاک کنید و `tailwind install` را دوباره بزنید.
+
+## تنظیمات (`.env`)
+
+همهٔ مقادیر در `.env.example` توضیح داده شده‌اند. مهم‌ترین‌ها:
+
+| متغیر | توضیح |
+| --- | --- |
+| `SECRET_KEY` | در تولید حتماً مقدار تصادفی و محرمانه بگذارید. |
+| `DEBUG` | در توسعه `True`. |
+| `ALLOWED_HOSTS` | دامنه‌های مجاز، جدا با ویرگول. |
+| `DATABASE_URL` | پیش‌فرض SQLite. برای PostgreSQL: `postgres://user:pass@host:5432/pitman`. |
+| `MEDIA_ALLOWED_HOSTS` | (اختیاری) فقط برای لینک‌های رسانه؛ دامنهٔ باکت S3 را بدهید. |
+| `MEDIA_MAX_IMAGE_MB` / `MEDIA_MAX_VIDEO_MB` | حداکثر حجم آپلود (پیش‌فرض ۱۵ و ۳۰۰). |
+| `COMMENTS_AUTO_APPROVE` | `False` (پیش‌فرض): همهٔ نظرها تا تأیید مدیر «در انتظار» می‌مانند. |
+| `COMMENTS_TRUST_PROXY` | پشت nginx `True` کنید تا IP واقعی برای محدودیت نرخ خوانده شود. |
+| `NPM_BIN_PATH` | اگر `npm` در PATH نیست، مسیر کامل آن. |
+
+سرور S3 (کلیدها، Bucket، Endpoint) از **پنل ادمین جنگو ← سرورهای S3** تنظیم می‌شود، نه از `.env`. بدون سرور فعال، فایل‌ها در پوشهٔ `media/` ذخیره می‌شوند (حالت توسعه).
+
+## اجرای تست‌ها
+
+```bash
+python manage.py test apps --settings=config.settings.test
+```
+
+تست‌های S3 با شبیه‌ساز `moto` اجرا می‌شوند؛ اگر نصب نباشد خودشان skip می‌شوند:
+
+```bash
+pip install "moto[s3]"
+```
+
+## ساختار پروژه
+
+```
+config/           تنظیمات (settings/base, dev, prod, test) و URLها
+apps/
+  core/           کاربر پایه، تنظیمات مجموعه، صفحهٔ اصلی، داشبورد، منو، سؤال و جواب صفحهٔ اصلی
+  accounts/       کاربر سفارشی و نقش‌ها (مشاهده‌گر / ویرایشگر / مدیر)
+  pedigree/       سگ‌ها، نژاد و زیررده، شجره، زایمان، سرپرست و فروش، سلامت، اخلاق، رسانه
+  breeding/       جفت‌گیری‌ها، آمار هر سگ، هشدارهای ایمنی و ژنتیکی
+  blog/           وبلاگ: نوشته، دسته، برچسب، کتابخانهٔ رسانه، نسخه‌ها، سؤال و جواب نوشته
+  comments/       نظرات سگ‌ها و نوشته‌ها بدون ورود، با ضد اسپم
+  contact/        پیام‌های «تماس با ما»
+  filestore/      سرورهای S3 و ذخیره‌سازی فایل
+  tutorials/      قدیمی؛ فقط برای انتقال داده به وبلاگ
+theme/            Tailwind (static_src) و کپی TinyMCE
+templates/        قالب‌های مشترک
+```
+
+## ابزارهای کمکی
+
+- `python manage.py seed_pedigree` — لیست‌های پایه (idempotent).
+- `python manage.py seed_demo` — داده‌ی فرضی (Luna، Rocky، Bella و ...). فقط یک بار اجرا می‌شود.
+
+اگر دیتابیس را از اول می‌خواهید:
+
+```bash
+rm -f db.sqlite3
+python manage.py migrate
+python manage.py seed_pedigree
+python manage.py seed_demo
+python manage.py createsuperuser
+```
+
+## استقرار (تولید)
+
+- از `requirements/prod.txt` استفاده کنید (gunicorn و psycopg).
+- `DJANGO_SETTINGS_MODULE=config.settings.prod`، `DATABASE_URL` (PostgreSQL)، `DEBUG=False` و `SECRET_KEY` واقعی.
+- `python manage.py tailwind build` و `python manage.py collectstatic`.
+- پشت nginx: `COMMENTS_TRUST_PROXY=True` و `client_max_body_size` را با `MEDIA_MAX_VIDEO_MB` هماهنگ کنید.
+- محدودیت نرخ نظرات از کش جنگو استفاده می‌کند. با چند worker، کش مشترک (مثل Redis) بگذارید.
+
+## وضعیت فعلی
+
+- **پنل مدیریت:** کامل است (سگ‌ها، شجره، جفت‌گیری و زایمان، سلامت، سرپرست و فروش، وبلاگ، سؤال و جواب، نظرات، تنظیمات).
+- **سایت عمومی:** صفحه‌های بازدیدکننده (سگ‌ها، وبلاگ، نژادها، فرم تماس) تقریباً تمام شده و در مرحلهٔ مرتب‌سازی و تست نهایی است.
+
+## مجوز
+
+خصوصی. از کد بدون اجازهٔ صاحب مجموعه استفاده نشود.
