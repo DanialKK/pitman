@@ -39,6 +39,7 @@
           <span class="text-xs text-steel-400" x-text="open ? '−' : '+'">+</span>
         </button>
         <div x-show="open" x-cloak class="mt-2 space-y-2 ps-3">
+          <a href="{% url 'site:dog_list' %}" @click="menuOpen = false" class="block rounded-lg px-2 py-1.5 text-brass-100 hover:bg-ink-800">همهٔ سگ‌ها</a>
           {% for breed in menu_breeds %}
           <div x-data="{ breedOpen: false }" class="rounded-lg bg-ink-800/60 p-2">
             <div class="flex items-center justify-between gap-2">

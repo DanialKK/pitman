@@ -1,53 +1,13 @@
-{% extends "public_base.html" %}{% load site_seo %}
+{% extends "site/dog_listing.html" %}{% load site_seo %}
 {% block title %}{% if breed.meta_title %}{{ breed.meta_title }}{% else %}{{ breed.name }}{% if breed.name_en %} ({{ breed.name_en }}){% endif %}{% endif %} — {{ kennel.name }}{% endblock %}
 {% block meta_description %}{% if breed.meta_description %}{{ breed.meta_description }}{% else %}{% if breed.name_en %}{{ breed.name }} ({{ breed.name_en }}): {% endif %}{{ breed.description|default:kennel.short_description }}{% endif %}{% endblock %}
 {% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
 {% block jsonld %}{% jsonld "breed" %}{% endblock %}
-{% block body %}
-<div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-  <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
-    <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
+{% block crumbs %}<a href="{% url 'site:dog_list' %}" class="hover:underline">سگ‌ها</a>
     <span> / </span>
-    <span>{{ breed.name }}</span>
-  </nav>
-
-  <header class="mb-8">
+    <span>{{ breed.name }}</span>{% endblock %}
+{% block header %}
     <h1 class="text-3xl font-bold">{{ breed.name }}</h1>
     {% if breed.name_en %}<p class="mt-1 text-sm text-steel-500" dir="ltr">{{ breed.name_en }}</p>{% endif %}
     {% if breed.description %}<p class="mt-4 max-w-3xl whitespace-pre-line leading-7 text-steel-700">{{ breed.description }}</p>{% endif %}
-  </header>
-
-  {% if varieties %}
-  <section class="mb-10" aria-label="زیررده‌ها">
-    <h2 class="mb-4 text-xl font-bold">زیررده‌ها</h2>
-    <div class="flex flex-wrap gap-3">
-      {% for v in varieties %}
-      <a href="{% url 'site:variety_detail' breed.slug v.slug %}" class="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-ink-900 shadow-sm ring-1 ring-steel-100 hover:ring-steel-400">
-        {{ v.name }}
-      </a>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
-  {% if grouped_dogs %}
-  <section class="space-y-10" aria-label="سگ‌ها بر اساس زیررده">
-    {% for variety, dogs in grouped_dogs.items %}
-    <div>
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-bold">{% if variety %}{{ variety.name }}{% else %}سایر سگ‌ها{% endif %}</h2>
-        {% if variety %}<a href="{% url 'site:variety_detail' breed.slug variety.slug %}" class="text-sm text-steel-600 hover:underline">مشاهدهٔ صفحهٔ زیررده</a>{% endif %}
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {% for dog in dogs %}
-          {% include "components/dog_card.html" with dog=dog %}
-        {% endfor %}
-      </div>
-    </div>
-    {% endfor %}
-  </section>
-  {% else %}
-  <p class="rounded-xl bg-white p-8 text-center text-sm text-steel-500 shadow-sm">در حال حاضر سگی در این نژاد ثبت عمومی نشده است.</p>
-  {% endif %}
-</div>
 {% endblock %}

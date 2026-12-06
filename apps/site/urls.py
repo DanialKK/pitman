@@ -16,6 +16,7 @@ urlpatterns = [
     path("track/<str:code>/", views.TrackDetailView.as_view(), name="track_detail"),
     path("dog/<int:pk>/", views.LegacyDogRedirectView.as_view(), name="dog_detail_legacy"),
     path("dog/<str:slug>/", views.DogDetailView.as_view(), name="dog_detail"),
+    path("our-dogs/", views.DogListView.as_view(), name="dog_list"),  # «/dogs/» مسیر پنل است؛ صفحهٔ عمومی جدا
     path("articles/", views.BlogListView.as_view(), name="blog_list"),
     path("articles/menu-posts/", views.MenuBlogPostsView.as_view(), name="menu_blog_posts"),
     path("articles/category/<str:slug>/", views.BlogListView.as_view(), name="blog_category"),

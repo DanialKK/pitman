@@ -1,0 +1,48 @@
+{% extends "public_base.html" %}
+{# پایهٔ مشترک «همهٔ سگ‌ها» و «صفحهٔ نژاد»: مسیر، سربرگ، چیپ‌های زیرمجموعه (نژادها / زیررده‌ها) و گروه‌های سگ با کارت dog_card. فرزندها فقط crumbs و header را پر می‌کنند؛ داده را ویو می‌دهد (chips, groups, ...). #}
+{% block body %}
+<div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+  <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
+    <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
+    <span> / </span>
+    {% block crumbs %}{% endblock %}
+  </nav>
+
+  <header class="mb-8">
+    {% block header %}{% endblock %}
+  </header>
+
+  {% if chips %}
+  <section class="mb-10" aria-label="{{ chips_title }}">
+    <h2 class="mb-4 text-xl font-bold">{{ chips_title }}</h2>
+    <div class="flex flex-wrap gap-3">
+      {% for c in chips %}
+      <a href="{{ c.url }}" class="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-ink-900 shadow-sm ring-1 ring-steel-100 hover:ring-steel-400">
+        {{ c.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if groups %}
+  <section class="space-y-10" aria-label="{{ groups_label }}">
+    {% for g in groups %}
+    <div>
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-bold">{{ g.title }}</h2>
+        {% if g.url %}<a href="{{ g.url }}" class="text-sm text-steel-600 hover:underline">{{ g.link_label }}</a>{% endif %}
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for dog in g.dogs %}
+          {% include "components/dog_card.html" with dog=dog %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% else %}
+  <p class="rounded-xl bg-white p-8 text-center text-sm text-steel-500 shadow-sm">{{ empty_text }}</p>
+  {% endif %}
+</div>
+{% endblock %}

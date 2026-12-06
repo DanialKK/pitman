@@ -27,7 +27,7 @@
       <p class="mt-2 text-xs text-steel-600">
         {{ dog.get_sex_display }}
         {% if dog.age_display != "—" %} · {{ dog.age_display }}{% endif %}
-        {% if dog.variety %} · {{ dog.variety.name }}{% elif dog.breed %} · {{ dog.breed.name }}{% endif %}
+        {% if dog.breed %} · {{ dog.breed.name }}{% endif %}{% if dog.variety %} · {{ dog.variety.name }}{% endif %}
       </p>
     </div>
   </a>

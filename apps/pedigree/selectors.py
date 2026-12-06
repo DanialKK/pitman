@@ -101,18 +101,28 @@ def split_dogs_by_role(dogs):
     return {"breeders": breeders, "puppies": puppies, "others": others}
 
 
+def _group_dogs(dogs, field):
+    """Group dogs by a related object ("breed" or "variety") in order; dogs without it go under None at the end."""
+    groups = {}
+    without = []
+    for dog in dogs:
+        if getattr(dog, f"{field}_id") is None:
+            without.append(dog)
+        else:
+            groups.setdefault(getattr(dog, field), []).append(dog)
+    if without:
+        groups[None] = without
+    return groups
+
+
 def group_dogs_by_variety(dogs):
     """Group dogs by their Variety in order, placing dogs without a variety under None at the end."""
-    groups = {}
-    without_variety = []
-    for dog in dogs:
-        if dog.variety_id is None:
-            without_variety.append(dog)
-        else:
-            groups.setdefault(dog.variety, []).append(dog)
-    if without_variety:
-        groups[None] = without_variety
-    return groups
+    return _group_dogs(dogs, "variety")
+
+
+def group_dogs_by_breed(dogs):
+    """Group dogs by their Breed in order, placing dogs without a breed under None at the end."""
+    return _group_dogs(dogs, "breed")
 
 
 def breeding_summary(dog):

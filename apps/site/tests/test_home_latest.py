@@ -1,0 +1,142 @@
+from datetime import timedelta
+
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from apps.blog.models import Post
+from apps.core.models import KennelSettings
+from apps.pedigree.tests.factories import make_dog
+
+NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven"]
+
+
+class HomeLatestRowsTests(TestCase):
+    def get_html(self):
+        return self.client.get(reverse("site:home")).content.decode()
+
+    def make_post(self, title, days_ago, **kwargs):
+        kwargs.setdefault("status", "published")
+        return Post.objects.create(
+            title=title, content="<p>متن</p>",
+            published_at=timezone.now() - timedelta(days=days_ago), **kwargs,
+        )
+
+    def test_empty_site_has_no_latest_sections(self):
+        html = self.get_html()
+        self.assertNotIn("data-home-latest", html)
+
+    def test_latest_posts_are_five_newest_live_ones(self):
+        # PostOne is the oldest ... PostSeven the newest
+        for i, n in enumerate(NUMBERS):
+            self.make_post(f"Post{n}", days_ago=len(NUMBERS) - i + 1)
+        self.make_post("PostDraft", days_ago=1, status="draft")
+        self.make_post("PostScheduled", days_ago=-3)  # published_at in the future
+        html = self.get_html()
+        self.assertIn('data-home-latest="posts"', html)
+        for n in NUMBERS[2:]:
+            self.assertIn(f"Post{n}", html)
+        for n in NUMBERS[:2]:
+            self.assertNotIn(f"Post{n}", html)
+        self.assertNotIn("PostDraft", html)
+        self.assertNotIn("PostScheduled", html)
+        self.assertLess(html.index("PostSeven"), html.index("PostThree"))
+
+    def test_latest_dogs_are_five_newest_public_ones(self):
+        for n in NUMBERS:
+            make_dog(f"Dog{n}", "M", is_public=True)
+        make_dog("DogHidden", "F", is_public=False)
+        html = self.get_html()
+        self.assertIn('data-home-latest="dogs"', html)
+        for n in NUMBERS[2:]:
+            self.assertIn(f"Dog{n}", html)
+        for n in NUMBERS[:2]:
+            self.assertNotIn(f"Dog{n}", html)
+        self.assertNotIn("DogHidden", html)
+        self.assertLess(html.index("DogSeven"), html.index("DogThree"))
+
+    def test_each_row_is_a_single_list_with_at_most_five_cards(self):
+        for n in NUMBERS:
+            make_dog(f"Dog{n}", "M", is_public=True)
+            self.make_post(f"Post{n}", days_ago=len(NUMBERS))
+        r = self.client.get(reverse("site:home"))
+        self.assertEqual(len(r.context["latest_dogs"]), 5)
+        self.assertEqual(len(r.context["latest_posts"]), 5)
+        self.assertContains(r, 'class="home-row"', count=2)
+
+    def test_blog_row_links_to_the_blog_list(self):
+        self.make_post("PostOne", days_ago=1)
+        self.assertContains(self.client.get(reverse("site:home")), reverse("site:blog_list"))
+
+
+class HomeAboutCardTests(TestCase):
+    def set_about(self, **fields):
+        k = KennelSettings.load()
+        for name, value in fields.items():
+            setattr(k, name, value)
+        k.save()
+
+    def test_paragraphs_are_rendered_as_separate_blocks(self):
+        self.set_about(full_description="بند اول\n\nبند دوم")
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertIn("<p>بند اول</p>", html)
+        self.assertIn("<p>بند دوم</p>", html)
+
+    def test_card_has_contact_button_and_rules_link_only_with_rules(self):
+        self.set_about(full_description="متن")
+        r = self.client.get(reverse("site:home"))
+        self.assertContains(r, reverse("site:contact"))
+        self.assertNotContains(r, f'href="{reverse("site:rules")}"')
+        self.set_about(rules_html="<p>قانون</p>")
+        self.assertContains(self.client.get(reverse("site:home")), f'href="{reverse("site:rules")}"')
+
+    def test_card_is_used_with_and_without_the_background_image(self):
+        self.set_about(full_description="متن", about_image_url="https://example.test/p.webp")
+        self.assertContains(self.client.get(reverse("site:home")), "about-text")
+        self.set_about(about_image_url="")
+        self.assertContains(self.client.get(reverse("site:home")), "about-text")
+
+
+class DogListAndCardTests(TestCase):
+    def test_dog_list_groups_public_dogs_by_breed_and_links_to_breed_pages(self):
+        from apps.pedigree.models import Breed
+        a = Breed.objects.create(name="نژادالف", slug="breed-a")
+        b = Breed.objects.create(name="نژادبی", slug="breed-b")
+        make_dog("ListDogA", "M", is_public=True, breed=a)
+        make_dog("ListDogB", "F", is_public=True, breed=b)
+        make_dog("ListNoBreed", "M", is_public=True)
+        make_dog("ListHidden", "F", is_public=False, breed=a)
+        r = self.client.get(reverse("site:dog_list"))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([g["title"] for g in r.context["groups"]], ["نژادالف", "نژادبی", "سایر سگ‌ها"])
+        self.assertContains(r, reverse("site:breed_detail", args=["breed-a"]))
+        self.assertContains(r, "مشاهدهٔ صفحهٔ نژاد")
+        self.assertNotContains(r, "ListHidden")
+
+    def test_breed_page_uses_the_same_listing_layout_with_variety_chips(self):
+        from apps.pedigree.models import Breed, Variety
+        breed = Breed.objects.create(name="نژادسی", slug="breed-c")
+        variety = Variety.objects.create(breed=breed, name="زیررده‌سی", slug="variety-c")
+        make_dog("BreedPageDog", "M", is_public=True, breed=breed, variety=variety)
+        r = self.client.get(reverse("site:breed_detail", args=["breed-c"]))
+        self.assertTemplateUsed(r, "site/dog_listing.html")
+        self.assertEqual(r.context["chips_title"], "زیررده‌ها")
+        self.assertContains(r, reverse("site:variety_detail", args=["breed-c", "variety-c"]))
+        self.assertContains(r, "مشاهدهٔ صفحهٔ زیررده")
+        self.assertContains(r, reverse("site:dog_list"))  # breadcrumb back to all dogs
+
+    def test_hamburger_menu_links_to_all_dogs(self):
+        self.assertContains(self.client.get(reverse("site:home")), "همهٔ سگ‌ها")
+
+    def test_home_links_to_dog_list(self):
+        make_dog("LinkDog", "M", is_public=True)
+        self.assertContains(self.client.get(reverse("site:home")), reverse("site:dog_list"))
+
+    def test_card_shows_breed_and_variety(self):
+        from apps.pedigree.models import Breed, Variety
+        breed = Breed.objects.create(name="نژادتست", slug="breed-test")
+        variety = Variety.objects.create(breed=breed, name="زیرردهتست", slug="variety-test")
+        make_dog("BVDog", "M", is_public=True, breed=breed, variety=variety)
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertIn("نژادتست", html)
+        self.assertIn("زیرردهتست", html)

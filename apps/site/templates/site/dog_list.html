@@ -1,0 +1,8 @@
+{% extends "site/dog_listing.html" %}
+{% block title %}همهٔ سگ‌ها — {{ kennel.name }}{% endblock %}
+{% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
+{% block crumbs %}<span>سگ‌ها</span>{% endblock %}
+{% block header %}
+    <h1 class="text-3xl font-bold">همهٔ سگ‌ها</h1>
+    <p class="mt-4 max-w-3xl leading-7 text-steel-700">سگ‌های مجموعه بر اساس نژاد؛ برای دیدن زیررده‌ها و جزئیات بیشتر وارد صفحهٔ نژاد شوید.</p>
+{% endblock %}

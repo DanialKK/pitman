@@ -106,6 +106,61 @@
 <script defer src="{% static 'site/ring-carousel.js' %}"></script>
 {% endif %}
 
+<style>
+  /* ردیف «آخرین‌ها»: همیشه «یک ردیف». گوشی و تبلت: کشیدنی با scroll-snap؛ دسکتاپ (lg): پنج کارت هم‌عرض.
+     هندسه عمداً اینجاست (نه کلاس Tailwind) تا به بیلد CSS وابسته نباشد. کارت‌ها همان کامپوننت‌های موجودند. */
+  .home-row { display: flex; gap: 1rem; margin: 0; padding: .25rem 1rem 1rem; list-style: none; overflow-x: auto;
+    overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 1rem; scrollbar-width: thin; }
+  .home-row > li { display: flex; flex: 0 0 70%; min-width: 0; scroll-snap-align: start; }
+  .home-row > li > * { width: 100%; min-width: 0; }
+  @media (min-width: 640px) {
+    .home-row { padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; }
+    .home-row > li { flex-basis: 42%; }
+  }
+  @media (min-width: 768px) { .home-row > li { flex-basis: 30%; } }
+  @media (min-width: 1024px) {
+    .home-row { overflow: visible; scroll-snap-type: none; }
+    .home-row > li { flex: 0 0 calc((100% - 4rem) / 5); }
+  }
+  /* متن «معرفی ما»: بندها با فاصله، خط‌های خالی حفظ می‌شوند */
+  .home-latest-wrap { padding: 3.5rem 0; }
+  @media (min-width: 640px) { .home-latest-wrap { padding: 5rem 0 5.5rem; } }
+  .about-text p { margin: 0 0 1rem; }
+  .about-text p:last-child { margin-bottom: 0; }
+</style>
+
+{% if latest_posts or latest_dogs %}
+<div class="home-latest-wrap">
+{% if latest_posts %}
+<section class="mx-auto max-w-6xl" aria-label="آخرین نوشته‌های وبلاگ" data-home-latest="posts">
+  <div class="mb-4 flex items-baseline justify-between gap-4 px-4 sm:px-6">
+    <h2 class="text-2xl font-bold text-ink-900">آخرین نوشته‌های وبلاگ</h2>
+    <a href="{% url 'site:blog_list' %}" class="shrink-0 text-sm font-medium text-steel-600 hover:underline">مشاهدهٔ همه ←</a>
+  </div>
+  <ul class="home-row">
+    {% for post in latest_posts %}
+    <li>{% include "components/post_card.html" with post=post %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if latest_dogs %}
+<section class="mx-auto max-w-6xl pt-8 sm:pt-10" aria-label="آخرین سگ‌های ثبت‌شده" data-home-latest="dogs">
+  <div class="mb-4 flex items-baseline justify-between gap-4 px-4 sm:px-6">
+    <h2 class="text-2xl font-bold text-ink-900">آخرین سگ‌های ثبت‌شده</h2>
+    <a href="{% url 'site:dog_list' %}" class="shrink-0 text-sm font-medium text-steel-600 hover:underline">مشاهدهٔ همهٔ سگ‌ها ←</a>
+  </div>
+  <ul class="home-row">
+    {% for dog in latest_dogs %}
+    <li>{% include "components/dog_card.html" with dog=dog %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+</div>
+{% endif %}
+
 {% if kennel.full_description %}
 {# «معرفی ما»: اگر عکس تعریف شده باشد، همان عکس به‌صورت کاشیِ تکرارشونده پشت کل سکشن می‌نشیند و با اسکرول آهسته‌تر از صفحه حرکت می‌کند (about-parallax.js). بدون عکس، همان سکشن سفید قبلی می‌ماند. هندسه و رنگ عمداً inline است تا به بیلد CSS وابسته نباشد. #}
 {% if kennel.about_image_src %}
@@ -113,17 +168,15 @@
   <div data-parallax-bg data-speed="0.4" aria-hidden="true"
        style="position:absolute;left:0;right:0;top:0;bottom:0;z-index:0;will-change:transform;background-image:url('{{ kennel.about_image_src|urlencode:":/?&=%#@+,;~!$*" }}');background-repeat:repeat;background-size:360px auto"></div>
   <div aria-hidden="true" style="position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,.5) 50%,rgba(0,0,0,.65))"></div>
-  <div class="mx-auto max-w-3xl px-4 sm:px-6" style="position:relative;z-index:2;padding-top:clamp(6rem,14vw,10rem);padding-bottom:clamp(6rem,14vw,10rem);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)">
-    <h2 class="mb-6 text-2xl font-bold">{{ kennel.about_title|default:"معرفی ما" }}</h2>
-    <div class="whitespace-pre-line leading-8" style="color:rgba(255,255,255,.92)">{{ kennel.full_description }}</div>
+  <div class="mx-auto max-w-4xl px-4 sm:px-6" style="position:relative;z-index:2;padding-top:clamp(3.5rem,9vw,6.5rem);padding-bottom:clamp(3.5rem,9vw,6.5rem)">
+    {% include "site/_about_card.html" %}
   </div>
 </section>
 <script defer src="{% static 'site/about-parallax.js' %}"></script>
 {% else %}
 <section id="about" class="bg-white">
-  <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-    <h2 class="mb-5 text-2xl font-bold">{{ kennel.about_title|default:"معرفی ما" }}</h2>
-    <div class="whitespace-pre-line leading-8 text-steel-700">{{ kennel.full_description }}</div>
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    {% include "site/_about_card.html" with plain=True %}
   </div>
 </section>
 {% endif %}

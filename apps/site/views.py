@@ -15,11 +15,13 @@ from apps.contact.models import ContactMessage
 from apps.contact.services import create_message
 from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings
 from apps.pedigree.models import Breed, Dog, Variety
-from apps.pedigree.selectors import group_dogs_by_variety, public_dog_by_code, public_dogs, split_dogs_by_role
+from apps.pedigree.selectors import group_dogs_by_breed, group_dogs_by_variety, public_dog_by_code, public_dogs, split_dogs_by_role
 from apps.pedigree.services.codes import normalize_code
 from apps.pedigree.public_profile import build_public_profile
 
 from .forms import PublicContactForm
+
+HOME_LATEST_COUNT = 5  # تعداد کارت در هر ردیفِ «آخرین‌ها» در صفحهٔ اصلی
 
 
 def first_cover_url(dogs):
@@ -67,6 +69,42 @@ class HomeView(PublicSiteMixin, TemplateView):
             counters=HomeCounter.objects.filter(is_active=True),
             cards=HomeCard.objects.filter(is_active=True).select_related("storage_config"),
             faqs=HomeFAQ.objects.filter(is_active=True),
+            # ردیف‌های «آخرین‌ها»: فقط از سلکتورهای عمومی (نوشتهٔ منتشرشده / سگ is_public)، جدیدترین اول
+            latest_posts=list(live_posts().order_by("-published_at", "-id")[:HOME_LATEST_COUNT]),
+            latest_dogs=list(public_dogs().order_by("-created_at", "-id")[:HOME_LATEST_COUNT]),
+        )
+        return ctx
+
+
+def build_groups(grouped, url_for, link_label):
+    """گروه‌های آماده برای site/dog_listing.html (هم همهٔ سگ‌ها هم صفحهٔ نژاد): عنوان، لینک صفحهٔ گروه و سگ‌ها."""
+    return [
+        {
+            "title": obj.name if obj else "سایر سگ‌ها",
+            "url": url_for(obj) if obj else "",
+            "link_label": link_label,
+            "dogs": dogs,
+        }
+        for obj, dogs in grouped.items()
+    ]
+
+
+class DogListView(PublicSiteMixin, TemplateView):
+    """All public dogs grouped by breed; each breed links to its page (same layout as the breed page)."""
+
+    template_name = "site/dog_list.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        grouped = group_dogs_by_breed(public_dogs())
+        breed_url = lambda breed: reverse("site:breed_detail", args=[breed.slug])  # noqa: E731
+        ctx.update(
+            chips=[{"name": b.name, "url": breed_url(b)} for b in ctx["menu_breeds"]],
+            chips_title="نژادها",
+            groups=build_groups(grouped, breed_url, "مشاهدهٔ صفحهٔ نژاد"),
+            groups_label="سگ‌ها بر اساس نژاد",
+            empty_text="در حال حاضر سگی منتشر نشده است.",
+            og_cover=first_cover_url(d for dogs in grouped.values() for d in dogs),
         )
         return ctx
 
@@ -85,6 +123,15 @@ class BreedDetailView(PublicSiteMixin, TemplateView):
             breed=breed,
             varieties=varieties,
             grouped_dogs=grouped,
+            chips=[{"name": v.name, "url": reverse("site:variety_detail", args=[breed.slug, v.slug])} for v in varieties],
+            chips_title="زیررده‌ها",
+            groups=build_groups(
+                grouped,
+                lambda v: reverse("site:variety_detail", args=[breed.slug, v.slug]),
+                "مشاهدهٔ صفحهٔ زیررده",
+            ),
+            groups_label="سگ‌ها بر اساس زیررده",
+            empty_text="در حال حاضر سگی در این نژاد ثبت عمومی نشده است.",
             og_cover=first_cover_url(d for dogs in grouped.values() for d in dogs),
         )
         return ctx
