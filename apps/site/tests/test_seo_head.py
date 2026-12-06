@@ -106,3 +106,69 @@ class SeoHeadTests(TestCase):
         desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
         self.assertLessEqual(len(desc), 160)
         self.assertNotIn("<b>", desc)
+
+
+@override_settings(PUBLIC_BASE_URL=BASE)
+class SeoFieldsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.breed = Breed.objects.create(name="دوبرمن", name_en="Doberman", description="توضیح نژاد")
+        cls.variety = Variety.objects.create(breed=cls.breed, name="اروپایی", name_en="European", description="توضیح زیررده")
+        cls.dog = make_dog("Rex", "M", is_public=True, breed=cls.breed, variety=cls.variety)
+
+    def test_breed_fields_used_and_fallback(self):
+        url = reverse("site:breed_detail", args=[self.breed.pk])
+        r = self.client.get(url)  # fallback: name_en در عنوان و توضیح
+        self.assertContains(r, "<title>دوبرمن (Doberman) — ")
+        self.assertContains(r, '<meta name="description" content="دوبرمن (Doberman): توضیح نژاد">')
+        self.breed.meta_title, self.breed.meta_description = "عنوان سفارشی نژاد", "توضیح سفارشی نژاد"
+        self.breed.save()
+        r = self.client.get(url)
+        self.assertContains(r, "<title>عنوان سفارشی نژاد — ")
+        self.assertContains(r, '<meta property="og:title" content="عنوان سفارشی نژاد — ')
+        self.assertContains(r, '<meta name="description" content="توضیح سفارشی نژاد">')
+
+    def test_variety_fields_used_and_fallback(self):
+        url = reverse("site:variety_detail", args=[self.breed.pk, self.variety.pk])
+        r = self.client.get(url)
+        self.assertContains(r, "<title>اروپایی (European) — دوبرمن — ")
+        self.assertContains(r, '<meta name="description" content="اروپایی (European): توضیح زیررده">')
+        self.variety.meta_title, self.variety.meta_description = "عنوان زیررده", "توضیح سفارشی زیررده"
+        self.variety.save()
+        r = self.client.get(url)
+        self.assertContains(r, "<title>عنوان زیررده — ")
+        self.assertContains(r, '<meta name="description" content="توضیح سفارشی زیررده">')
+
+    def test_no_name_en_keeps_plain_title(self):
+        self.breed.name_en = ""
+        self.breed.save()
+        r = self.client.get(reverse("site:breed_detail", args=[self.breed.pk]))
+        self.assertContains(r, "<title>دوبرمن — ")
+        self.assertContains(r, '<meta name="description" content="توضیح نژاد">')
+
+    def test_dog_meta_description_and_fallback(self):
+        url = reverse("site:dog_detail", args=[self.dog.pk])
+        self.assertContains(self.client.get(url), "Rex — نر، نژاد دوبرمن (اروپایی)")
+        self.dog.meta_description = "توضیح سفارشی سگ"
+        self.dog.save()
+        r = self.client.get(url)
+        self.assertContains(r, '<meta name="description" content="توضیح سفارشی سگ">')
+        self.assertNotContains(r, "Rex — نر، نژاد")
+
+    def test_panel_forms_expose_seo_fields(self):
+        from apps.accounts.models import User
+        admin = User.objects.create_user(username="adm", password="x", role="admin")
+        self.client.force_login(admin)
+        r = self.client.get(reverse("pedigree:lookup_update", args=["breeds", self.breed.pk]))
+        self.assertContains(r, 'name="meta_title"')
+        self.assertContains(r, "<summary")
+        r = self.client.get(reverse("pedigree:lookup_update", args=["varieties", self.variety.pk]))
+        self.assertContains(r, 'name="meta_description"')
+        r = self.client.get(reverse("pedigree:dog_update", args=[self.dog.pk]))
+        self.assertContains(r, 'name="meta_description"')
+        r = self.client.post(reverse("pedigree:lookup_update", args=["breeds", self.breed.pk]), {
+            "name": "دوبرمن", "name_en": "Doberman", "sort_order": 0, "is_active": "on",
+            "meta_title": "سئو", "meta_description": "توضیح",
+        })
+        self.breed.refresh_from_db()
+        self.assertEqual((self.breed.meta_title, self.breed.meta_description), ("سئو", "توضیح"))

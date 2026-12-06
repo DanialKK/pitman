@@ -159,6 +159,10 @@ class Dog(TimeStampedModel):
     country_of_origin = models.CharField("کشور مبدأ", max_length=60, default="ایران", blank=True)
 
     notes = models.TextField("یادداشت", blank=True)
+    meta_description = models.CharField(
+        "توضیح سئو", max_length=200, blank=True,
+        help_text="توضیح سئو (۱۴۰ تا ۱۶۰ نویسه). خالی = از نام، جنسیت، نژاد و سن ساخته می‌شود.",
+    )
     is_public = models.BooleanField(
         "نمایش عمومی (استعلام و رهگیری)", default=False,
         help_text="اگر فعال باشد، هرکس با کد شناسایی (یا اسکن QR) می‌تواند پروفایل عمومی این سگ را ببیند.",

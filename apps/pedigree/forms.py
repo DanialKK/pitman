@@ -29,7 +29,10 @@ class DogForm(StyledModelForm):
         exclude = ["created_by"]
         labels = {"is_public": "نمایش در سایت عمومی"}
         help_texts = {"is_public": "با فعال‌بودن، این سگ در سایت عمومی نمایش داده می‌شود."}
-        widgets = {"notes": forms.Textarea(attrs={"rows": 4}), "variety": VarietySelect}
+        widgets = {
+            "notes": forms.Textarea(attrs={"rows": 4}), "variety": VarietySelect,
+            "meta_description": forms.Textarea(attrs={"rows": 2, "maxlength": 200}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

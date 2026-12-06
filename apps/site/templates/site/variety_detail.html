@@ -1,6 +1,6 @@
 {% extends "public_base.html" %}
-{% block title %}{{ variety.name }} — {{ breed.name }} — {{ kennel.name }}{% endblock %}
-{% block meta_description %}{{ variety.description|default:kennel.short_description }}{% endblock %}
+{% block title %}{% if variety.meta_title %}{{ variety.meta_title }}{% else %}{{ variety.name }}{% if variety.name_en %} ({{ variety.name_en }}){% endif %} — {{ breed.name }}{% endif %} — {{ kennel.name }}{% endblock %}
+{% block meta_description %}{% if variety.meta_description %}{{ variety.meta_description }}{% else %}{% if variety.name_en %}{{ variety.name }} ({{ variety.name_en }}): {% endif %}{{ variety.description|default:kennel.short_description }}{% endif %}{% endblock %}
 {% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">

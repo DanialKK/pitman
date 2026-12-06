@@ -26,6 +26,15 @@ class LookupBase(TimeStampedModel):
 class Breed(LookupBase):
     """نژاد (مثلاً پیت‌بول، دوبرمن). زیررده‌های هر نژاد در Variety هستند و جدا تعریف می‌شوند."""
 
+    meta_title = models.CharField(
+        "عنوان سئو", max_length=70, blank=True,
+        help_text="عنوان سئو (۵۰ تا ۶۰ نویسه). خالی = نام به‌کار می‌رود.",
+    )
+    meta_description = models.CharField(
+        "توضیح سئو", max_length=200, blank=True,
+        help_text="توضیح سئو (۱۴۰ تا ۱۶۰ نویسه). خالی = از توضیح خودکار استفاده می‌شود.",
+    )
+
     class Meta(LookupBase.Meta):
         verbose_name = "نژاد"
         verbose_name_plural = "نژادها"
@@ -41,6 +50,15 @@ class Variety(LookupBase):
     name = models.CharField("نام", max_length=120)
     is_mix = models.BooleanField("میکس است", default=False)
 
+    meta_title = models.CharField(
+        "عنوان سئو", max_length=70, blank=True,
+        help_text="عنوان سئو (۵۰ تا ۶۰ نویسه). خالی = نام به‌کار می‌رود.",
+    )
+    meta_description = models.CharField(
+        "توضیح سئو", max_length=200, blank=True,
+        help_text="توضیح سئو (۱۴۰ تا ۱۶۰ نویسه). خالی = از توضیح خودکار استفاده می‌شود.",
+    )
+
     class Meta(LookupBase.Meta):
         verbose_name = "زیررده"
         verbose_name_plural = "زیررده‌ها"
@@ -48,7 +66,8 @@ class Variety(LookupBase):
         constraints = [models.UniqueConstraint(fields=["breed", "name"], name="uniq_variety_per_breed")]
 
     # ترتیب فیلدها در فرم لیست پایه: اول نژاد، بعد نام زیررده
-    FORM_FIELDS = ["breed", "name", "name_en", "description", "is_mix", "sort_order", "is_active"]
+    FORM_FIELDS = ["breed", "name", "name_en", "description", "is_mix", "sort_order", "is_active",
+                   "meta_title", "meta_description"]
 
     @property
     def list_context(self):
