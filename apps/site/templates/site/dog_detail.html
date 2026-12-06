@@ -7,9 +7,9 @@
   <nav class="mb-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-steel-500" aria-label="مسیر">
     <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
     {% if dog.breed %}
-      <span aria-hidden="true">/</span><a href="{% url 'site:breed_detail' dog.breed_id %}" class="hover:underline">{{ dog.breed.name }}</a>
+      <span aria-hidden="true">/</span><a href="{% url 'site:breed_detail' dog.breed.slug %}" class="hover:underline">{{ dog.breed.name }}</a>
       {% if dog.variety %}
-        <span aria-hidden="true">/</span><a href="{% url 'site:variety_detail' dog.breed_id dog.variety_id %}" class="hover:underline">{{ dog.variety.name }}</a>
+        <span aria-hidden="true">/</span><a href="{% url 'site:variety_detail' dog.breed.slug dog.variety.slug %}" class="hover:underline">{{ dog.variety.name }}</a>
       {% endif %}
     {% endif %}
     <span aria-hidden="true">/</span><span class="break-words">{{ dog.name }}</span>
@@ -251,8 +251,8 @@
           {% if c.name %}
             {% if c.is_self %}
             <div class="my-auto w-full break-words rounded-lg border-2 border-brass-500 bg-brass-100 px-3 py-2 text-xs font-bold leading-tight">{{ c.name }}</div>
-            {% elif c.pk %}
-            <a href="{% url 'site:dog_detail' c.pk %}" class="my-auto flex min-h-11 w-full items-center break-words rounded-lg border border-steel-200 bg-steel-50 px-3 py-2 text-xs font-medium leading-tight hover:border-steel-400">{{ c.name }}</a>
+            {% elif c.slug %}
+            <a href="{% url 'site:dog_detail' c.slug %}" class="my-auto flex min-h-11 w-full items-center break-words rounded-lg border border-steel-200 bg-steel-50 px-3 py-2 text-xs font-medium leading-tight hover:border-steel-400">{{ c.name }}</a>
             {% else %}
             <div class="my-auto w-full break-words rounded-lg border border-steel-200 bg-white px-3 py-2 text-xs font-medium leading-tight text-steel-700">{{ c.name }}</div>
             {% endif %}

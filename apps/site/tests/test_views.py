@@ -86,14 +86,14 @@ class PublicBreedAndDogTests(TestCase):
         VarietyFAQ.objects.create(variety=cls.apbt, question="سؤال پنهان", answer="خ", is_active=False)
 
     def test_breed_detail_shows_only_public_dogs(self):
-        r = self.client.get(reverse("site:breed_detail", args=[self.pit.pk]))
+        r = self.client.get(reverse("site:breed_detail", args=[self.pit.slug]))
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Rocky")
         self.assertNotContains(r, "Hidden")
-        self.assertEqual(self.client.get(reverse("site:breed_detail", args=[self.inactive_breed.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("site:breed_detail", args=[self.inactive_breed.slug])).status_code, 404)
 
     def test_variety_detail_splits_breeders_and_puppies_and_shows_badges_and_faqs(self):
-        r = self.client.get(reverse("site:variety_detail", args=[self.pit.pk, self.apbt.pk]))
+        r = self.client.get(reverse("site:variety_detail", args=[self.pit.slug, self.apbt.slug]))
         self.assertEqual(r.status_code, 200)
         self.assertEqual({d.pk for d in r.context["breeders"]}, {self.breeder.pk, self.sale_breeder.pk})
         self.assertEqual([d.pk for d in r.context["puppies"]], [self.puppy.pk])
@@ -108,14 +108,14 @@ class PublicBreedAndDogTests(TestCase):
 
     def test_variety_detail_404_for_inactive_or_mismatched_breed(self):
         other = Breed.objects.create(name="دوبرمن")
-        self.assertEqual(self.client.get(reverse("site:variety_detail", args=[other.pk, self.apbt.pk])).status_code, 404)
-        self.assertEqual(self.client.get(reverse("site:variety_detail", args=[self.pit.pk, self.inactive_var.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("site:variety_detail", args=[other.slug, self.apbt.slug])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("site:variety_detail", args=[self.pit.slug, self.inactive_var.slug])).status_code, 404)
 
     def test_public_dog_detail_and_privacy(self):
         Comment.objects.create(target=self.puppy, name="کاربر", body="نظر تأییدشده", status="approved")
         Comment.objects.create(target=self.puppy, name="کاربر۲", body="نظر در انتظار", status="pending")
 
-        r = self.client.get(reverse("site:dog_detail", args=[self.puppy.pk]))
+        r = self.client.get(reverse("site:dog_detail", args=[self.puppy.slug]))
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Pup")
         self.assertContains(r, "تماس برای این سگ")
@@ -123,15 +123,15 @@ class PublicBreedAndDogTests(TestCase):
         self.assertNotContains(r, "نظر در انتظار")
 
         # Breeder without contact button enabled shouldn't show contact CTA
-        r_breeder = self.client.get(reverse("site:dog_detail", args=[self.breeder.pk]))
+        r_breeder = self.client.get(reverse("site:dog_detail", args=[self.breeder.slug]))
         self.assertEqual(r_breeder.status_code, 200)
         self.assertNotContains(r_breeder, "تماس برای این سگ")
 
         # Non-public dog returns 404
-        self.assertEqual(self.client.get(reverse("site:dog_detail", args=[self.hidden.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("site:dog_detail", args=[self.hidden.slug])).status_code, 404)
 
     def test_dog_detail_renders_comments_block_and_submits_pending(self):
-        dog_url = reverse("site:dog_detail", args=[self.puppy.pk])
+        dog_url = reverse("site:dog_detail", args=[self.puppy.slug])
         r = self.client.get(dog_url)
         self.assertEqual(r.status_code, 200)
         submit_url = reverse("comments:submit", args=["dog", self.puppy.pk])

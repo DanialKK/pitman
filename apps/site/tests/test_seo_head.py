@@ -70,8 +70,8 @@ class SeoHeadTests(TestCase):
         self.assertContains(r, f'<link rel="canonical" href="{BASE}/articles/">')
 
     def test_dog_page(self):
-        r = self.client.get(reverse("site:dog_detail", args=[self.dog.pk]))
-        self.assertContains(r, f'<link rel="canonical" href="{BASE}/dog/{self.dog.pk}/">')
+        r = self.client.get(reverse("site:dog_detail", args=[self.dog.slug]))
+        self.assertContains(r, f'<link rel="canonical" href="{BASE}/dog/{self.dog.slug}/">')
         self.assertContains(r, '<meta property="og:title" content="Rex — ')
         self.assertContains(r, "Rex — نر، نژاد پیت‌بول (APBT)")
         self.assertNotContains(r, 'name="robots"')
@@ -88,9 +88,9 @@ class SeoHeadTests(TestCase):
         self.assertContains(r, f'<link rel="canonical" href="{BASE}/">')
         self.assertContains(r, '<link rel="icon" href="https://cdn.example.com/logo.png">')
         self.assertContains(r, '<meta name="theme-color"')
-        r = self.client.get(reverse("site:breed_detail", args=[self.breed.pk]))
+        r = self.client.get(reverse("site:breed_detail", args=[self.breed.slug]))
         self.assertContains(r, '<meta name="description" content="توضیح نژاد">')
-        r = self.client.get(reverse("site:variety_detail", args=[self.breed.pk, self.variety.pk]))
+        r = self.client.get(reverse("site:variety_detail", args=[self.breed.slug, self.variety.slug]))
         self.assertContains(r, '<meta name="description" content="توضیح زیررده">')
 
     @override_settings(PUBLIC_BASE_URL="")
@@ -101,7 +101,7 @@ class SeoHeadTests(TestCase):
     def test_description_is_truncated_and_plain(self):
         self.breed.description = "<b>x</b> " + "کلمه " * 80
         self.breed.save()
-        r = self.client.get(reverse("site:breed_detail", args=[self.breed.pk]))
+        r = self.client.get(reverse("site:breed_detail", args=[self.breed.slug]))
         import re
         desc = re.search(r'<meta name="description" content="([^"]*)"', r.content.decode()).group(1)
         self.assertLessEqual(len(desc), 160)
@@ -117,7 +117,7 @@ class SeoFieldsTests(TestCase):
         cls.dog = make_dog("Rex", "M", is_public=True, breed=cls.breed, variety=cls.variety)
 
     def test_breed_fields_used_and_fallback(self):
-        url = reverse("site:breed_detail", args=[self.breed.pk])
+        url = reverse("site:breed_detail", args=[self.breed.slug])
         r = self.client.get(url)  # fallback: name_en در عنوان و توضیح
         self.assertContains(r, "<title>دوبرمن (Doberman) — ")
         self.assertContains(r, '<meta name="description" content="دوبرمن (Doberman): توضیح نژاد">')
@@ -129,7 +129,7 @@ class SeoFieldsTests(TestCase):
         self.assertContains(r, '<meta name="description" content="توضیح سفارشی نژاد">')
 
     def test_variety_fields_used_and_fallback(self):
-        url = reverse("site:variety_detail", args=[self.breed.pk, self.variety.pk])
+        url = reverse("site:variety_detail", args=[self.breed.slug, self.variety.slug])
         r = self.client.get(url)
         self.assertContains(r, "<title>اروپایی (European) — دوبرمن — ")
         self.assertContains(r, '<meta name="description" content="اروپایی (European): توضیح زیررده">')
@@ -142,12 +142,12 @@ class SeoFieldsTests(TestCase):
     def test_no_name_en_keeps_plain_title(self):
         self.breed.name_en = ""
         self.breed.save()
-        r = self.client.get(reverse("site:breed_detail", args=[self.breed.pk]))
+        r = self.client.get(reverse("site:breed_detail", args=[self.breed.slug]))
         self.assertContains(r, "<title>دوبرمن — ")
         self.assertContains(r, '<meta name="description" content="توضیح نژاد">')
 
     def test_dog_meta_description_and_fallback(self):
-        url = reverse("site:dog_detail", args=[self.dog.pk])
+        url = reverse("site:dog_detail", args=[self.dog.slug])
         self.assertContains(self.client.get(url), "Rex — نر، نژاد دوبرمن (اروپایی)")
         self.dog.meta_description = "توضیح سفارشی سگ"
         self.dog.save()

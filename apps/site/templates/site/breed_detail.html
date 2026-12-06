@@ -21,7 +21,7 @@
     <h2 class="mb-4 text-xl font-bold">زیررده‌ها</h2>
     <div class="flex flex-wrap gap-3">
       {% for v in varieties %}
-      <a href="{% url 'site:variety_detail' breed.pk v.pk %}" class="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-ink-900 shadow-sm ring-1 ring-steel-100 hover:ring-steel-400">
+      <a href="{% url 'site:variety_detail' breed.slug v.slug %}" class="rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-ink-900 shadow-sm ring-1 ring-steel-100 hover:ring-steel-400">
         {{ v.name }}
       </a>
       {% endfor %}
@@ -35,7 +35,7 @@
     <div>
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-xl font-bold">{% if variety %}{{ variety.name }}{% else %}سایر سگ‌ها{% endif %}</h2>
-        {% if variety %}<a href="{% url 'site:variety_detail' breed.pk variety.pk %}" class="text-sm text-steel-600 hover:underline">مشاهدهٔ صفحهٔ زیررده</a>{% endif %}
+        {% if variety %}<a href="{% url 'site:variety_detail' breed.slug variety.slug %}" class="text-sm text-steel-600 hover:underline">مشاهدهٔ صفحهٔ زیررده</a>{% endif %}
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {% for dog in dogs %}

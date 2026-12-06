@@ -23,18 +23,18 @@ class SeedPublicDemoTests(TestCase):
     def test_public_pages_render(self):
         urls = [reverse("site:home"), reverse("site:rules"), reverse("site:contact")]
         for breed in Breed.objects.all():
-            urls.append(reverse("site:breed_detail", args=[breed.pk]))
+            urls.append(reverse("site:breed_detail", args=[breed.slug]))
         for variety in Variety.objects.all():
-            urls.append(reverse("site:variety_detail", args=[variety.breed_id, variety.pk]))
+            urls.append(reverse("site:variety_detail", args=[variety.breed.slug, variety.slug]))
         for dog in Dog.objects.filter(is_public=True):
-            urls.append(reverse("site:dog_detail", args=[dog.pk]))
+            urls.append(reverse("site:dog_detail", args=[dog.slug]))
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_hidden_items_stay_hidden(self):
         ghost = Dog.objects.get(name="Ghost")
-        self.assertEqual(self.client.get(reverse("site:dog_detail", args=[ghost.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("site:dog_detail", args=[ghost.slug])).status_code, 404)
         self.assertEqual(Post.objects.live().filter(title__contains="نباید دیده شود").count(), 0)
 
     def test_public_dogs_have_photos(self):

@@ -16,7 +16,7 @@
     <section class="rounded-2xl bg-white p-6 shadow-sm md:col-span-2">
       {% if selected_dog %}
       <div class="mb-5 rounded-xl bg-brass-100 px-4 py-3 text-sm text-brass-600">
-        استعلام دربارهٔ سگ: <a href="{% url 'site:dog_detail' selected_dog.pk %}" class="font-bold underline">{{ selected_dog.name }}</a>
+        استعلام دربارهٔ سگ: <a href="{% url 'site:dog_detail' selected_dog.slug %}" class="font-bold underline">{{ selected_dog.name }}</a>
       </div>
       {% endif %}
 

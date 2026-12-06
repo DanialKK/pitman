@@ -25,7 +25,7 @@ class NoHorizontalOverflowTests(TestCase):
 
     def pages(self):
         return {
-            "dog": reverse("site:dog_detail", args=[self.dog.pk]),
+            "dog": reverse("site:dog_detail", args=[self.dog.slug]),
             "post": reverse("site:post_detail", args=[self.post.slug]),
             "contact": reverse("site:contact"),
             "blog": reverse("site:blog_list"),

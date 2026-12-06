@@ -26,6 +26,8 @@ class LookupBase(TimeStampedModel):
 class Breed(LookupBase):
     """نژاد (مثلاً پیت‌بول، دوبرمن). زیررده‌های هر نژاد در Variety هستند و جدا تعریف می‌شوند."""
 
+    slug = models.SlugField("اسلاگ", max_length=100, unique=True, allow_unicode=True, editable=False)
+
     meta_title = models.CharField(
         "عنوان سئو", max_length=70, blank=True,
         help_text="عنوان سئو (۵۰ تا ۶۰ نویسه). خالی = نام به‌کار می‌رود.",
@@ -39,6 +41,13 @@ class Breed(LookupBase):
         verbose_name = "نژاد"
         verbose_name_plural = "نژادها"
 
+    def save(self, *args, **kwargs):
+        if not self.slug:  # فقط هنگام ساخت؛ با ویرایش نام ثابت می‌ماند
+            from apps.core.slugs import unique_scoped_slug
+
+            self.slug = unique_scoped_slug(Breed, self.name, fallback="breed")
+        super().save(*args, **kwargs)
+
 
 class Variety(LookupBase):
     """زیررده‌ی یک نژاد: برای پیت‌بول مثلاً APBT، بولی، ردنوز؛ برای دوبرمن اروپایی، آمریکایی ..."""
@@ -48,6 +57,7 @@ class Variety(LookupBase):
         on_delete=models.PROTECT, related_name="varieties",
     )
     name = models.CharField("نام", max_length=120)
+    slug = models.SlugField("اسلاگ", max_length=100, allow_unicode=True, editable=False)
     is_mix = models.BooleanField("میکس است", default=False)
 
     meta_title = models.CharField(
@@ -63,7 +73,17 @@ class Variety(LookupBase):
         verbose_name = "زیررده"
         verbose_name_plural = "زیررده‌ها"
         ordering = ["breed__sort_order", "breed__name", "sort_order", "name"]
-        constraints = [models.UniqueConstraint(fields=["breed", "name"], name="uniq_variety_per_breed")]
+        constraints = [
+            models.UniqueConstraint(fields=["breed", "name"], name="uniq_variety_per_breed"),
+            models.UniqueConstraint(fields=["breed", "slug"], name="uniq_variety_slug_per_breed"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:  # فقط هنگام ساخت؛ با ویرایش نام ثابت می‌ماند
+            from apps.core.slugs import unique_scoped_slug
+
+            self.slug = unique_scoped_slug(Variety, self.name, fallback="variety", breed_id=self.breed_id)
+        super().save(*args, **kwargs)
 
     # ترتیب فیلدها در فرم لیست پایه: اول نژاد، بعد نام زیررده
     FORM_FIELDS = ["breed", "name", "name_en", "description", "is_mix", "sort_order", "is_active",

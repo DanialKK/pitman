@@ -86,6 +86,7 @@ class Dog(TimeStampedModel):
         "کد شناسایی", max_length=8, unique=True, editable=False,
         help_text="کد یکتای عمومی برای استعلام و رهگیری و QR؛ خودکار ساخته می‌شود و تغییر نمی‌کند.",
     )
+    slug = models.SlugField("اسلاگ", max_length=100, unique=True, allow_unicode=True, editable=False)
     name = models.CharField("نام رسمی", max_length=150)
     call_name = models.CharField("نام صدا‌زدن", max_length=80, blank=True)
     sex = models.CharField("جنسیت", max_length=1, choices=Sex.choices)
@@ -358,6 +359,10 @@ class Dog(TimeStampedModel):
             from apps.pedigree.services.codes import generate_unique_code
 
             self.code = generate_unique_code()
+        if not self.slug:  # فقط هنگام ساخت؛ با ویرایش نام ثابت می‌ماند
+            from apps.core.slugs import dog_slug
+
+            self.slug = dog_slug(Dog, self.name)
         self.microchip = (self.microchip or "").strip() or None
         # سازگاری داده‌ها حتی وقتی save مستقیم (بدون فرم) صدا زده می‌شود
         if self.role == self.Role.PUPPY_FOR_SALE:

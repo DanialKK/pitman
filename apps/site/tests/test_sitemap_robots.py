@@ -35,9 +35,9 @@ class SitemapTests(TestCase):
     def test_includes_public_urls_with_base_domain(self):
         for path in (
             "/", "/contact/", "/rules/", "/articles/",
-            f"/breeds/{self.breed.pk}/",
-            f"/breeds/{self.breed.pk}/varieties/{self.variety.pk}/",
-            f"/dog/{self.pub_dog.pk}/",
+            reverse("site:breed_detail", args=[self.breed.slug]),
+            reverse("site:variety_detail", args=[self.breed.slug, self.variety.slug]),
+            reverse("site:dog_detail", args=[self.pub_dog.slug]),
             "/articles/live-post/",
             "/articles/category/training/",
         ):
@@ -46,10 +46,10 @@ class SitemapTests(TestCase):
 
     def test_excludes_private_and_non_public_urls(self):
         for path in (
-            f"/dog/{self.priv_dog.pk}/",
+            reverse("site:dog_detail", args=[self.priv_dog.slug]),
             "/articles/draft-post/",
-            f"/breeds/{self.inactive_breed.pk}/",
-            f"/breeds/{self.breed.pk}/varieties/{self.inactive_variety.pk}/",
+            reverse("site:breed_detail", args=[self.inactive_breed.slug]),
+            reverse("site:variety_detail", args=[self.breed.slug, self.inactive_variety.slug]),
             "/articles/category/empty-cat/",
             "/track/", "?q=", "?page=", "/dogs/", "/blog/",
         ):

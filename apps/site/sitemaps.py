@@ -36,7 +36,7 @@ class BreedSitemap(PublicSitemap):
         return Breed.objects.filter(is_active=True)
 
     def location(self, obj):
-        return reverse("site:breed_detail", args=[obj.pk])
+        return reverse("site:breed_detail", args=[obj.slug])
 
     def lastmod(self, obj):
         return obj.updated_at
@@ -44,10 +44,10 @@ class BreedSitemap(PublicSitemap):
 
 class VarietySitemap(PublicSitemap):
     def items(self):
-        return Variety.objects.filter(is_active=True, breed__is_active=True)
+        return Variety.objects.filter(is_active=True, breed__is_active=True).select_related("breed")
 
     def location(self, obj):
-        return reverse("site:variety_detail", args=[obj.breed_id, obj.pk])
+        return reverse("site:variety_detail", args=[obj.breed.slug, obj.slug])
 
     def lastmod(self, obj):
         return obj.updated_at
@@ -58,7 +58,7 @@ class DogSitemap(PublicSitemap):
         return public_dogs()
 
     def location(self, obj):
-        return reverse("site:dog_detail", args=[obj.pk])
+        return reverse("site:dog_detail", args=[obj.slug])
 
     def lastmod(self, obj):
         return obj.updated_at

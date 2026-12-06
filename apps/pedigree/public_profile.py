@@ -132,18 +132,19 @@ def public_pedigree_cells(dog, generations):
     """
     Grid cells for the pedigree chart with only what is safe to render.
 
-    Every ancestor's NAME is shown; only public dogs get a `pk` (and therefore a link).
+    Every ancestor's NAME is shown; only public dogs get a `pk`/`slug` (and therefore a link).
     A non-public ancestor is reduced to its name: no id, no photo, nothing else.
     """
     root = build_pedigree(dog, generations, with_media=False)
     cells = []
     for c in flatten_for_grid(root, generations):
         item = {"generation": c.generation, "row_start": c.row_start, "row_span": c.row_span,
-                "name": "", "pk": None, "is_self": c.generation == 0}
+                "name": "", "pk": None, "slug": None, "is_self": c.generation == 0}
         if c.dog is not None:
             item["name"] = c.dog.name
             if c.generation > 0 and c.dog.is_public:
                 item["pk"] = c.dog.pk
+                item["slug"] = c.dog.slug
         cells.append(item)
     return cells
 

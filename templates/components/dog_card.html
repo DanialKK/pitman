@@ -1,6 +1,6 @@
 {% load core_tags %}
 <article class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-steel-100 transition hover:ring-steel-300">
-  <a href="{% url 'site:dog_detail' dog.pk %}" class="block">
+  <a href="{% url 'site:dog_detail' dog.slug %}" class="block">
     <div class="aspect-[4/3] bg-steel-100">
       {% with photo=dog.cover_photo %}
         {% if photo %}
