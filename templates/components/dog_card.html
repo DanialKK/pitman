@@ -4,7 +4,7 @@
     <div class="aspect-[4/3] bg-steel-100">
       {% with photo=dog.cover_photo %}
         {% if photo %}
-          <img src="{{ photo.preview_url }}" alt="{{ dog.name }}" loading="lazy" class="h-full w-full object-cover">
+          <img src="{{ photo.preview_url }}" alt="{{ photo.caption|default:dog.image_alt }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
         {% else %}
           <div class="flex h-full w-full items-center justify-center text-steel-300">{% icon "paw" "h-12 w-12" %}</div>
         {% endif %}

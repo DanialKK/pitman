@@ -278,6 +278,12 @@ class Dog(TimeStampedModel):
         return f"{rem} ماه"
 
     @property
+    def image_alt(self):
+        """متن alt عکس‌های سگ: «نام - زیررده یا نژاد» (در صورت وجود)."""
+        group = self.variety or self.breed
+        return f"{self.name} - {group.name}" if group else self.name
+
+    @property
     def cover_photo(self):
         photos = [m for m in self.media.all() if m.kind == "photo"]
         for m in photos:

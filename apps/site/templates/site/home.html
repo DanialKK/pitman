@@ -25,16 +25,16 @@
   {% if kennel.hero_mobile_url or kennel.hero_desktop_url %}
   <div class="absolute inset-0 -z-10 overflow-hidden md:hidden" aria-hidden="true" data-hero-mobile>
     {% if kennel.hero_mobile_url %}
-    <img src="{{ kennel.hero_mobile_url }}" alt="" loading="lazy" class="block h-full w-full object-cover object-center">
+    <img src="{{ kennel.hero_mobile_url }}" alt="" fetchpriority="high" class="block h-full w-full object-cover object-center">
     {% else %}
-    <img src="{{ kennel.hero_desktop_url }}" alt="" loading="lazy" class="block h-full w-full object-contain object-right-bottom">
+    <img src="{{ kennel.hero_desktop_url }}" alt="" fetchpriority="high" class="block h-full w-full object-contain object-right-bottom">
     {% endif %}
     <div class="absolute inset-0 bg-ink-900/55"></div>
   </div>
   {% endif %}
   {% if not kennel.hero_desktop_url and kennel.hero_mobile_url %}
   {# فقط عکس گوشی گذاشته شده: روی صفحهٔ بزرگ هم همان کل هدر را می‌پوشاند #}
-  <img src="{{ kennel.hero_mobile_url }}" alt="" loading="lazy" class="absolute inset-0 -z-10 hidden h-full w-full object-cover md:block">
+  <img src="{{ kennel.hero_mobile_url }}" alt="" class="absolute inset-0 -z-10 hidden h-full w-full object-cover md:block">
   <div class="absolute inset-0 -z-10 hidden bg-ink-900/65 md:block" aria-hidden="true"></div>
   {% endif %}
   <div class="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pb-28 sm:pt-20"{% if kennel.hero_desktop_url %} data-hero-grid="{% if counters %}counters{% else %}plain{% endif %}"{% endif %}>
@@ -73,6 +73,7 @@
 {% if cards %}
 {# overflow-x-clip (نه hidden): hidden جلوی sticky را می‌گیرد و کارت‌های لبهٔ صفحه را هم همین‌طور می‌بُرد #}
 <section class="overflow-x-clip py-4 sm:py-6" aria-label="خدمات" data-ring>
+  <h2 class="sr-only">خدمات ما</h2>
   <div data-ring-pin>
   <div class="sticky top-0" data-ring-sticky>
   {# تمام‌عرض: کارت‌ها از دو طرف صفحه می‌آیند و می‌روند. بدون جاوااسکریپت: شبکهٔ ساده (ring-carousel.js) #}
@@ -83,7 +84,7 @@
       {% for card in cards %}
       <article class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-gradient-to-br from-steel-700 to-ink-800 text-white" data-ring-item>
         {% if card.display_image %}
-        <img src="{{ card.display_image }}" alt="" loading="lazy" draggable="false" class="absolute inset-0 h-full w-full object-cover">
+        <img src="{{ card.display_image }}" alt="" loading="lazy" decoding="async" draggable="false" class="absolute inset-0 h-full w-full object-cover">
         {% else %}
         <div class="absolute inset-0 flex items-center justify-center text-white/15">{% icon "paw" "h-24 w-24" %}</div>
         {% endif %}

@@ -22,7 +22,7 @@
       <div class="overflow-hidden rounded-xl bg-steel-100">
         {% with cover=dog.cover_photo %}
           {% if cover %}
-            <img src="{{ cover.preview_url }}" alt="{{ dog.name }}" class="aspect-[4/3] w-full object-cover">
+            <img src="{{ cover.preview_url }}" alt="{{ cover.caption|default:dog.image_alt }}" class="aspect-[4/3] w-full object-cover">
           {% else %}
             <div class="flex aspect-[4/3] w-full items-center justify-center text-steel-300">{% icon "paw" "h-16 w-16" %}</div>
           {% endif %}
@@ -219,7 +219,7 @@
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {% for m in photos %}
       <a href="{{ m.display_url }}" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg bg-steel-100">
-        <img src="{{ m.preview_url }}" alt="{{ m.caption|default:dog.name }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
+        <img src="{{ m.preview_url }}" alt="{{ m.caption|default:dog.image_alt }}" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover">
       </a>
       {% endfor %}
     </div>

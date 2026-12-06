@@ -3,9 +3,9 @@
 {% block meta_description %}{{ post.meta_description|default:post.summary }}{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block og_image %}{% if post.cover %}{{ post.cover.display_url }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'blog/blog-content.css' %}">{% endblock %}
 {% block jsonld %}{% jsonld "post" %}{% endblock %}
 {% block body %}
-<link rel="stylesheet" href="{% static 'blog/blog-content.css' %}">
 <div class="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
   <nav class="mb-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-steel-500" aria-label="مسیر">
     <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
