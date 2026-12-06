@@ -45,9 +45,20 @@
       {% if kennel.telegram %}<div><span class="block text-steel-500">تلگرام</span><span dir="ltr" class="font-medium">{{ kennel.telegram }}</span></div>{% endif %}
       {% if kennel.instagram %}<div><span class="block text-steel-500">اینستاگرام</span><span dir="ltr" class="font-medium">{{ kennel.instagram }}</span></div>{% endif %}
       {% if kennel.working_hours %}<div><span class="block text-steel-500">ساعت کاری</span><span>{{ kennel.working_hours }}</span></div>{% endif %}
-      {% if kennel.address %}<div><span class="block text-steel-500">آدرس</span><span class="whitespace-pre-line">{{ kennel.address }}</span></div>{% endif %}
-      {% if kennel.map_url %}<div><a href="{{ kennel.map_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg bg-steel-700 px-4 py-2 font-medium text-white hover:bg-steel-800">مشاهده روی نقشه</a></div>{% endif %}
     </aside>
   </div>
+
+  {# آدرس: اول نقشهٔ گوگل (فریم)، بعد آدرس متنی. #}
+  {% if kennel.map_embed_url or kennel.address %}
+  <section id="address" class="mt-8 overflow-hidden rounded-2xl bg-white shadow-sm" aria-label="آدرس">
+    {% if kennel.map_embed_url %}
+    <iframe src="{{ kennel.map_embed_url }}" title="موقعیت {{ kennel.name }} روی نقشه" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+            style="display:block;width:100%;height:clamp(16rem,45vw,24rem);border:0"></iframe>
+    {% endif %}
+    {% if kennel.address %}
+    <div class="p-6 text-sm"><span class="block text-steel-500">آدرس</span><span class="whitespace-pre-line font-medium">{{ kennel.address }}</span></div>
+    {% endif %}
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

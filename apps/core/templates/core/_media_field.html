@@ -1,0 +1,11 @@
+{# انتخاب عکس از کتابخانهٔ رسانه (با core/media-field.js). ورودی: field، url (آدرس فعلی)، preview_class. #}
+<div data-media-field>
+  <span class="mb-1 block text-sm font-medium text-steel-700">{{ field.label }}{% if field.field.required %} <span class="text-rose-600" title="الزامی">*</span>{% endif %}</span>
+  {{ field }}
+  <img data-mf-preview alt="" class="mb-2 {{ preview_class }}" {% if url %}src="{{ url }}"{% else %}style="display:none"{% endif %}>
+  <p data-mf-empty class="mb-2 rounded-lg bg-steel-50 p-6 text-center text-xs text-steel-500" {% if url %}style="display:none"{% endif %}>عکسی انتخاب نشده</p>
+  <div class="flex gap-2"><button type="button" data-mf-pick class="rounded-lg border border-steel-200 px-3 py-1.5 text-sm hover:bg-steel-50">{% if url %}تغییر عکس{% else %}انتخاب عکس{% endif %}</button>
+    {% if not field.field.required %}<button type="button" data-mf-remove class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50" {% if not url %}style="display:none"{% endif %}>حذف</button>{% endif %}</div>
+  <p class="mt-1 text-xs leading-6 text-steel-500">{{ field.help_text }}</p>
+  {% for e in field.errors %}<p class="mt-1 text-xs text-rose-700">{{ e }}</p>{% endfor %}
+</div>

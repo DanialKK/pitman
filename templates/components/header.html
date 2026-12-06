@@ -13,7 +13,7 @@
         </svg>
       </button>
       <a href="{% url 'site:home' %}" class="flex min-w-0 items-center gap-3">
-        {% if kennel.logo_url %}<img src="{{ kennel.logo_url }}" alt="{{ kennel.name }}" class="h-9 w-9 rounded-lg object-cover">{% endif %}
+        {% if kennel.logo_src %}<img src="{{ kennel.logo_src }}" alt="{{ kennel.name }}" class="h-9 w-9 rounded-lg object-cover">{% endif %}
         <span class="truncate text-lg font-bold">{{ kennel.name }}</span>
       </a>
     </div>

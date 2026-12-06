@@ -37,7 +37,16 @@ class KennelSettings(models.Model):
         "متن «معرفی ما» (توضیح کامل)", blank=True,
         help_text="در بخش «معرفی ما» صفحهٔ اصلی نمایش داده می‌شود (خط‌ها حفظ می‌شوند).",
     )
-    about_image_url = models.URLField("لینک عکس «معرفی ما» (اختیاری)", max_length=1000, blank=True)
+    about_image = models.ForeignKey(
+        "blog.Media", verbose_name="عکس زمینهٔ «معرفی ما»", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+        help_text="الزامی. این عکس به‌صورت تکرارشونده (کاشی) زمینهٔ کل بخش «معرفی ما» در صفحهٔ اصلی می‌شود و هنگام "
+                  "اسکرول آهسته‌تر از صفحه حرکت می‌کند؛ یک لایهٔ تیره هم رویش می‌افتد تا متن خوانا بماند. "
+                  "عکس را از کتابخانهٔ رسانه انتخاب یا آپلود کنید. بهتر است یک طرح بی‌درز (seamless) باشد تا لبه‌های "
+                  "تکرار دیده نشود؛ مثلاً حدود ۴۰۰×۴۰۰ تا ۸۰۰×۸۰۰، ساده، بدون نوشته و سبک (WebP یا JPG).",
+    )
+    # قدیمی: جایگزین شده با about_image (مایگریشن 0015 لینک‌های موجود را به رسانه تبدیل کرد). فقط برای سازگاری می‌ماند.
+    about_image_url = models.URLField("لینک عکس «معرفی ما» (قدیمی)", max_length=1000, blank=True)
 
     # ---- تماس با ما (آدرس و تلفن پایین‌تر هست)
     email = models.EmailField("ایمیل", blank=True)
@@ -45,11 +54,23 @@ class KennelSettings(models.Model):
     telegram = models.CharField("تلگرام (آیدی یا لینک)", max_length=120, blank=True)
     instagram = models.CharField("اینستاگرام (آیدی یا لینک)", max_length=120, blank=True)
     working_hours = models.CharField("ساعت کاری", max_length=200, blank=True, help_text="مثلاً شنبه تا چهارشنبه ۹ تا ۱۷")
-    map_url = models.URLField("لینک نقشه", max_length=1000, blank=True)
+    map_url = models.URLField(
+        "آدرس فریم نقشهٔ گوگل", max_length=1000, blank=True,
+        help_text="نقشه‌ای که بالای آدرس متنی در صفحهٔ «تماس با ما» نمایش داده می‌شود. در Google Maps مکان را پیدا کنید ← "
+                  "«Share» ← «Embed a map» ← «COPY HTML» و کد کامل را اینجا بچسبانید (فقط آدرس src هم کافی است). "
+                  "لینک معمولی اشتراک‌گذاری یا کوتاه‌شده کار نمی‌کند. خالی = بدون نقشه.",
+    )
     name_en = models.CharField("نام انگلیسی", max_length=120, default="Pit Man", blank=True)
     phone = models.CharField("تلفن", max_length=30, blank=True)
     address = models.TextField("آدرس", blank=True)
-    logo_url = models.URLField("لینک لوگو", max_length=1000, blank=True)
+    logo_image = models.ForeignKey(
+        "blog.Media", verbose_name="لوگو", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+        help_text="اختیاری. لوگوی کوچک کنار نام مجموعه در هدر سایت (به‌صورت مربع نمایش داده می‌شود). "
+                  "عکس مربع و ساده بهتر است؛ از کتابخانهٔ رسانه انتخاب یا آپلود کنید.",
+    )
+    # قدیمی: جایگزین شده با logo_image (مایگریشن 0015). فقط برای سازگاری می‌ماند.
+    logo_url = models.URLField("لینک لوگو (قدیمی)", max_length=1000, blank=True)
     default_generations = models.PositiveSmallIntegerField(
         "تعداد نسل پیش‌فرض شجره", default=4
     )
@@ -101,6 +122,23 @@ class KennelSettings(models.Model):
     @property
     def hero_desktop_url(self) -> str:
         return self.hero_image_desktop.display_url if self.hero_image_desktop_id else ""
+
+    @property
+    def map_embed_url(self) -> str:
+        """آدرس امنِ iframe نقشه یا رشتهٔ خالی (لینک‌های قدیمیِ غیر embed نمایش داده نمی‌شوند)."""
+        from apps.core.maps import extract_map_embed_url
+
+        return extract_map_embed_url(self.map_url)
+
+    @property
+    def about_image_src(self) -> str:
+        """آدرس عکس زمینهٔ «معرفی ما»: از کتابخانهٔ رسانه، وگرنه لینک قدیمی."""
+        return self.about_image.display_url if self.about_image_id else self.about_image_url
+
+    @property
+    def logo_src(self) -> str:
+        """آدرس لوگو: از کتابخانهٔ رسانه، وگرنه لینک قدیمی."""
+        return self.logo_image.display_url if self.logo_image_id else self.logo_url
 
     @property
     def rules_rendered(self) -> str:

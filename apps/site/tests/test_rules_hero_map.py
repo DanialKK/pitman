@@ -33,15 +33,33 @@ class RulesPageTests(TestCase):
 
 
 class ContactMapTests(TestCase):
-    def test_map_link_is_shown(self):
-        ks = KennelSettings.load()
-        ks.map_url = "https://maps.test/pitman"
-        ks.save()
-        r = self.client.get(reverse("site:contact"))
-        self.assertContains(r, 'href="https://maps.test/pitman"')
+    EMBED = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239"
 
-    def test_no_map_link_when_empty(self):
-        self.assertNotContains(self.client.get(reverse("site:contact")), "مشاهده روی نقشه")
+    def _set(self, **fields):
+        ks = KennelSettings.load()
+        for k, v in fields.items():
+            setattr(ks, k, v)
+        ks.save()
+        return self.client.get(reverse("site:contact")).content.decode()
+
+    def test_map_is_an_iframe_shown_before_the_text_address(self):
+        html = self._set(map_url=self.EMBED, address="تهران، خیابان نمونه")
+        self.assertIn(f'<iframe src="{self.EMBED}"', html)
+        self.assertLess(html.index("<iframe"), html.index("تهران، خیابان نمونه"))
+
+    def test_no_more_map_button(self):
+        html = self._set(map_url=self.EMBED, address="x")
+        self.assertNotIn("مشاهده روی نقشه", html)
+
+    def test_no_map_only_address(self):
+        html = self._set(map_url="", address="تهران، خیابان نمونه")
+        self.assertNotIn("<iframe", html)
+        self.assertIn("تهران، خیابان نمونه", html)
+
+    def test_old_plain_map_link_is_not_embedded(self):
+        html = self._set(map_url="https://maps.app.goo.gl/abc", address="x")
+        self.assertNotIn("<iframe", html)
+        self.assertNotIn("maps.app.goo.gl", html)
 
 
 class HeroImageTests(TestCase):
@@ -97,9 +115,11 @@ class PanelSettingsTests(TestCase):
     def setUp(self):
         self.admin = get_user_model().objects.create_user("a", "a@x.test", "pw", role=Role.ADMIN)
         self.client.force_login(self.admin)
+        self.about = Media.objects.create(external_url="https://x.test/about.webp", kind="image")
 
     def _post(self, **extra):
-        data = {"name": "پیت من", "about_title": "معرفی ما", "default_generations": 4, "rules_title": "قوانین"}
+        data = {"name": "پیت من", "about_title": "معرفی ما", "default_generations": 4, "rules_title": "قوانین",
+                "about_image": self.about.pk}
         data.update(extra)
         return self.client.post(reverse("core:settings"), data)
 

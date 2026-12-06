@@ -41,12 +41,19 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
 # ---------------------------------------------------------------- تنظیمات مجموعه
 class KennelSettingsForm(StyledModelForm):
+    # CharField تا بشود کد کامل <iframe> را هم چسباند؛ آدرس src در clean_map_url بیرون کشیده می‌شود.
+    map_url = forms.CharField(
+        label=KennelSettings._meta.get_field("map_url").verbose_name, required=False,
+        help_text=KennelSettings._meta.get_field("map_url").help_text,
+        widget=forms.Textarea(attrs={"rows": 3, "dir": "ltr", "placeholder": '<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>'}),
+    )
+
     class Meta:
         model = KennelSettings
         fields = [
-            "name", "name_en", "short_description", "logo_url", "default_generations",
+            "name", "name_en", "short_description", "logo_image", "default_generations",
             "hero_image_mobile", "hero_image_desktop",
-            "about_title", "full_description", "about_image_url",
+            "about_title", "full_description", "about_image",
             "rules_title", "rules_html",
             "phone", "email", "whatsapp", "telegram", "instagram", "address", "working_hours", "map_url",
         ]
@@ -56,8 +63,32 @@ class KennelSettingsForm(StyledModelForm):
             "address": forms.Textarea(attrs={"rows": 2}),
             "hero_image_mobile": forms.HiddenInput(),
             "hero_image_desktop": forms.HiddenInput(),
+            "logo_image": forms.HiddenInput(),
+            "about_image": forms.HiddenInput(),
             "rules_html": forms.Textarea(attrs={"rows": 14}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # عکس زمینهٔ «معرفی ما» الزامی است (کاشی تکرارشونده پشت کل بخش).
+        self.fields["about_image"].required = True
+        self.fields["about_image"].error_messages["required"] = "عکس زمینهٔ «معرفی ما» الزامی است؛ از کتابخانهٔ رسانه انتخاب یا آپلود کنید."
+
+    def clean_map_url(self):
+        from apps.core.maps import extract_map_embed_url
+
+        raw = (self.cleaned_data.get("map_url") or "").strip()
+        if not raw:
+            return ""
+        url = extract_map_embed_url(raw)
+        if not url:
+            raise forms.ValidationError(
+                "این آدرس فریم نقشهٔ گوگل نیست. در Google Maps از «Share» ← «Embed a map» کد را کپی کنید "
+                "(آدرس باید با https://www.google.com/maps/embed شروع شود؛ لینک معمولی یا کوتاه‌شده کار نمی‌کند)."
+            )
+        if len(url) > 1000:
+            raise forms.ValidationError("آدرس فریم از ۱۰۰۰ نویسه بلندتر است.")
+        return url
 
     def clean_rules_html(self):
         from apps.blog.sanitize import sanitize_html

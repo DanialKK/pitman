@@ -86,10 +86,14 @@ class SettingsTests(TestCase):
             self.assertEqual(self.client.get(u).status_code, 200, u)
 
     def test_short_and_full_description_saved(self):
+        from apps.blog.models import Media
+
         self.client.force_login(self.admin)
+        about = Media.objects.create(external_url="https://x.test/p.webp", kind="image")
         r = self.client.post(reverse("core:settings"), {
             "name": "پیت من", "name_en": "Pit Man", "short_description": "کوتاه", "full_description": "کامل\nچندخطی",
-            "about_title": "دربارهٔ ما", "phone": "021", "address": "تهران", "logo_url": "", "default_generations": 4,
+            "about_title": "دربارهٔ ما", "phone": "021", "address": "تهران", "default_generations": 4,
+            "about_image": about.pk,
         })
         self.assertRedirects(r, reverse("core:settings"), fetch_redirect_response=False)
         ks = KennelSettings.load()

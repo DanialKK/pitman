@@ -19,7 +19,7 @@
     </div>
     {% with field=form.short_description %}{% include "partials/field.html" %}{% endwith %}
     <div class="grid gap-4 sm:grid-cols-2">
-      {% with field=form.logo_url %}{% include "partials/field.html" %}{% endwith %}
+      {% include "core/_media_field.html" with field=form.logo_image url=form.instance.logo_src preview_class="h-16 w-16 rounded-lg bg-steel-50 object-cover" %}
       {% with field=form.default_generations %}{% include "partials/field.html" %}{% endwith %}
     </div>
   </fieldset>
@@ -49,10 +49,10 @@
     </div>
   </fieldset>
   <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">معرفی ما</legend>
-    <p class="text-xs text-steel-500">این متن در همان بخش «معرفی ما» صفحهٔ اصلی نمایش داده می‌شود (صفحهٔ جدا ندارد).</p>
+    <p class="text-xs text-steel-500">این بخش در صفحهٔ اصلی نمایش داده می‌شود (صفحهٔ جدا ندارد). متن روی یک زمینهٔ تیره می‌نشیند که از عکس زیر ساخته می‌شود: همان عکس، تکرارشونده (کاشی‌وار) کل بخش را می‌پوشاند و هنگام اسکرول آهسته‌تر از صفحه حرکت می‌کند.</p>
     {% with field=form.about_title %}{% include "partials/field.html" %}{% endwith %}
     {% with field=form.full_description %}{% include "partials/field.html" %}{% endwith %}
-    {% with field=form.about_image_url %}{% include "partials/field.html" %}{% endwith %}
+    {% include "core/_media_field.html" with field=form.about_image url=form.instance.about_image_src preview_class="max-h-40 rounded-lg bg-steel-50 object-contain" %}
   </fieldset>
   <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">تماس با ما</legend>
     <div class="grid gap-4 sm:grid-cols-2">

@@ -17,14 +17,14 @@
       if (has) prev.setAttribute("src", url); else prev.removeAttribute("src");
       prev.style.display = has ? "" : "none";
       empty.style.display = has ? "none" : "";
-      rm.style.display = has ? "" : "none";
+      if (rm) rm.style.display = has ? "" : "none";
       pick.textContent = has ? "تغییر عکس" : "انتخاب عکس";
     }
     pick.addEventListener("click", function () {
       if (!window.BlogMediaPicker) return;
       window.BlogMediaPicker.open({ kind: "image", onSelect: function (item) { input.value = item.id; show(item.url); } });
     });
-    rm.addEventListener("click", function () { input.value = ""; show(""); });
+    if (rm) rm.addEventListener("click", function () { input.value = ""; show(""); });
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-media-field]"), init);
 })();

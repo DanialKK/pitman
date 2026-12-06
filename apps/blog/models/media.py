@@ -134,13 +134,13 @@ class Media(StoredFileMixin, TimeStampedModel):
         super().save(*args, **kwargs)
 
     def used_in_settings(self) -> bool:
-        """آیا در عکس هدر یا متن قوانین «تنظیمات مجموعه» استفاده شده است؟"""
+        """آیا در عکس هدر، عکس «معرفی ما»، لوگو یا متن قوانین «تنظیمات مجموعه» استفاده شده است؟"""
         from apps.core.models import KennelSettings
 
         ks = KennelSettings.objects.filter(pk=1).first()
         if not ks:
             return False
-        if self.pk in (ks.hero_image_mobile_id, ks.hero_image_desktop_id):
+        if self.pk in (ks.hero_image_mobile_id, ks.hero_image_desktop_id, ks.about_image_id, ks.logo_image_id):
             return True
         return f'data-media-id="{self.pk}"' in (ks.rules_html or "")
 

@@ -62,18 +62,21 @@ class DashboardLayoutTests(TestCase):
 
 class ContactSettingsTests(TestCase):
     def test_contact_and_about_fields_saved(self):
+        from apps.blog.models import Media
+
         admin = User.objects.create_user("a", password="pw", role="admin")
         self.client.force_login(admin)
+        about = Media.objects.create(external_url="https://x.test/a.jpg", kind="image")
         r = self.client.post(reverse("core:settings"), {
             "name": "پیت من", "name_en": "Pit Man", "short_description": "کوتاه", "default_generations": 4,
-            "about_title": "داستان ما", "full_description": "متن", "about_image_url": "https://x.test/a.jpg",
+            "about_title": "داستان ما", "full_description": "متن", "about_image": about.pk,
             "phone": "021", "email": "info@pitman.test", "whatsapp": "0912", "telegram": "@pitman",
             "instagram": "pitman.kennel", "address": "تهران", "working_hours": "شنبه تا چهارشنبه ۹ تا ۱۷",
-            "map_url": "https://maps.test/x"})
+            "map_url": "https://www.google.com/maps/embed?pb=x"})
         self.assertEqual(r.status_code, 302, r.context["form"].errors if r.context else "")
         ks = KennelSettings.load()
         self.assertEqual((ks.about_title, ks.email, ks.whatsapp, ks.telegram, ks.instagram), ("داستان ما", "info@pitman.test", "0912", "@pitman", "pitman.kennel"))
-        self.assertEqual((ks.working_hours, ks.map_url, ks.about_image_url), ("شنبه تا چهارشنبه ۹ تا ۱۷", "https://maps.test/x", "https://x.test/a.jpg"))
+        self.assertEqual((ks.working_hours, ks.map_url, ks.about_image_src), ("شنبه تا چهارشنبه ۹ تا ۱۷", "https://www.google.com/maps/embed?pb=x", "https://x.test/a.jpg"))
         page = self.client.get(reverse("core:settings"))
         self.assertContains(page, "معرفی ما")
         self.assertContains(page, "تماس با ما")
