@@ -21,4 +21,5 @@ theme/static/css/dist/
 *.rej
 *.orig
 *.patch
+*.diff
 theme/static/vendor/
