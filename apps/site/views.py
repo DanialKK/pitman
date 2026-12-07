@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 from django.views import View
-from django.views.generic import DetailView, ListView, RedirectView, TemplateView
+from django.views.generic import DetailView, ListView, TemplateView
 
 from apps.blog.selectors import categories_with_counts, get_live_post, live_posts, posts_in_category, related_posts
 from apps.comments.spam import RateLimited, check_rate, check_token, client_ip, ip_hash, make_token
@@ -187,39 +187,6 @@ class DogDetailView(PublicSiteMixin, DetailView):
         return ctx
 
 
-class LegacyBreedRedirectView(RedirectView):
-    """/breeds/<pk>/ قدیمی → ۳۰۱ به آدرس اسلاگی (نژاد ناموجود/غیرفعال: ۴۰۴)."""
-
-    permanent = True
-
-    def get_redirect_url(self, *args, **kwargs):
-        breed = get_object_or_404(Breed, pk=kwargs["pk"], is_active=True)
-        return reverse("site:breed_detail", args=[breed.slug])
-
-
-class LegacyVarietyRedirectView(RedirectView):
-    """/breeds/<pk>/varieties/<pk>/ قدیمی → ۳۰۱ به آدرس اسلاگی."""
-
-    permanent = True
-
-    def get_redirect_url(self, *args, **kwargs):
-        variety = get_object_or_404(
-            Variety.objects.select_related("breed"),
-            pk=kwargs["pk"], breed_id=kwargs["breed_pk"], is_active=True, breed__is_active=True,
-        )
-        return reverse("site:variety_detail", args=[variety.breed.slug, variety.slug])
-
-
-class LegacyDogRedirectView(RedirectView):
-    """/dog/<pk>/ قدیمی → ۳۰۱ به آدرس اسلاگی (سگ غیرعمومی: ۴۰۴ مثل قبل)."""
-
-    permanent = True
-
-    def get_redirect_url(self, *args, **kwargs):
-        dog = get_object_or_404(public_dogs(), pk=kwargs["pk"])
-        return reverse("site:dog_detail", args=[dog.slug])
-
-
 class BlogListView(PublicSiteMixin, ListView):
     """Public blog listing with optional category filter and search."""
 
@@ -390,7 +357,7 @@ class TrackDetailView(PublicSiteMixin, TemplateView):
         return redirect("site:dog_detail", slug=dog.slug)
 
 
-# مسیرهای فقط‌پنل (نیازمند ورود). «/breeds/$» فقط فهرست پنل است؛ صفحهٔ عمومی /breeds/<slug>/ مجاز می‌ماند.
+# مسیرهای فقط‌پنل (نیازمند ورود). «/breeds/$» فهرست پنل است؛ صفحه‌های عمومی نژاد و سگ زیر /our-dogs/ هستند و باز می‌مانند.
 ROBOTS_DISALLOW = (
     "/admin/", "/accounts/", "/messages/", "/comments/", "/api/", "/breeding/", "/events/", "/reports/",
     "/track/", "/articles/menu-posts/",

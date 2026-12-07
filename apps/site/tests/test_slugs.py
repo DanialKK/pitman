@@ -24,27 +24,13 @@ class SlugRoutesTests(TestCase):
         ):
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
-    def test_old_numeric_urls_redirect_301_to_slug_urls(self):
-        cases = {
-            f"/breeds/{self.breed.pk}/": reverse("site:breed_detail", args=[self.breed.slug]),
-            f"/breeds/{self.breed.pk}/varieties/{self.variety.pk}/": reverse(
-                "site:variety_detail", args=[self.breed.slug, self.variety.slug]),
-            f"/dog/{self.dog.pk}/": reverse("site:dog_detail", args=[self.dog.slug]),
-        }
-        for old, new in cases.items():
-            r = self.client.get(old)
-            self.assertEqual(r.status_code, 301, old)
-            self.assertEqual(r["Location"], new, old)
-
     def test_unknown_slug_and_non_public_dog_are_404(self):
-        self.assertEqual(self.client.get("/breeds/nope/").status_code, 404)
-        self.assertEqual(self.client.get(f"/breeds/{self.breed.slug}/nope/").status_code, 404)
-        self.assertEqual(self.client.get("/breeds/nope/" + self.variety.slug + "/").status_code, 404)
-        self.assertEqual(self.client.get("/dog/nope/").status_code, 404)
+        self.assertEqual(self.client.get("/our-dogs/nope/").status_code, 404)
+        self.assertEqual(self.client.get(f"/our-dogs/{self.breed.slug}/nope/").status_code, 404)
+        self.assertEqual(self.client.get("/our-dogs/nope/" + self.variety.slug + "/").status_code, 404)
+        self.assertEqual(self.client.get("/our-dogs/dog/nope/").status_code, 404)
         self.assertEqual(self.client.get(reverse("site:dog_detail", args=[self.hidden.slug])).status_code, 404)
-        self.assertEqual(self.client.get(f"/dog/{self.hidden.pk}/").status_code, 404)
-        self.assertEqual(self.client.get("/dog/99999/").status_code, 404)
-        self.assertEqual(self.client.get("/breeds/99999/").status_code, 404)
+        self.assertEqual(self.client.get("/our-dogs/dog/").status_code, 404)
 
     def test_track_url_still_redirects_to_slug_url(self):
         r = self.client.get(f"/track/{self.dog.code}/")
@@ -108,4 +94,4 @@ class SlugBackfillMigrationTests(TransactionTestCase):
         pairs = list(Variety.objects.values_list("breed_id", "slug"))
         self.assertEqual(len(set(pairs)), len(pairs))
         dog = Dog.objects.first()
-        self.assertEqual(self.client.get(f"/dog/{dog.pk}/").status_code, 404)  # عمومی نیست؛ مثل قبل
+        self.assertEqual(self.client.get(reverse("site:dog_detail", args=[dog.slug])).status_code, 404)  # عمومی نیست

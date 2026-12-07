@@ -68,7 +68,7 @@ class PedigreePrivacyTests(DogProfileBase):
         for leak in ["PRIVATE-CALL", "PRIVATE-DAM-NOTE", "private-dam.jpg"]:
             self.assertNotContains(r, leak)
         # the private dog's id/URL does not appear anywhere in the page
-        self.assertNotContains(r, f"/dog/{self.private_dam.pk}/")
+        self.assertNotContains(r, reverse("site:dog_detail", args=[self.private_dam.slug]))
 
     def test_unknown_parent_is_marked_unknown(self):
         loner = make_dog("Loner", "M", is_public=True, breed=self.breed)

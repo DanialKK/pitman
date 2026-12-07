@@ -25,7 +25,7 @@ class PublicSitemap(Sitemap):
 
 class StaticSitemap(PublicSitemap):
     def items(self):
-        return ["site:home", "site:contact", "site:rules", "site:blog_list"]
+        return ["site:home", "site:contact", "site:rules", "site:dog_list", "site:blog_list"]
 
     def location(self, item):
         return reverse(item)

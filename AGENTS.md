@@ -71,7 +71,7 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 - `Dog.code`: 8 chars from `services/codes.ALPHABET` (no look-alike characters), unique, `editable=False`, generated in `Dog.save()` and never changed. Printed QR codes depend on it. Display as `XXXX-XXXX` with `dog.display_code`. User input goes through `normalize_code` (case, dashes, Persian digits) before any query.
 - Public pages show a dog only if `is_public`. A non-public dog and an unknown code get the same 404 page ("this dog does not exist"). Never show owner, phone, notes or microchip there.
 - QR (`services/qr.py`): content is `PUBLIC_BASE_URL + /track/<code>/`, error level Q, 4 module quiet zone, black on white. The Latin label (`KennelSettings.qr_label`, editable in Django admin) is a small box in the exact center, drawn as vector pixel-font rectangles (`qr_font.py`), not as `<text>`, so SVG looks the same everywhere. The label is dropped (not squeezed) when it would be under `MIN_CAP` modules tall or when the URL makes the QR version 7 or higher (alignment pattern at the center). Do not enlarge the label box or lower the error level without re-running the decode tests in `pedigree/tests/test_codes_qr.py`.
-- Changing `PUBLIC_BASE_URL` or the `/track/<code>/` route breaks every printed QR. Keep old routes alive if you must change them.
+- Changing `PUBLIC_BASE_URL` or the `/track/<code>/` route breaks every printed QR. If the route must change, update `services/qr.py` and its tests; nothing is live yet, so there are no redirects.
 
 **Litters and matings**
 - Gestation: a `Litter` must be 50–75 days after mating; the usual range is 58–68 (warnings only). `Mating.gestation_days` defaults to 63 (allowed 55–70).
@@ -115,11 +115,12 @@ Lives in `apps/site` (no models) and is mounted at the site root in `config/urls
 | `/` | `home` | `KennelSettings`, active `HomeCounter`, `HomeCard` (3D ring), `HomeFAQ`. |
 | `/rules/` | `rules` | Rules page. Text is `KennelSettings.rules_html` (full blog editor in panel settings, sanitized with `blog.sanitize`, rendered with `blog.render`). There is no separate about page: «معرفی ما» is a section of the home page. |
 | `/contact/` | `contact` | Form that saves a `ContactMessage`. `?dog=<pk>` pre-fills the subject, only for a public dog with `show_contact_button`. |
-| `/breeds/<pk>/` | `breed_detail` | Breed page: active subtypes and public dogs grouped by subtype. |
-| `/breeds/<breed_pk>/varieties/<pk>/` | `variety_detail` | Subtype page: breeders row, puppies row, other dogs, descriptions, `VarietyFAQ`. |
+| `/our-dogs/` | `dog_list` | All public dogs grouped by breed (also in the static sitemap). |
+| `/our-dogs/dog/<slug>/` | `dog_detail` | Public dog profile (the panel uses `/dogs/<pk>/`). Listed before the breed routes; the breed slug `dog` is reserved. |
+| `/our-dogs/<slug>/` | `breed_detail` | Breed page: active subtypes and public dogs grouped by subtype. |
+| `/our-dogs/<breed_slug>/<slug>/` | `variety_detail` | Subtype page: breeders row, puppies row, other dogs, descriptions, `VarietyFAQ`. |
 | `/track/` | `track` | Lookup by dog code (`?code=`). Invalid input shows the form again; valid input redirects. |
 | `/track/<code>/` | `track_detail` | **The address printed in QR codes.** Redirects to the dog profile; unknown or non-public code gives a 404 "does not exist" page. Never change or remove. |
-| `/dog/<pk>/` | `dog_detail` | Public dog profile (singular `dog`; the panel uses `/dogs/<pk>/`). |
 | `/articles/` | `blog_list` | Live posts, 12 per page, `?q=` search, `?category=<slug>`. |
 | `/articles/menu-posts/` | `menu_blog_posts` | HTMX partial: up to 3 random live posts for the category chosen in the menu. |
 | `/articles/category/<slug>/` | `blog_category` | Same list filtered by category. |
@@ -165,8 +166,8 @@ The panel and the public site share one URLconf, one database and the same `Kenn
 | Public | Panel (login required) |
 |---|---|
 | `/` (`site:home`) | `/dashboard/` (`core:dashboard`), `/settings/` |
-| `/dog/<pk>/` | `/dogs/<pk>/`, `/dogs/<pk>/qr/` |
-| `/breeds/<pk>/`, `/breeds/<breed_pk>/varieties/<pk>/` | `/breeds/` (breed browser) |
+| `/our-dogs/dog/<slug>/` | `/dogs/<pk>/`, `/dogs/<pk>/qr/` |
+| `/our-dogs/<slug>/`, `/our-dogs/<breed_slug>/<slug>/` | `/breeds/` (breed browser) |
 | `/articles/...` | `/blog/...` |
 | `/contact/` | `/messages/` (inbox) |
 | `POST /comments/submit/<dog\|post>/<pk>/` (no login) | `/comments/...` moderation |
@@ -212,7 +213,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 - [x] 1 Persian digits middleware
 - [x] 2 Jalali dates
 - [x] 3 English slugs
-- [ ] 4 URL tree under /our-dogs/
+- [x] 4 URL tree under /our-dogs/
 - [ ] 5 Login page
 - [ ] 6 Icons
 - [ ] 7 Title graphic setting
@@ -267,3 +268,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-06 (step 1): `apps/core/middleware.py` `PersianDigitsMiddleware` converts 0-9 to ۰-۹ in HTML text nodes of `site` namespace responses (200/404, text/html, not streaming). Attributes, entities, script/style/textarea/pre/code and `data-keep-latin` zones are untouched; the public dog code uses `<span data-keep-latin dir="ltr">`. Tests: `apps/core/tests/test_persian_digits.py`.
 - 2026-12-06 (step 2): `|jalali` now converts aware datetimes with `timezone.localtime` and accepts the format `"long"` (Persian month name, fa_IR); every public date already uses it (dog birth date, post `published_at`, comment `created_at`); JSON-LD keeps ISO dates on purpose. `commas` docstring updated. Test: `apps/site/tests/test_jalali_dates.py`. Fixed `test_card_has_contact_button_and_rules_link_only_with_rules` (checks the about section only, since the menu always links /rules/).
 - 2026-12-06 (step 3): English-only slugs. `apps/core/slugs.py` (`validate_english_slug`, `EnglishSlugField`, `assign_slug`, `unique_slug`) replaces the unicode helpers; `apps/blog/slugs.py` deleted. Breed/Variety/Dog slugs are editable form fields (blank = `name_en` ASCII, else `breed-<id>`/`variety-<id>`, Dog `dog-<code>`); Breed slug `dog` is reserved. Post/Category/Tag use the same validator. Migrations `pedigree/0017`, `blog/0004`, data migration `pedigree/0018_data_english_slugs` (regenerates non-ASCII slugs, deletes non-ASCII `PostSlugHistory`; no redirects). `pedigree/0015` now carries its own copy of the old helpers. Tests: `apps/core/tests/test_english_slugs.py`.
+- 2026-12-06 (step 4): public URL tree is `/our-dogs/` (`dog_list`), `/our-dogs/dog/<slug>/` (`dog_detail`), `/our-dogs/<slug>/` (`breed_detail`), `/our-dogs/<breed_slug>/<slug>/` (`variety_detail`). The old `breeds/…` and `dog/…` public routes and the three `Legacy*RedirectView`s were deleted (no redirects); `site:dog_list` added to the static sitemap. Tests: `apps/site/tests/test_url_tree.py`.

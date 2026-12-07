@@ -71,7 +71,7 @@ class SeoHeadTests(TestCase):
 
     def test_dog_page(self):
         r = self.client.get(reverse("site:dog_detail", args=[self.dog.slug]))
-        self.assertContains(r, f'<link rel="canonical" href="{BASE}/dog/{self.dog.slug}/">')
+        self.assertContains(r, f'<link rel="canonical" href="{BASE}/our-dogs/dog/{self.dog.slug}/">')
         self.assertContains(r, '<meta property="og:title" content="Rex — ')
         self.assertContains(r, "Rex — نر، نژاد پیت‌بول (APBT)")
         self.assertNotContains(r, 'name="robots"')
