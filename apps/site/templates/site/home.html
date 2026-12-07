@@ -39,14 +39,15 @@
   {% endif %}
   <div class="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pb-28 sm:pt-20"{% if kennel.hero_desktop_url %} data-hero-grid="{% if counters %}counters{% else %}plain{% endif %}"{% endif %}>
     <div data-hero-text>
-    {% if kennel.name_en %}<p class="mb-2 text-sm tracking-widest text-brass-500 sm:mb-3"><span dir="ltr">{{ kennel.name_en|upper }}</span></p>{% endif %}
+    {% if kennel.title_graphic_src %}<p class="mb-2 sm:mb-3"><img src="{{ kennel.title_graphic_src }}" alt="{% firstof kennel.name_en kennel.name %}" data-title-graphic style="display:block;height:auto;max-width:min(100%,22rem)"></p>
+    {% elif kennel.name_en %}<p class="mb-2 text-sm tracking-widest text-brass-500 sm:mb-3"><span dir="ltr">{{ kennel.name_en|upper }}</span></p>{% endif %}
     <h1 class="max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">{{ kennel.name }}</h1>
     {% if kennel.short_description %}<p class="mt-3 max-w-2xl text-lg leading-8 text-steel-200 sm:mt-5">{{ kennel.short_description }}</p>{% endif %}
     <div class="mt-5 flex flex-wrap gap-3 sm:mt-8">
       {% if kennel.phone %}
-      <a href="tel:{{ kennel.phone }}" class="inline-block rounded-lg bg-brass-500 px-6 py-3 font-medium text-ink-900 hover:bg-brass-100">تماس با ما <span dir="ltr">{{ kennel.phone }}</span></a>
+      <a href="tel:{{ kennel.phone }}" class="inline-flex items-center gap-2 rounded-lg bg-brass-500 px-6 py-3 font-medium text-ink-900 hover:bg-brass-100">{% icon "phone" "h-5 w-5" %}<span>تماس با ما <span dir="ltr">{{ kennel.phone }}</span></span></a>
       {% endif %}
-      <a href="{% url 'site:contact' %}" class="inline-block rounded-lg border border-steel-500 px-6 py-3 font-medium text-white hover:bg-ink-800">ارسال پیام</a>
+      <a href="{% url 'site:contact' %}" class="inline-flex items-center gap-2 rounded-lg border border-steel-500 px-6 py-3 font-medium text-white hover:bg-ink-800">{% icon "mail" "h-5 w-5" %}<span>ارسال پیام</span></a>
     </div>
     </div>
     {% if kennel.hero_desktop_url %}
@@ -132,10 +133,10 @@
 {% if latest_posts or latest_dogs %}
 <div class="home-latest-wrap">
 {% if latest_posts %}
-<section class="mx-auto max-w-6xl" aria-label="آخرین نوشته‌های وبلاگ" data-home-latest="posts">
+<section class="mx-auto max-w-6xl" aria-label="جدیدترین نوشته‌ها" data-home-latest="posts">
   <div class="mb-4 flex items-baseline justify-between gap-4 px-4 sm:px-6">
-    <h2 class="text-2xl font-bold text-ink-900">آخرین نوشته‌های وبلاگ</h2>
-    <a href="{% url 'site:blog_list' %}" class="shrink-0 text-sm font-medium text-steel-600 hover:underline">مشاهدهٔ همه ←</a>
+    <h2 class="flex items-center gap-2 text-2xl font-bold text-ink-900">{% icon "newspaper" "h-5 w-5" %}<span>جدیدترین نوشته‌ها</span></h2>
+    <a href="{% url 'site:blog_list' %}" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-steel-600 hover:underline"><span>مشاهدهٔ همه</span>{% icon "arrow-left" "h-5 w-5" %}</a>
   </div>
   <ul class="home-row">
     {% for post in latest_posts %}
@@ -146,10 +147,10 @@
 {% endif %}
 
 {% if latest_dogs %}
-<section class="mx-auto max-w-6xl pt-8 sm:pt-10" aria-label="آخرین سگ‌های ثبت‌شده" data-home-latest="dogs">
+<section class="mx-auto max-w-6xl pt-8 sm:pt-10" aria-label="جدیدترین سگ‌ها" data-home-latest="dogs">
   <div class="mb-4 flex items-baseline justify-between gap-4 px-4 sm:px-6">
-    <h2 class="text-2xl font-bold text-ink-900">آخرین سگ‌های ثبت‌شده</h2>
-    <a href="{% url 'site:dog_list' %}" class="shrink-0 text-sm font-medium text-steel-600 hover:underline">مشاهدهٔ همهٔ سگ‌ها ←</a>
+    <h2 class="flex items-center gap-2 text-2xl font-bold text-ink-900">{% icon "paw" "h-5 w-5" %}<span>جدیدترین سگ‌ها</span></h2>
+    <a href="{% url 'site:dog_list' %}" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-steel-600 hover:underline"><span>مشاهدهٔ همه</span>{% icon "arrow-left" "h-5 w-5" %}</a>
   </div>
   <ul class="home-row">
     {% for dog in latest_dogs %}
@@ -200,7 +201,7 @@
 (function () {
   var els = document.querySelectorAll("[data-count]");
   if (!els.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function fmt(n) { return Math.round(n).toLocaleString("fa-IR"); }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;

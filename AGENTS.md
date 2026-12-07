@@ -220,7 +220,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 - [x] 8 Sponsor model + panel
 - [x] 9 HomeCard button fields
 - [x] 10 Top bar
-- [ ] 11 Hero + headings + counter JS
+- [x] 11 Hero + headings + counter JS
 - [ ] 12 Sponsors strip + page order
 - [ ] 13 Service cards
 - [ ] 14 Final check + AGENTS.md sync
@@ -275,3 +275,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-06 (step 8): `core.Sponsor(StoredFileMixin, TimeStampedModel)`: required `image` (`sponsors/…`, same ext/size validation as `HomeCard`), `hover_text` (120), `sort_order`, `is_active`, no link. Admin-only panel CRUD `settings/sponsors/new|<pk>/edit|<pk>/delete` (`sponsor_create/update/delete`, reusing `_CardMixin` and `home_item_form.html`), list + «افزودن لوگو» in `settings.html`, file cleanup signal. Migration `core/0018_sponsor`. The public strip is step 12. Tests: `apps/core/tests/test_sponsors.py`.
 - 2026-12-06 (step 9): `HomeCard.button_label` (60) and `button_url` (500), both-or-none, URL must start with `/` (not `//`) or `https://` (checked in `HomeCard.clean`, shown by `HomeCardForm`). Migration `core/0019_homecard_button`. Rendering the button on the home page belongs to the home-page steps. Tests: `apps/core/tests/test_homecard_button.py`.
 - 2026-12-06 (step 10): `templates/components/header.html`: the «ورود»/«ورود به پنل» buttons are gone (no login or panel link in the public header). New `<nav aria-label="دسترسی سریع">`: «استعلام اصالت» (`site:track`, white primary button), «تماس با ما» (`site:contact`) and «تماس تلفنی» (`tel:` link, only when `kennel.phone` is set), each with an icon; labels show from `sm` up via an inline `<style>` (`.qa-label`), aria-labels always present. Tests: `apps/site/tests/test_top_bar.py`.
+- 2026-12-06 (step 11): `site/home.html` hero: `kennel.title_graphic_src` `<img data-title-graphic>` replaces the small `name_en` line (text kept when empty); `phone`/`mail` icons inside the two hero buttons. Row headings, aria-labels and view-all links are now «جدیدترین نوشته‌ها» / «جدیدترین سگ‌ها» / «مشاهدهٔ همه» with `newspaper`/`paw` before the headings and `arrow-left` replacing «←». Counter JS formats with `fa-IR`. Tests: `apps/site/tests/test_home_hero.py`.
