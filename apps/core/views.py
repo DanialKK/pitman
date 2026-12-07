@@ -51,7 +51,7 @@ class KennelSettingsForm(StyledModelForm):
     class Meta:
         model = KennelSettings
         fields = [
-            "name", "name_en", "short_description", "logo_image", "default_generations",
+            "name", "name_en", "short_description", "logo_image", "title_graphic", "default_generations",
             "hero_image_mobile", "hero_image_desktop",
             "about_title", "full_description", "about_image",
             "rules_title", "rules_html",
@@ -64,6 +64,7 @@ class KennelSettingsForm(StyledModelForm):
             "hero_image_mobile": forms.HiddenInput(),
             "hero_image_desktop": forms.HiddenInput(),
             "logo_image": forms.HiddenInput(),
+            "title_graphic": forms.HiddenInput(),
             "about_image": forms.HiddenInput(),
             "rules_html": forms.Textarea(attrs={"rows": 14}),
         }

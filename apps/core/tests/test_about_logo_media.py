@@ -46,7 +46,7 @@ class AboutLogoMediaTests(TestCase):
     def test_panel_shows_pickers_with_help_text_and_required_mark(self):
         r = self.client.get(reverse("core:settings"))
         html = r.content.decode()
-        self.assertEqual(html.count("data-media-field"), 4)          # دو عکس هدر + لوگو + معرفی ما
+        self.assertEqual(html.count("data-media-field"), 5)          # دو عکس هدر + لوگو + عکس عنوان + معرفی ما
         self.assertIn("به‌صورت تکرارشونده", html)                   # راهنمای عکس معرفی ما
         self.assertIn("الزامی", html)
         self.assertNotIn('name="about_image_url"', html)              # دیگر فیلد لینک نیست
@@ -54,8 +54,8 @@ class AboutLogoMediaTests(TestCase):
 
     def test_required_picker_has_no_remove_button_but_logo_has(self):
         html = self.client.get(reverse("core:settings")).content.decode()
-        # دو عکس هدر + لوگو دکمهٔ حذف دارند؛ عکس معرفی ما (الزامی) ندارد
-        self.assertEqual(html.count("data-mf-remove"), 3)
+        # دو عکس هدر + لوگو + عکس عنوان دکمهٔ حذف دارند؛ عکس معرفی ما (الزامی) ندارد
+        self.assertEqual(html.count("data-mf-remove"), 4)
 
     def test_media_used_as_about_or_logo_cannot_be_deleted(self):
         about, logo = _media("about"), _media("logo")

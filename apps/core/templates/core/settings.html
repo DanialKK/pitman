@@ -22,6 +22,7 @@
       {% include "core/_media_field.html" with field=form.logo_image url=form.instance.logo_src preview_class="h-16 w-16 rounded-lg bg-steel-50 object-cover" %}
       {% with field=form.default_generations %}{% include "partials/field.html" %}{% endwith %}
     </div>
+    {% include "core/_media_field.html" with field=form.title_graphic url=form.instance.title_graphic_src preview_class="h-16 max-w-full rounded-lg bg-steel-50 object-contain" %}
   </fieldset>
   <fieldset class="space-y-4 rounded-xl bg-white p-6 shadow-sm"><legend class="px-2 font-bold">عکس هدر صفحهٔ اصلی</legend>
     <p class="text-xs text-steel-500">عکس‌ها را از کتابخانهٔ رسانه انتخاب یا آپلود کنید. گوشی: عکس کل هدر را می‌پوشاند (وسط عکس دیده می‌شود). صفحهٔ بزرگ: عکس بدون پس‌زمینه (PNG شفاف) سمت چپ هدر، بزرگ و چپ‌چسب، قرار می‌گیرد. اگر فقط عکس گوشی را بگذارید، در صفحهٔ بزرگ کل هدر را می‌پوشاند.</p>

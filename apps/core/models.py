@@ -69,6 +69,11 @@ class KennelSettings(models.Model):
         help_text="اختیاری. لوگوی کوچک کنار نام مجموعه در هدر سایت (به‌صورت مربع نمایش داده می‌شود). "
                   "عکس مربع و ساده بهتر است؛ از کتابخانهٔ رسانه انتخاب یا آپلود کنید.",
     )
+    title_graphic = models.ForeignKey(
+        "blog.Media", verbose_name="عکس عنوان انگلیسی", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+        help_text="عکس عنوان انگلیسی به‌صورت فونت گرافی (PNG/WebP/SVG شفاف) که در صفحهٔ اصلی جای نوشتهٔ انگلیسی می‌نشیند؛ خالی = همان نام انگلیسی",
+    )
     # قدیمی: جایگزین شده با logo_image (مایگریشن 0015). فقط برای سازگاری می‌ماند.
     logo_url = models.URLField("لینک لوگو (قدیمی)", max_length=1000, blank=True)
     default_generations = models.PositiveSmallIntegerField(
@@ -134,6 +139,11 @@ class KennelSettings(models.Model):
     def about_image_src(self) -> str:
         """آدرس عکس زمینهٔ «معرفی ما»: از کتابخانهٔ رسانه، وگرنه لینک قدیمی."""
         return self.about_image.display_url if self.about_image_id else self.about_image_url
+
+    @property
+    def title_graphic_src(self) -> str:
+        """آدرس عکس عنوان انگلیسی؛ خالی = نوشتهٔ name_en نمایش داده می‌شود."""
+        return self.title_graphic.display_url if self.title_graphic_id else ""
 
     @property
     def logo_src(self) -> str:
