@@ -69,8 +69,8 @@ class TrackSearchTests(TestCase):
         for junk in ("x", "12345678901234567890", "K7M2QXO1"):
             self.assertEqual(self.client.get(f"/track/{junk}/").status_code, 404, junk)
 
-    def test_menu_login_link_for_anonymous_and_panel_for_users(self):
-        self.assertContains(self.client.get(reverse("site:track")), reverse("accounts:login"))
+    def test_public_header_has_no_login_or_panel_link(self):
+        self.assertNotContains(self.client.get(reverse("site:track")), reverse("accounts:login"))
         User.objects.create_user("u", "u@example.com", "pw")
         self.client.login(username="u", password="pw")
-        self.assertContains(self.client.get(reverse("site:track")), reverse("core:dashboard"))
+        self.assertNotContains(self.client.get(reverse("site:track")), reverse("core:dashboard"))

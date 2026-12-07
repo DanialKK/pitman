@@ -18,7 +18,7 @@ class HomePageTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(reverse("core:home"), "/")
         self.assertContains(r, "پیت من")
-        self.assertContains(r, reverse("accounts:login"))
+        self.assertNotContains(r, reverse("accounts:login"))  # هدر عمومی لینک ورود ندارد
 
     def test_descriptions_counters_cards_are_rendered_in_order(self):
         ks = KennelSettings.load()
@@ -60,7 +60,7 @@ class HomePageTests(TestCase):
         user = User.objects.create_user("u", password="pw", role="viewer")
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("core:dashboard")).status_code, 200)
-        self.assertContains(self.client.get(reverse("core:home")), "ورود به پنل")
+        self.assertNotContains(self.client.get(reverse("core:home")), "ورود به پنل")  # هدر عمومی دیگر دکمهٔ پنل ندارد
 
     def test_login_redirects_to_dashboard_and_logout_to_home(self):
         User.objects.create_user("u", password="pw", role="viewer")
