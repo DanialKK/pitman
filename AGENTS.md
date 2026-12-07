@@ -22,6 +22,7 @@ State of `main` at commit `a09e6cd` (2026-12-05). Everything below was read from
 ## Stack and environment
 
 - Python 3.12/3.13, Django 5.2, django-environ, django-tailwind (Node 22 needed to build CSS), django-storages[s3], jdatetime, nh3 (HTML sanitizer), whitenoise. QR generation dependencies were added to `requirements/base.txt` and `dev.txt` with the dog-code work (see those files). The public site uses HTMX and Alpine.js as **local static files**: `theme/static_src/copy-vendor.mjs` copies them from `node_modules` to `theme/static/vendor/{htmx,alpinejs}/` during `tailwind install` / `build`, next to TinyMCE. No CDN.
+- Public pages show Persian digits: `apps.core.middleware.PersianDigitsMiddleware` turns 0-9 into ۰-۹ in the HTML text of `site` responses. Put `data-keep-latin` on an element (and `dir="ltr"`) to keep Latin digits inside it (the dog code does). Attributes, URLs and script/style/textarea/pre/code are never touched, so tests must assert on attributes, hrefs and digit-free text, not on digit form. Counter JS uses `toLocaleString("fa-IR")`.
 - Settings: `config/settings/{base,dev,prod,test}.py`. `base.py` reads `.env`. `manage.py` defaults to `config.settings.dev`. **Tests use `--settings=config.settings.test`.**
 - Install: see README.md. Run tests: `python manage.py test apps --settings=config.settings.test`. The suite was about 260 tests before the public site was added and is larger now (new files under `apps/site/tests/`, `apps/pedigree/tests/test_public_selectors.py`, `test_codes_qr.py`). It must stay green. S3 tests need `moto[s3]` and skip without it.
 - Never commit `.env`, `db.sqlite3`, `media/`, `.venv/`, `theme/static/vendor/`, `theme/static/css/dist/`, or `node_modules/`. They are in `.gitignore`.
@@ -32,7 +33,7 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 
 | App | Owns |
 |---|---|
-| `core` | `KennelSettings` (singleton, `KennelSettings.load()`), `HomeCard`, `HomeCounter`, `HomeFAQ`, `FAQItem` (abstract base), navigation registry, dashboard registry, mixins, shared forms, template tags (`core_tags`: `jalali`, `icon`, `commas`). `KennelSettings.qr_label` (Latin text in the QR center, edited in Django admin only). The old panel `HomeView` still exists but `/` is now served by `site:home` (see compatibility). |
+| `core` | `KennelSettings` (singleton, `KennelSettings.load()`), `HomeCard` (image, title, text, optional `button_label` + `button_url`, both or none), `HomeCounter`, `HomeFAQ`, `Sponsor` (logo `image`, `hover_text`, `sort_order`, `is_active`; admin-only panel CRUD under `settings/sponsors/`), `FAQItem` (abstract base), `middleware.py` (`PersianDigitsMiddleware`), `slugs.py` (English slug field and helpers), navigation registry, dashboard registry, mixins, shared forms, template tags (`core_tags`: `jalali`, `icon`, `commas`). `KennelSettings.title_graphic` (optional `blog.Media`, `title_graphic_src`: replaces the small `name_en` line in the home hero) and `KennelSettings.qr_label` (Latin text in the QR center, edited in Django admin only). The old panel `HomeView` still exists but `/` is now served by `site:home` (see compatibility). |
 | `accounts` | `User` (custom, has `role`), `Role` (`viewer` < `editor` < `admin`, `Role.at_least`). |
 | `pedigree` | `Dog`, `Breed`, `Variety`, `Litter`, `Person`, `DogOwnership`, `DogRegistration`, `DogTitle`, `DogDisease`, `HealthRecord`, `MedicalEvent`, `WeightLog`, `TemperamentProfile`, `TemperamentTest`, `DogMedia`, `VarietyFAQ`, lookups (`Bloodline`, `CoatColor`, `Registry`, `HealthTestType`, `PersonalityTag`, `Interest`, `Disease`). Services: `services/tree.py` (ancestors, cycles, `build_pedigree(..., with_media=False)`), `services/inbreeding.py` (COI), `services/media.py`, `services/codes.py` (dog code), `services/qr.py` + `services/qr_font.py` (QR). Selectors in `selectors.py` (including the public ones: `public_dogs`, `public_dog_by_code`, `public_offspring`, `split_dogs_by_role`, `group_dogs_by_variety`, `breeding_summary`). `public_profile.py` is the whitelist for the public dog page. Seeds in `seed_data.py`; demo commands `seed_demo` and `seed_public_demo`. |
 | `breeding` | `Mating` (+ `gestation_days`, expected due date, status). Services: `services.py` (dog summary, warnings, litter linking). |
@@ -112,7 +113,7 @@ Lives in `apps/site` (no models) and is mounted at the site root in `config/urls
 
 | Path | Name | What it does |
 |---|---|---|
-| `/` | `home` | `KennelSettings`, active `HomeCounter`, `HomeCard` (3D ring), `HomeFAQ`. |
+| `/` | `home` | Order: hero → counters → sponsors strip (only with active `Sponsor`s) → services ring (`HomeCard`, 3D) → «جدیدترین نوشته‌ها» → «جدیدترین سگ‌ها» → about («معرفی ما») → FAQ. |
 | `/rules/` | `rules` | Rules page. Text is `KennelSettings.rules_html` (full blog editor in panel settings, sanitized with `blog.sanitize`, rendered with `blog.render`). There is no separate about page: «معرفی ما» is a section of the home page. |
 | `/contact/` | `contact` | Form that saves a `ContactMessage`. `?dog=<pk>` pre-fills the subject, only for a public dog with `show_contact_button`. |
 | `/our-dogs/` | `dog_list` | All public dogs grouped by breed (also in the static sitemap). |
@@ -127,6 +128,13 @@ Lives in `apps/site` (no models) and is mounted at the site root in `config/urls
 | `/articles/<slug>/` | `post_detail` | Post with `PostFAQ`, related posts, comments. An old slug answers 301 to the new one (`get_live_post`). |
 
 Route order matters: `articles/menu-posts/` and `articles/category/<slug>/` must stay above `articles/<str:slug>/`, or they are taken as slugs.
+
+**Header.** `components/header.html` has no login or panel link. It shows the site name and a `دسترسی سریع` nav with three icon buttons: «استعلام اصالت» (`/track/`), «تماس با ما» (`/contact/`) and, only when `kennel.phone` is set, «تماس تلفنی» (`tel:`). Labels show from `sm` up; aria-labels are always present.
+
+**Home page details** (`site/home.html`, tests `test_home_hero.py`, `test_home_sponsors.py`, `test_home_ring.py`, `test_home_latest.py`)
+- Hero: `kennel.title_graphic_src` `<img data-title-graphic>` replaces the small `name_en` text; the two buttons («تماس با ما», «ارسال پیام») carry `phone`/`mail` icons. Row headings have `newspaper`/`paw` icons and the «مشاهدهٔ همه» links end with the `arrow-left` icon (no «←» characters). Icons come only from `ICONS` through `{% icon %}`, before headings and inside buttons.
+- Sponsors strip: `HomeView` passes `sponsors`, `sponsor_repeats` (`ceil(12/n)`) and `sponsor_seconds` (`max(20, n·k·3)`). Pure CSS loop moving right to left: `dir="ltr"` wrapper, `overflow-x:clip`, two identical halves (second `aria-hidden`), `translateX(0 → -50%)`, hover pauses and shows the `data-tip` tooltip, `prefers-reduced-motion` = no animation and horizontal scroll. It must not contain `left:-` or `10000px`.
+- Service cards: bigger text (`text-2xl sm:text-3xl` title, `text-base sm:text-lg leading-8 line-clamp-6` body). The `HomeCard` button is an `<a data-card-button>` shown only when label and url both exist; `ring-carousel.js` lets `pointerdown` on an `<a>` through and gives `tabindex="-1"` to anchors in cloned cards. Do not add `<button>`, `data-ring-prev/next/dot`.
 
 **Menu** (hamburger, same on mobile and desktop): breeds with their subtypes, "استعلام و رهگیری" (`/track/`), blog categories plus a few random posts of the selected category (HTMX), rules (قوانین), contact us.
 
@@ -154,7 +162,7 @@ Route order matters: `articles/menu-posts/` and `articles/category/<slug>/` must
 - Dogs: only `is_public` dogs, through the selectors in `pedigree/selectors.py` (`public_dogs`, `public_dog_by_code`, `public_offspring`). `is_public` is in the dog form in the panel. **Never query `Dog` for a public page without `is_public=True`.**
 - Breed and subtype text: `Breed` and `Variety` both have `description`. `VarietyFAQ` holds subtype FAQs; a breed-level FAQ would be a new model in `pedigree`, with a migration and a panel screen.
 - Posts: `live_posts()`, `posts_in_category()`, `related_posts()`, `get_live_post()` and `post.html`. Comments: `comments_block`.
-- Blog slugs are Persian (`allow_unicode`), so public post URLs use `<str:slug>`.
+- All public slugs are English (see the slug rule in the business rules); the `<str:slug>` converters only receive ASCII slugs. `tests/test_public_urls_ascii.py` fails if a Persian character appears in a public link or sitemap URL. Dates on public pages use `{{ value|jalali }}` (aware datetimes are converted with `timezone.localtime`; format `"long"` gives the Persian month name).
 - The comment and contact forms issue the anti-spam token when the form renders.
 
 **Demo data.** `python manage.py seed_public_demo` creates breeds and subtypes with FAQs, breeders and puppies, sample photos, blog posts, comments and home content so the public site can be checked by eye. It is idempotent; `--no-photos` skips photos, and with an active S3 server it does not upload photos by default. Covered by `tests/test_seed_public_demo.py`.
@@ -174,7 +182,7 @@ The panel and the public site share one URLconf, one database and the same `Kenn
 
 - `config/urls.py` includes `apps.site.urls` before `apps.core.urls`. Both define `""`, so `/` is served by `site:home`; the panel's old `core:home` view is shadowed. `LOGIN_REDIRECT_URL = "core:dashboard"` (panel) and `LOGOUT_REDIRECT_URL = "core:home"` (resolves to `/`, the public home). Do not reorder the includes.
 - `apps.core.context_processors.panel` runs for every template, public pages included. Keep it cheap and free of anything that assumes a logged-in user.
-- Panel settings that feed the public site: `Dog.is_public` and `contact_button_enabled` (dog form), `role` (breeder or puppy rows), `Breed`/`Variety` descriptions and `VarietyFAQ`, `HomeCard`/`HomeCounter`/`HomeFAQ` and `KennelSettings` (settings screens), blog `status` and `published_at`, comment moderation (`COMMENTS_AUTO_APPROVE=False` means new comments wait for approval). `KennelSettings.qr_label` is edited only in Django admin.
+- Panel settings that feed the public site: `KennelSettings.title_graphic`, `Sponsor` (settings screen, admin only), `HomeCard.button_label/button_url`, `Dog.is_public` and `contact_button_enabled` (dog form), `role` (breeder or puppy rows), `Breed`/`Variety` descriptions and `VarietyFAQ`, `HomeCard`/`HomeCounter`/`HomeFAQ` and `KennelSettings` (settings screens), blog `status` and `published_at`, comment moderation (`COMMENTS_AUTO_APPROVE=False` means new comments wait for approval). `KennelSettings.qr_label` is edited only in Django admin.
 - A panel change that renames or removes a field used by `public_profile.py`, the public selectors or the home templates must update the public side and its tests in the same change.
 - If you add a panel URL, check it does not shadow a public one (and the other way round). Public routes use the exact prefixes in the table above.
 
@@ -183,7 +191,8 @@ The panel and the public site share one URLconf, one database and the same `Kenn
 - Breed-level FAQ (needs a new model, migration and panel screen).
 - Breeding waiting list and puppy sale flow (deposit, reservation).
 - `events`, `reports`, and `api` apps are empty skeletons.
-- No sitemap, `robots.txt` or SEO/Open Graph handling was found in the URLconf; check before assuming.
+- Sitemap, `robots.txt` and basic SEO head tags exist in `apps/site` (`sitemaps.py`, `site_seo` tags); a full SEO audit and a shared cache for rate limits in production are not done.
+- The public home page has no login link on purpose; staff open `/dashboard/` directly (login page title «سیستم مدیریت»).
 - Public dog search or filtering beyond breed, subtype and `/track/` does not exist.
 
 ## Workflow for changes
@@ -223,7 +232,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 - [x] 11 Hero + headings + counter JS
 - [x] 12 Sponsors strip + page order
 - [x] 13 Service cards
-- [ ] 14 Final check + AGENTS.md sync
+- [x] 14 Final check + AGENTS.md sync
 
 ## Change history and debugging notes
 
@@ -278,3 +287,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-06 (step 11): `site/home.html` hero: `kennel.title_graphic_src` `<img data-title-graphic>` replaces the small `name_en` line (text kept when empty); `phone`/`mail` icons inside the two hero buttons. Row headings, aria-labels and view-all links are now «جدیدترین نوشته‌ها» / «جدیدترین سگ‌ها» / «مشاهدهٔ همه» with `newspaper`/`paw` before the headings and `arrow-left` replacing «←». Counter JS formats with `fa-IR`. Tests: `apps/site/tests/test_home_hero.py`.
 - 2026-12-06 (step 12): home page order is hero → counters → sponsors strip → services ring → rest. `HomeView` adds `sponsors` (active, `sort_order`, `id`), `sponsor_repeats` (`ceil(12/n)`) and `sponsor_seconds` (`max(20, n·k·3)`). `site/home.html`: pure-CSS right-to-left infinite loop (`dir="ltr"` wrapper with `overflow-x:clip`, two identical halves, second `aria-hidden`, `translateX(0→-50%)`), 3.5rem lazy logos, CSS tooltip from `data-tip` and pause on hover, reduced-motion = no animation + horizontal scroll. Strip only when sponsors exist. Tests: `apps/site/tests/test_home_sponsors.py`.
 - 2026-12-06 (step 13): service cards in `site/home.html` are bigger (title `text-2xl sm:text-3xl`, body `text-base sm:text-lg leading-8 line-clamp-6`, stronger bottom gradient). `HomeCard` button renders as `<a data-card-button>` below the text only when label and url both exist. `ring-carousel.js`: `pointerdown` returns early for clicks on an `<a>` (so the stage no longer captures the pointer), cloned cards get `tabindex="-1"` on anchors. Tests: `apps/site/tests/test_home_ring.py`.
+- 2026-12-06 (step 14): final check: full suite green, `makemigrations --check` clean, public links and sitemap are ASCII (`apps/site/tests/test_public_urls_ascii.py`). AGENTS.md synced: `core` row, home order and titles, header, digits middleware with `data-keep-latin`, English slugs, jalali rule, no legacy routes or Persian blog slugs.
