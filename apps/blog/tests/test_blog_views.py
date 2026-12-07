@@ -43,11 +43,11 @@ class BlogAccessTests(TestCase):
         self.client.force_login(self.editor)
         r = self.client.post(reverse("blog:post_create"), {
             "title": "تغذیه توله در ماه اول", "excerpt": "کوتاه", "content": "<p>سلام</p>",
-            "status": "draft", "action": "publish", "tags_text": "تغذیه، توله، تغذیه"})
+            "slug": "puppy-first-month", "status": "draft", "action": "publish", "tags_text": "تغذیه، توله، تغذیه"})
         self.assertEqual(r.status_code, 302, r.context["form"].errors if r.context else "")
         p = Post.objects.get(title="تغذیه توله در ماه اول")
         self.assertEqual(p.status, "published")
-        self.assertTrue(p.slug)
+        self.assertEqual(p.slug, "puppy-first-month")
         self.assertIsNotNone(p.published_at)
         self.assertEqual(p.author, self.editor)
         self.assertEqual([c.name for c in p.categories.all()], ["بدون دسته‌بندی"])

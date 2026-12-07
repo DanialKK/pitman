@@ -6,6 +6,10 @@
 from django.db import models
 
 from apps.core.models import TimeStampedModel
+from apps.core.slugs import (
+    RESERVED_BREED_SLUGS, SLUG_UNIQUE, EnglishSlugField, assign_slug, finish_id_slug, validate_breed_slug,
+    validate_english_slug,
+)
 
 
 class LookupBase(TimeStampedModel):
@@ -26,7 +30,7 @@ class LookupBase(TimeStampedModel):
 class Breed(LookupBase):
     """نژاد (مثلاً پیت‌بول، دوبرمن). زیررده‌های هر نژاد در Variety هستند و جدا تعریف می‌شوند."""
 
-    slug = models.SlugField("اسلاگ", max_length=100, unique=True, allow_unicode=True, editable=False)
+    slug = EnglishSlugField("اسلاگ", max_length=100, unique=True, validators=[validate_english_slug, validate_breed_slug])
 
     meta_title = models.CharField(
         "عنوان سئو", max_length=70, blank=True,
@@ -42,11 +46,11 @@ class Breed(LookupBase):
         verbose_name_plural = "نژادها"
 
     def save(self, *args, **kwargs):
-        if not self.slug:  # فقط هنگام ساخت؛ با ویرایش نام ثابت می‌ماند
-            from apps.core.slugs import unique_scoped_slug
-
-            self.slug = unique_scoped_slug(Breed, self.name, fallback="breed")
+        # خالی: از name_en (ASCII) وگرنه breed-<id>؛ با تغییر نام عوض نمی‌شود
+        needs_id = assign_slug(self, prefix="breed", source=self.name_en, reserved=RESERVED_BREED_SLUGS)
         super().save(*args, **kwargs)
+        if needs_id:
+            finish_id_slug(self, prefix="breed")
 
 
 class Variety(LookupBase):
@@ -57,7 +61,7 @@ class Variety(LookupBase):
         on_delete=models.PROTECT, related_name="varieties",
     )
     name = models.CharField("نام", max_length=120)
-    slug = models.SlugField("اسلاگ", max_length=100, allow_unicode=True, editable=False)
+    slug = EnglishSlugField("اسلاگ", max_length=100)
     is_mix = models.BooleanField("میکس است", default=False)
 
     meta_title = models.CharField(
@@ -75,18 +79,20 @@ class Variety(LookupBase):
         ordering = ["breed__sort_order", "breed__name", "sort_order", "name"]
         constraints = [
             models.UniqueConstraint(fields=["breed", "name"], name="uniq_variety_per_breed"),
-            models.UniqueConstraint(fields=["breed", "slug"], name="uniq_variety_slug_per_breed"),
+            models.UniqueConstraint(fields=["breed", "slug"], name="uniq_variety_slug_per_breed",
+                                    violation_error_message=SLUG_UNIQUE),
         ]
 
     def save(self, *args, **kwargs):
-        if not self.slug:  # فقط هنگام ساخت؛ با ویرایش نام ثابت می‌ماند
-            from apps.core.slugs import unique_scoped_slug
-
-            self.slug = unique_scoped_slug(Variety, self.name, fallback="variety", breed_id=self.breed_id)
+        # خالی: از name_en (ASCII) وگرنه variety-<id>؛ با تغییر نام عوض نمی‌شود
+        scope = {"breed_id": self.breed_id}
+        needs_id = assign_slug(self, prefix="variety", source=self.name_en, **scope)
         super().save(*args, **kwargs)
+        if needs_id:
+            finish_id_slug(self, prefix="variety", **scope)
 
     # ترتیب فیلدها در فرم لیست پایه: اول نژاد، بعد نام زیررده
-    FORM_FIELDS = ["breed", "name", "name_en", "description", "is_mix", "sort_order", "is_active",
+    FORM_FIELDS = ["breed", "name", "name_en", "slug", "description", "is_mix", "sort_order", "is_active",
                    "meta_title", "meta_description"]
 
     @property

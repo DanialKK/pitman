@@ -10,6 +10,7 @@
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {% with field=form.name %}{% include "partials/field.html" %}{% endwith %}
       {% with field=form.call_name %}{% include "partials/field.html" %}{% endwith %}
+      {% with field=form.slug %}{% include "partials/field.html" %}{% endwith %}
       {% with field=form.sex %}{% include "partials/field.html" %}{% endwith %}
       {% with field=form.birth_date %}{% include "partials/field.html" %}{% endwith %}
       {% with field=form.status %}{% include "partials/field.html" %}{% endwith %}

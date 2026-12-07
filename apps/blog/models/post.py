@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.core.models import TimeStampedModel
 
 from .. import sanitize
-from ..slugs import unique_slug
+from apps.core.slugs import EnglishSlugField, assign_slug, finish_id_slug, unique_slug
 from .taxonomy import Category
 
 MAX_REVISIONS = 25
@@ -54,8 +54,7 @@ class Post(TimeStampedModel):
         TRASHED = "trashed", "زباله‌دان"
 
     title = models.CharField("عنوان", max_length=200)
-    slug = models.SlugField("اسلاگ", max_length=200, allow_unicode=True, unique=True, blank=True,
-                            help_text="بخش آدرس نوشته؛ خالی بگذارید تا از عنوان ساخته شود.")
+    slug = EnglishSlugField("اسلاگ", max_length=200, unique=True)
     excerpt = models.TextField("متن کوتاه", blank=True, validators=[MaxLengthValidator(500)],
                                help_text="چکیدهٔ نوشته (حداکثر ۵۰۰ نویسه) برای فهرست‌ها و اشتراک‌گذاری.")
     content = models.TextField("متن کامل", blank=True)
@@ -148,12 +147,11 @@ class Post(TimeStampedModel):
         if self.pk:
             old_slug = Post.objects.filter(pk=self.pk).values_list("slug", flat=True).first()
 
-        if not self.slug:
-            self.slug = unique_slug(Post, self.title, instance=self, max_length=200, fallback="post",
-                                    extra_taken=self._history_taken)
-        else:
-            self.slug = unique_slug(Post, self.slug, instance=self, max_length=200, fallback="post",
-                                    extra_taken=self._history_taken)
+        # خالی: post-<id> (پیش‌نویس)؛ تایپ‌شده: در صورت برخورد با -2، -3، ...
+        typed = bool(self.slug)
+        needs_id = assign_slug(self, prefix="post", max_length=200, extra_taken=self._history_taken)
+        if typed:
+            self.slug = unique_slug(Post, self.slug, exclude_pk=self.pk, max_length=200, extra_taken=self._history_taken)
 
         from .. import services
 
@@ -172,6 +170,8 @@ class Post(TimeStampedModel):
 
         with transaction.atomic():
             super().save(*args, **kwargs)
+            if needs_id:
+                finish_id_slug(self, prefix="post", max_length=200, extra_taken=self._history_taken)
             if old_slug and old_slug != self.slug:
                 PostSlugHistory.objects.get_or_create(slug=old_slug, defaults={"post": self})
                 PostSlugHistory.objects.filter(slug=self.slug).delete()  # اسلاگ فعلی دیگر «قدیمی» نیست
@@ -190,7 +190,7 @@ class PostSlugHistory(models.Model):
     """اسلاگ‌های قبلی هر نوشته؛ سایت می‌تواند آن‌ها را به آدرس جدید ریدایرکت کند."""
 
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="slug_history")
-    slug = models.SlugField(max_length=200, allow_unicode=True, unique=True)
+    slug = models.SlugField(max_length=200, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

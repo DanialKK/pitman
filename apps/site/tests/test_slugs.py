@@ -61,14 +61,16 @@ class SlugRoutesTests(TestCase):
         self.assertEqual((self.breed.slug, self.variety.slug, self.dog.slug), slugs)
 
     def test_slug_uniqueness_rules(self):
-        dup_breed = Breed.objects.create(name="دوبرمن ")  # نام متفاوت، اسلاگ هم‌پایه
-        self.assertNotEqual(dup_breed.slug, self.breed.slug)
+        first = Breed.objects.create(name="الف", name_en="Mastiff")
+        second = Breed.objects.create(name="ب", name_en="mastiff")  # اسلاگ هم‌پایه → پسوند -2
+        self.assertEqual((first.slug, second.slug), ("mastiff", "mastiff-2"))
         other = Breed.objects.create(name="ژرمن شپرد")
-        same_name = Variety.objects.create(breed=other, name="اروپایی")  # در نژاد دیگر می‌تواند تکراری باشد
-        self.assertEqual(same_name.slug, self.variety.slug)
-        twin = make_dog("Rex", "F", is_public=True)  # هم‌نام: پسوند تصادفی برخورد نمی‌کند
+        a = Variety.objects.create(breed=self.breed, name="الف", name_en="Euro")
+        b = Variety.objects.create(breed=other, name="ب", name_en="Euro")  # در نژاد دیگر می‌تواند تکراری باشد
+        self.assertEqual((a.slug, b.slug), ("euro", "euro"))
+        twin = make_dog("Rex", "F", is_public=True)  # هم‌نام: اسلاگ از کد ساخته می‌شود و برخورد نمی‌کند
         self.assertNotEqual(twin.slug, self.dog.slug)
-        self.assertTrue(twin.slug.startswith("rex-"))
+        self.assertEqual(twin.slug, f"dog-{twin.code.lower()}")
 
     def test_numeric_name_never_becomes_numeric_slug(self):
         b = Breed.objects.create(name="123")
@@ -85,7 +87,7 @@ class SlugBackfillMigrationTests(TransactionTestCase):
         return executor.loader.project_state([("pedigree", target)]).apps
 
     def tearDown(self):
-        self._migrate("0016_slugs_unique")  # دیتابیس تست را به آخرین وضعیت برگردان
+        self._migrate("0018_data_english_slugs")  # دیتابیس تست را به آخرین وضعیت برگردان
 
     def test_backfill_on_seeded_data(self):
         call_command("seed_pedigree", verbosity=0)

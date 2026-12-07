@@ -5,15 +5,14 @@ from django.urls import reverse
 
 from apps.core.models import TimeStampedModel
 
-from ..slugs import unique_slug
+from apps.core.slugs import EnglishSlugField, assign_slug, finish_id_slug
 
 
 class Category(TimeStampedModel):
     """دسته‌بندی نوشته‌ها (سلسله‌مراتبی مثل وردپرس): آموزش، دربارهٔ نژادها، ..."""
 
     name = models.CharField("نام", max_length=120)
-    slug = models.SlugField("اسلاگ", max_length=150, allow_unicode=True, unique=True, blank=True,
-                            help_text="بخش آدرس دسته؛ خالی بگذارید تا از نام ساخته شود.")
+    slug = EnglishSlugField("اسلاگ", max_length=150, unique=True)
     description = models.TextField("توضیح", blank=True)
     parent = models.ForeignKey("self", verbose_name="دستهٔ والد", null=True, blank=True,
                                on_delete=models.PROTECT, related_name="children")
@@ -65,9 +64,10 @@ class Category(TimeStampedModel):
                 raise ValidationError({"parent": "عمق دسته‌ها حداکثر ۴ سطح است."})
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = unique_slug(Category, self.name, instance=self, fallback="category")
+        needs_id = assign_slug(self, prefix="category", max_length=150)  # خالی: category-<id>
         super().save(*args, **kwargs)
+        if needs_id:
+            finish_id_slug(self, prefix="category", max_length=150)
 
     @classmethod
     def get_default(cls) -> "Category":
@@ -84,7 +84,7 @@ class Tag(TimeStampedModel):
     """برچسب نوشته‌ها (مثل وردپرس)."""
 
     name = models.CharField("نام", max_length=80, unique=True)
-    slug = models.SlugField("اسلاگ", max_length=100, allow_unicode=True, unique=True, blank=True)
+    slug = EnglishSlugField("اسلاگ", max_length=100, unique=True)
     description = models.CharField("توضیح", max_length=300, blank=True)
 
     class Meta:
@@ -96,6 +96,7 @@ class Tag(TimeStampedModel):
         return self.name
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = unique_slug(Tag, self.name, instance=self, max_length=100, fallback="tag")
+        needs_id = assign_slug(self, prefix="tag", max_length=100)  # خالی: tag-<id>
         super().save(*args, **kwargs)
+        if needs_id:
+            finish_id_slug(self, prefix="tag", max_length=100)

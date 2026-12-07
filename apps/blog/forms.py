@@ -2,11 +2,11 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from apps.core.forms import StyledForm, StyledModelForm
+from apps.core.slugs import SLUG_UNIQUE
 from apps.pedigree.forms import MultipleFileField
 
 from . import sanitize, services
 from .models import Category, Media, Post, PostSlugHistory, Tag
-from .slugs import make_slug
 
 
 class PostForm(StyledModelForm):
@@ -29,7 +29,6 @@ class PostForm(StyledModelForm):
                   "is_featured", "meta_title", "meta_description"]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "عنوان نوشته", "style": "font-size:1.35rem;font-weight:700;padding:.7rem 1rem"}),
-            "slug": forms.TextInput(attrs={"dir": "ltr", "placeholder": "slug"}),
             "meta_title": forms.TextInput(attrs={"maxlength": 70}),
             "meta_description": forms.Textarea(attrs={"rows": 2, "maxlength": 200}),
             "excerpt": forms.Textarea(attrs={"rows": 3, "maxlength": 500}),
@@ -55,15 +54,10 @@ class PostForm(StyledModelForm):
                 self.initial["published_at"] = timezone.localtime(self.instance.published_at).strftime("%Y-%m-%dT%H:%M")
 
     def clean_slug(self):
-        raw = (self.cleaned_data.get("slug") or "").strip()
-        if not raw:
-            return ""
-        slug = make_slug(raw, 200)
-        if not slug:
-            raise ValidationError("اسلاگ باید حداقل یک حرف یا عدد داشته باشد.")
+        slug = self.cleaned_data.get("slug") or ""  # فیلد قبلاً نرمال و اعتبارسنجی کرده است
         pk = self.instance.pk or 0
-        if Post.objects.filter(slug=slug).exclude(pk=pk).exists() or PostSlugHistory.objects.filter(slug=slug).exclude(post_id=pk).exists():
-            raise ValidationError("این اسلاگ قبلاً برای نوشتهٔ دیگری استفاده شده است.")
+        if slug and PostSlugHistory.objects.filter(slug=slug).exclude(post_id=pk).exists():
+            raise ValidationError(SLUG_UNIQUE)
         return slug
 
     def clean_content(self):
@@ -81,6 +75,8 @@ class PostForm(StyledModelForm):
             data["status"] = Post.Status.PUBLISHED
         if data.get("status") == Post.Status.PUBLISHED and not data.get("published_at") and self.instance.published_at:
             data["published_at"] = self.instance.published_at
+        if data.get("status") == Post.Status.PUBLISHED and not data.get("slug") and "slug" not in self.errors:
+            self.add_error("slug", "برای انتشار، اسلاگ انگلیسی نوشته را وارد کنید.")
         return data
 
     def save(self, commit=True):
@@ -110,17 +106,6 @@ class CategoryForm(StyledModelForm):
         self.fields["parent"].queryset = qs
         self.fields["parent"].label_from_instance = lambda c: c.path_name
 
-    def clean_slug(self):
-        raw = (self.cleaned_data.get("slug") or "").strip()
-        if not raw:
-            return ""
-        slug = make_slug(raw)
-        if not slug:
-            raise ValidationError("اسلاگ باید حداقل یک حرف یا عدد داشته باشد.")
-        if Category.objects.filter(slug=slug).exclude(pk=self.instance.pk or 0).exists():
-            raise ValidationError("این اسلاگ قبلاً استفاده شده است.")
-        return slug
-
 
 class TagForm(StyledModelForm):
     class Meta:
@@ -130,17 +115,6 @@ class TagForm(StyledModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["slug"].required = False
-
-    def clean_slug(self):
-        raw = (self.cleaned_data.get("slug") or "").strip()
-        if not raw:
-            return ""
-        slug = make_slug(raw, 100)
-        if not slug:
-            raise ValidationError("اسلاگ باید حداقل یک حرف یا عدد داشته باشد.")
-        if Tag.objects.filter(slug=slug).exclude(pk=self.instance.pk or 0).exists():
-            raise ValidationError("این اسلاگ قبلاً استفاده شده است.")
-        return slug
 
 
 class MediaEditForm(StyledModelForm):

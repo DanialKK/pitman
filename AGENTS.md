@@ -83,7 +83,7 @@ Each app owns its models, services, views, templates and tests. Keep it that way
 **Blog**
 - Post HTML is always passed through `sanitize.sanitize_html` on save. Only classes in `CLASS_RE` survive, and `h1` becomes `h2`.
 - Posts store `data-media-id`, never final media URLs. Render with `post.html` (uses `render.render_html`).
-- Slugs: `slugs.unique_slug`. Old slugs go to `PostSlugHistory`; the public site should redirect them (`selectors.get_live_post`).
+- Slugs: English only (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), helpers in `apps/core/slugs.py` (`EnglishSlugField`, `assign_slug`, `unique_slug`); blank slug becomes `post-<id>` / `category-<id>` / `tag-<id>`, and publishing a post needs a slug (form rule). Old slugs go to `PostSlugHistory`; the public site should redirect them (`selectors.get_live_post`).
 - Public queries must use `live_posts()` / `Post.objects.live()` (published and `published_at` in the past). Never expose drafts or trash.
 - Deleting a `Media` in use is refused (`Media.used_in()`).
 
@@ -211,7 +211,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 
 - [x] 1 Persian digits middleware
 - [x] 2 Jalali dates
-- [ ] 3 English slugs
+- [x] 3 English slugs
 - [ ] 4 URL tree under /our-dogs/
 - [ ] 5 Login page
 - [ ] 6 Icons
@@ -266,3 +266,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-05 (patch): `/about/` removed, `/rules/` added; `KennelSettings.hero_image_mobile/desktop` (FK to `blog.Media`, `<picture>` in the home hero), `rules_title`, `rules_html` (core migration `0006`); media used in settings cannot be deleted (`Media.used_in_settings`); comment redirect now lands on `#comment-form`; map link on the contact page; ring cards fill the phone viewport.
 - 2026-12-06 (step 1): `apps/core/middleware.py` `PersianDigitsMiddleware` converts 0-9 to ۰-۹ in HTML text nodes of `site` namespace responses (200/404, text/html, not streaming). Attributes, entities, script/style/textarea/pre/code and `data-keep-latin` zones are untouched; the public dog code uses `<span data-keep-latin dir="ltr">`. Tests: `apps/core/tests/test_persian_digits.py`.
 - 2026-12-06 (step 2): `|jalali` now converts aware datetimes with `timezone.localtime` and accepts the format `"long"` (Persian month name, fa_IR); every public date already uses it (dog birth date, post `published_at`, comment `created_at`); JSON-LD keeps ISO dates on purpose. `commas` docstring updated. Test: `apps/site/tests/test_jalali_dates.py`. Fixed `test_card_has_contact_button_and_rules_link_only_with_rules` (checks the about section only, since the menu always links /rules/).
+- 2026-12-06 (step 3): English-only slugs. `apps/core/slugs.py` (`validate_english_slug`, `EnglishSlugField`, `assign_slug`, `unique_slug`) replaces the unicode helpers; `apps/blog/slugs.py` deleted. Breed/Variety/Dog slugs are editable form fields (blank = `name_en` ASCII, else `breed-<id>`/`variety-<id>`, Dog `dog-<code>`); Breed slug `dog` is reserved. Post/Category/Tag use the same validator. Migrations `pedigree/0017`, `blog/0004`, data migration `pedigree/0018_data_english_slugs` (regenerates non-ASCII slugs, deletes non-ASCII `PostSlugHistory`; no redirects). `pedigree/0015` now carries its own copy of the old helpers. Tests: `apps/core/tests/test_english_slugs.py`.

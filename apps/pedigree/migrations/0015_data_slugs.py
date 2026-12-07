@@ -1,6 +1,33 @@
-from django.db import migrations
+import secrets
+import string
 
-from apps.core.slugs import dog_slug, unique_scoped_slug
+from django.db import migrations
+from django.utils.text import slugify
+
+_ALPHABET = string.ascii_lowercase + string.digits
+
+
+def base_slug(value, fallback, max_length=100):
+    slug = slugify(value or "", allow_unicode=True)[:max_length].strip("-_") or fallback
+    return f"n-{slug}" if slug.isdigit() else slug
+
+
+def unique_scoped_slug(model, value, *, fallback, max_length=100, **scope):
+    base = base_slug(value, fallback, max_length)
+    candidate, n = base, 1
+    while model.objects.filter(slug=candidate, **scope).exists():
+        n += 1
+        suffix = f"-{n}"
+        candidate = f"{base[: max_length - len(suffix)]}{suffix}"
+    return candidate
+
+
+def dog_slug(model, name, max_length=100):
+    base = base_slug(name, "dog", max_length - 5).rstrip("-")
+    while True:
+        candidate = f"{base}-{''.join(secrets.choice(_ALPHABET) for _ in range(4))}"
+        if not model.objects.filter(slug=candidate).exists():
+            return candidate
 
 
 def backfill(apps, schema_editor):
