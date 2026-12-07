@@ -205,6 +205,25 @@ The panel and the public site share one URLconf, one database and the same `Kenn
 - Rate-limit tests need `cache.clear()` in `setUp` (the site tests do this); otherwise counters leak between tests.
 - Changing `PUBLIC_BASE_URL` or the `/track/<code>/` route invalidates printed QR codes.
 
+## Task progress
+
+Sequential job list (one step per patch; tick the step and add a line to "Change history").
+
+- [x] 1 Persian digits middleware
+- [ ] 2 Jalali dates
+- [ ] 3 English slugs
+- [ ] 4 URL tree under /our-dogs/
+- [ ] 5 Login page
+- [ ] 6 Icons
+- [ ] 7 Title graphic setting
+- [ ] 8 Sponsor model + panel
+- [ ] 9 HomeCard button fields
+- [ ] 10 Top bar
+- [ ] 11 Hero + headings + counter JS
+- [ ] 12 Sponsors strip + page order
+- [ ] 13 Service cards
+- [ ] 14 Final check + AGENTS.md sync
+
 ## Change history and debugging notes
 
 Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-site` and `feature/dog-code-qr` were merged and only `main` remains on the remote.
@@ -245,3 +264,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - Before printing QR codes: set the final `PUBLIC_BASE_URL`.
 
 - 2026-12-05 (patch): `/about/` removed, `/rules/` added; `KennelSettings.hero_image_mobile/desktop` (FK to `blog.Media`, `<picture>` in the home hero), `rules_title`, `rules_html` (core migration `0006`); media used in settings cannot be deleted (`Media.used_in_settings`); comment redirect now lands on `#comment-form`; map link on the contact page; ring cards fill the phone viewport.
+- 2026-12-06 (step 1): `apps/core/middleware.py` `PersianDigitsMiddleware` converts 0-9 to ۰-۹ in HTML text nodes of `site` namespace responses (200/404, text/html, not streaming). Attributes, entities, script/style/textarea/pre/code and `data-keep-latin` zones are untouched; the public dog code uses `<span data-keep-latin dir="ltr">`. Tests: `apps/core/tests/test_persian_digits.py`.

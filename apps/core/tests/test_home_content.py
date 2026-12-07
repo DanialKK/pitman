@@ -34,7 +34,7 @@ class HomePageTests(TestCase):
         self.assertContains(r, 'name="description" content="توضیح کوتاه ما"')
         self.assertEqual([c.title for c in r.context["counters"]], ["سگ‌ها", "مربی‌ها"])
         self.assertEqual([c.title for c in r.context["cards"]], ["داگ واکر", "مشاوره"])
-        self.assertContains(r, "1,200")  # جداکنندهٔ هزارگان
+        self.assertContains(r, "۱,۲۰۰")  # جداکنندهٔ هزارگان
         self.assertContains(r, 'data-count="1200"')
         self.assertContains(r, "https://x.test/a.jpg")
 

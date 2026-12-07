@@ -124,10 +124,10 @@ class DogProfileContentTests(DogProfileBase):
     def test_whitelisted_data_is_shown(self):
         r = self.client.get(url(self.dam))
         for text in [
-            "قهوه‌ای", "لکهٔ سفید", "24 کیلوگرم", "52 سانتی‌متر",                      # appearance
+            "قهوه‌ای", "لکهٔ سفید", "۲۴ کیلوگرم", "۵۲ سانتی‌متر",                      # appearance
             "خلاصهٔ اخلاق تست", "برچسب اخلاق تست", "علاقهٔ تست", "توپ‌بازی تست",        # temperament
             "آزمایش لگن تست", "بیماری تست", "واکسن هاری تست", "آزمون رفتار تست",         # health
-            "عنوان تست", "مرجع تست", "REG-123",                                          # titles/registrations
+            "عنوان تست", "مرجع تست", "REG-۱۲۳",                                          # titles/registrations
         ]:
             self.assertContains(r, text)
 
