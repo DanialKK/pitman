@@ -221,7 +221,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 - [x] 9 HomeCard button fields
 - [x] 10 Top bar
 - [x] 11 Hero + headings + counter JS
-- [ ] 12 Sponsors strip + page order
+- [x] 12 Sponsors strip + page order
 - [ ] 13 Service cards
 - [ ] 14 Final check + AGENTS.md sync
 
@@ -276,3 +276,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-06 (step 9): `HomeCard.button_label` (60) and `button_url` (500), both-or-none, URL must start with `/` (not `//`) or `https://` (checked in `HomeCard.clean`, shown by `HomeCardForm`). Migration `core/0019_homecard_button`. Rendering the button on the home page belongs to the home-page steps. Tests: `apps/core/tests/test_homecard_button.py`.
 - 2026-12-06 (step 10): `templates/components/header.html`: the «ورود»/«ورود به پنل» buttons are gone (no login or panel link in the public header). New `<nav aria-label="دسترسی سریع">`: «استعلام اصالت» (`site:track`, white primary button), «تماس با ما» (`site:contact`) and «تماس تلفنی» (`tel:` link, only when `kennel.phone` is set), each with an icon; labels show from `sm` up via an inline `<style>` (`.qa-label`), aria-labels always present. Tests: `apps/site/tests/test_top_bar.py`.
 - 2026-12-06 (step 11): `site/home.html` hero: `kennel.title_graphic_src` `<img data-title-graphic>` replaces the small `name_en` line (text kept when empty); `phone`/`mail` icons inside the two hero buttons. Row headings, aria-labels and view-all links are now «جدیدترین نوشته‌ها» / «جدیدترین سگ‌ها» / «مشاهدهٔ همه» with `newspaper`/`paw` before the headings and `arrow-left` replacing «←». Counter JS formats with `fa-IR`. Tests: `apps/site/tests/test_home_hero.py`.
+- 2026-12-06 (step 12): home page order is hero → counters → sponsors strip → services ring → rest. `HomeView` adds `sponsors` (active, `sort_order`, `id`), `sponsor_repeats` (`ceil(12/n)`) and `sponsor_seconds` (`max(20, n·k·3)`). `site/home.html`: pure-CSS right-to-left infinite loop (`dir="ltr"` wrapper with `overflow-x:clip`, two identical halves, second `aria-hidden`, `translateX(0→-50%)`), 3.5rem lazy logos, CSS tooltip from `data-tip` and pause on hover, reduced-motion = no animation + horizontal scroll. Strip only when sponsors exist. Tests: `apps/site/tests/test_home_sponsors.py`.

@@ -13,13 +13,17 @@ from apps.blog.selectors import categories_with_counts, get_live_post, live_post
 from apps.comments.spam import RateLimited, check_rate, check_token, client_ip, ip_hash, make_token
 from apps.contact.models import ContactMessage
 from apps.contact.services import create_message
-from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings
+from apps.core.models import HomeCard, HomeCounter, HomeFAQ, KennelSettings, Sponsor
 from apps.pedigree.models import Breed, Dog, Variety
 from apps.pedigree.selectors import group_dogs_by_breed, group_dogs_by_variety, public_dog_by_code, public_dogs, split_dogs_by_role
 from apps.pedigree.services.codes import normalize_code
 from apps.pedigree.public_profile import build_public_profile
 
 from .forms import PublicContactForm
+
+SPONSOR_MIN_LOGOS = 12  # حداقل تعداد لوگو در هر نیمهٔ نوار اسپانسرها (تکرار مجموعه تا پر شدن عرض)
+SPONSOR_SECONDS_PER_LOGO = 3
+SPONSOR_MIN_SECONDS = 20
 
 HOME_LATEST_COUNT = 5  # تعداد کارت در هر ردیفِ «آخرین‌ها» در صفحهٔ اصلی
 
@@ -65,7 +69,12 @@ class HomeView(PublicSiteMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        sponsors = list(Sponsor.objects.filter(is_active=True).order_by("sort_order", "id"))
+        repeat = -(-SPONSOR_MIN_LOGOS // len(sponsors)) if sponsors else 0  # ceil(12 / n)
         ctx.update(
+            sponsors=sponsors,
+            sponsor_repeats=range(repeat),
+            sponsor_seconds=max(SPONSOR_MIN_SECONDS, len(sponsors) * repeat * SPONSOR_SECONDS_PER_LOGO),
             counters=HomeCounter.objects.filter(is_active=True),
             cards=HomeCard.objects.filter(is_active=True).select_related("storage_config"),
             faqs=HomeFAQ.objects.filter(is_active=True),

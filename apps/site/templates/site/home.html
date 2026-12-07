@@ -71,6 +71,40 @@
 </section>
 {% endif %}
 
+{% if sponsors %}
+<style>
+  /* نوار اسپانسرها: حلقهٔ بی‌پایان فقط با CSS، از راست به چپ. دو نیمهٔ یکسان؛ انیمیشن نیمی از عرض را می‌رود و از اول شروع می‌شود.
+     هندسه عمداً اینجاست (نه کلاس Tailwind) تا به بیلد CSS وابسته نباشد. */
+  .sp-wrap { overflow-x: clip; padding: 2.5rem 0 1rem; }
+  .sp-track { display: flex; width: max-content; animation: sp-move var(--sp-seconds, 20s) linear infinite; }
+  .sp-half { display: flex; flex: none; align-items: center; }
+  .sp-item { position: relative; flex: none; padding: 0 1.5rem; }
+  .sp-item img { display: block; height: 3.5rem; width: auto; max-width: none; }
+  .sp-item[data-tip]::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+    margin-bottom: .25rem; padding: .25rem .625rem; border-radius: .5rem; background: #12161c; color: #fff; font-size: .75rem;
+    line-height: 1.5; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
+  .sp-item[data-tip]:hover::after { opacity: 1; }
+  .sp-wrap:hover .sp-track { animation-play-state: paused; }
+  @keyframes sp-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-wrap { overflow-x: auto; }
+    .sp-track { animation: none; }
+    .sp-half[aria-hidden="true"] { display: none; }
+  }
+</style>
+<section class="sp-wrap" aria-label="اسپانسرها" data-sponsors>
+  <div dir="ltr" class="sp-track" style="--sp-seconds:{{ sponsor_seconds }}s">
+    {% for copy in "12" %}
+    <div class="sp-half"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+      {% for _ in sponsor_repeats %}{% for sp in sponsors %}
+      <div class="sp-item"{% if sp.hover_text %} data-tip="{{ sp.hover_text }}"{% endif %}><img src="{{ sp.display_image }}" alt="{{ sp.hover_text }}" loading="lazy" decoding="async" draggable="false"></div>
+      {% endfor %}{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {% if cards %}
 {# overflow-x-clip (نه hidden): hidden جلوی sticky را می‌گیرد و کارت‌های لبهٔ صفحه را هم همین‌طور می‌بُرد #}
 <section class="overflow-x-clip py-4 sm:py-6" aria-label="خدمات" data-ring>
