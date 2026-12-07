@@ -218,7 +218,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 - [x] 6 Icons
 - [x] 7 Title graphic setting
 - [x] 8 Sponsor model + panel
-- [ ] 9 HomeCard button fields
+- [x] 9 HomeCard button fields
 - [ ] 10 Top bar
 - [ ] 11 Hero + headings + counter JS
 - [ ] 12 Sponsors strip + page order
@@ -273,3 +273,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-06 (step 6): added Heroicons outline icons `phone`, `shield-check`, `newspaper`, `arrow-left` to `ICONS` (`{% icon %}`); icons go only before headings and inside buttons. Test: `apps/core/tests/test_icons.py`.
 - 2026-12-06 (step 7): `KennelSettings.title_graphic` (FK blog.Media, SET_NULL, optional) + `title_graphic_src` property (empty = show `name_en` text); picker in panel settings, guarded in `Media.used_in_settings()`. Migration `core/0017_kennelsettings_title_graphic`. Tests: `apps/core/tests/test_title_graphic.py`.
 - 2026-12-06 (step 8): `core.Sponsor(StoredFileMixin, TimeStampedModel)`: required `image` (`sponsors/…`, same ext/size validation as `HomeCard`), `hover_text` (120), `sort_order`, `is_active`, no link. Admin-only panel CRUD `settings/sponsors/new|<pk>/edit|<pk>/delete` (`sponsor_create/update/delete`, reusing `_CardMixin` and `home_item_form.html`), list + «افزودن لوگو» in `settings.html`, file cleanup signal. Migration `core/0018_sponsor`. The public strip is step 12. Tests: `apps/core/tests/test_sponsors.py`.
+- 2026-12-06 (step 9): `HomeCard.button_label` (60) and `button_url` (500), both-or-none, URL must start with `/` (not `//`) or `https://` (checked in `HomeCard.clean`, shown by `HomeCardForm`). Migration `core/0019_homecard_button`. Rendering the button on the home page belongs to the home-page steps. Tests: `apps/core/tests/test_homecard_button.py`.

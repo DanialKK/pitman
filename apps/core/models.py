@@ -180,6 +180,14 @@ class HomeCard(StoredFileMixin, TimeStampedModel):
     image = models.FileField("عکس (آپلود)", upload_to=card_upload_to, storage=get_media_storage,
                              blank=True, max_length=300)
     image_url = models.URLField("یا لینک عکس", max_length=1000, blank=True)
+    button_label = models.CharField(
+        "نوشتهٔ دکمه", max_length=60, blank=True,
+        help_text="اختیاری؛ همراه با «آدرس دکمه» پر شود (هر دو یا هیچ‌کدام).",
+    )
+    button_url = models.CharField(
+        "آدرس دکمه", max_length=500, blank=True,
+        help_text="با / شروع شود (مثلاً /contact/) یا با https://",
+    )
     sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0, help_text="عدد کمتر، زودتر.")
     is_active = models.BooleanField("نمایش داده شود", default=True)
 
@@ -205,6 +213,12 @@ class HomeCard(StoredFileMixin, TimeStampedModel):
             limit = settings.MEDIA_MAX_IMAGE_MB
             if self.image.size > limit * 1024 * 1024:
                 raise ValidationError({"image": f"حجم عکس بیشتر از {limit} مگابایت است."})
+        label, url = (self.button_label or "").strip(), (self.button_url or "").strip()
+        if bool(label) != bool(url):
+            raise ValidationError({"button_label" if not label else "button_url":
+                                   "نوشتهٔ دکمه و آدرس دکمه را هر دو پر کنید یا هر دو را خالی بگذارید."})
+        if url and not (url.startswith("https://") or (url.startswith("/") and not url.startswith(("//", "/\\")))):
+            raise ValidationError({"button_url": "آدرس باید با / (مثلاً /contact/) یا با https:// شروع شود."})
 
 
 def sponsor_upload_to(instance, filename):

@@ -129,7 +129,7 @@ SETTINGS_URL = reverse_lazy("core:settings")
 class HomeCardForm(StyledModelForm):
     class Meta:
         model = HomeCard
-        fields = ["title", "text", "image", "image_url", "sort_order", "is_active"]
+        fields = ["title", "text", "image", "image_url", "button_label", "button_url", "sort_order", "is_active"]
 
 
 class SponsorForm(StyledModelForm):
