@@ -34,6 +34,27 @@ class HomeRingTests(TestCase):
         for frame in ("border", "ring-1", "shadow", "bg-white"):
             self.assertNotIn(frame, card)
 
+    def test_card_text_is_big_and_button_only_with_label_and_url(self):
+        HomeCard.objects.create(title="با دکمه", text="x", button_label="بیشتر", button_url="/contact/")
+        HomeCard.objects.create(title="بی‌دکمه", text="y")
+        html = self.get_home().content.decode()
+        self.assertEqual(html.count("data-card-button"), 1)
+        start = html.index("data-card-button")
+        tag = html[html.rindex("<a ", 0, start):html.index("</a>", start)]
+        self.assertIn('href="/contact/"', tag)
+        self.assertIn("بیشتر", tag)
+        card = html[html.index("data-ring-item"):html.index("</article>", html.index("data-ring-item"))]
+        for big in ("text-2xl", "sm:text-3xl", "text-base", "leading-8", "sm:text-lg", "line-clamp-6"):
+            self.assertIn(big, card)
+        self.assertNotIn("<button", html[html.index("data-ring>"):html.index("ring-carousel.js")])
+
+    def test_carousel_script_lets_links_through_and_unfocuses_clones(self):
+        path = finders.find("site/ring-carousel.js")
+        with open(path, encoding="utf-8") as f:
+            js = f.read()
+        self.assertIn('closest("a")', js)
+        self.assertIn('setAttribute("tabindex", "-1")', js)
+
     def test_ring_has_no_title_buttons_dots_or_hint_text(self):
         HomeCard.objects.create(title="اول", text="x")
         HomeCard.objects.create(title="دوم", text="y")

@@ -44,6 +44,7 @@
           var c = el.cloneNode(true);
           c.setAttribute("aria-hidden", "true");
           c.removeAttribute("data-ring-item");
+          c.querySelectorAll("a").forEach(function (link) { link.setAttribute("tabindex", "-1"); });
           track.appendChild(c);
           items.push(c);
         });
@@ -189,6 +190,7 @@
     }
 
     stage.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest("a")) return;  // دکمهٔ کارت: کلیک نباید توسط کشیدن بلعیده شود
       if (e.pointerType === "mouse" && e.button !== 0) return;
       dragging = true; lastX = e.clientX; samples = [{ t: Date.now(), x: e.clientX }];
       track.style.transition = "none";
