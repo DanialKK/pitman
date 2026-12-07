@@ -215,7 +215,7 @@ Sequential job list (one step per patch; tick the step and add a line to "Change
 - [x] 3 English slugs
 - [x] 4 URL tree under /our-dogs/
 - [x] 5 Login page
-- [ ] 6 Icons
+- [x] 6 Icons
 - [ ] 7 Title graphic setting
 - [ ] 8 Sponsor model + panel
 - [ ] 9 HomeCard button fields
@@ -270,3 +270,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 - 2026-12-06 (step 3): English-only slugs. `apps/core/slugs.py` (`validate_english_slug`, `EnglishSlugField`, `assign_slug`, `unique_slug`) replaces the unicode helpers; `apps/blog/slugs.py` deleted. Breed/Variety/Dog slugs are editable form fields (blank = `name_en` ASCII, else `breed-<id>`/`variety-<id>`, Dog `dog-<code>`); Breed slug `dog` is reserved. Post/Category/Tag use the same validator. Migrations `pedigree/0017`, `blog/0004`, data migration `pedigree/0018_data_english_slugs` (regenerates non-ASCII slugs, deletes non-ASCII `PostSlugHistory`; no redirects). `pedigree/0015` now carries its own copy of the old helpers. Tests: `apps/core/tests/test_english_slugs.py`.
 - 2026-12-06 (step 4): public URL tree is `/our-dogs/` (`dog_list`), `/our-dogs/dog/<slug>/` (`dog_detail`), `/our-dogs/<slug>/` (`breed_detail`), `/our-dogs/<breed_slug>/<slug>/` (`variety_detail`). The old `breeds/…` and `dog/…` public routes and the three `Legacy*RedirectView`s were deleted (no redirects); `site:dog_list` added to the static sitemap. Tests: `apps/site/tests/test_url_tree.py`.
 - 2026-12-06 (step 5): `apps/accounts/views.LoginView` (subclass of Django's `LoginView`) adds `kennel=KennelSettings.load()`; the login page shows the heading «سیستم مدیریت» with `{{ kennel.name }}` under it (the hard-coded «شجره‌نامه» and «پیت من» are gone). Auth logic unchanged. Tests: `apps/accounts/tests/test_login.py`.
+- 2026-12-06 (step 6): added Heroicons outline icons `phone`, `shield-check`, `newspaper`, `arrow-left` to `ICONS` (`{% icon %}`); icons go only before headings and inside buttons. Test: `apps/core/tests/test_icons.py`.
