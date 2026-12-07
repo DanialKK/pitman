@@ -5,8 +5,8 @@
   <form method="post" class="w-full max-w-sm space-y-5 rounded-2xl bg-white p-8 shadow-xl">
     {% csrf_token %}
     <div>
-      <h1 class="text-xl font-bold">ورود به پنل شجره‌نامه</h1>
-      <p class="mt-1 text-sm text-steel-500">پیت من</p>
+      <h1 class="text-xl font-bold">سیستم مدیریت</h1>
+      <p class="mt-1 text-sm text-steel-500">{{ kennel.name }}</p>
     </div>
     {% if form.errors %}<p class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">نام کاربری یا گذرواژه درست نیست.</p>{% endif %}
     <label class="block text-sm text-steel-700">نام کاربری
