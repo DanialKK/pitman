@@ -83,12 +83,17 @@ class HomeAboutCardTests(TestCase):
         self.assertIn("<p>بند دوم</p>", html)
 
     def test_card_has_contact_button_and_rules_link_only_with_rules(self):
+        # the menu always links /rules/, so only the about section itself is checked
+        def about_section():
+            html = self.client.get(reverse("site:home")).content.decode()
+            return html[html.index('id="about"'):html.index("</section>", html.index('id="about"'))]
+
+        rules_href = f'href="{reverse("site:rules")}"'
         self.set_about(full_description="متن")
-        r = self.client.get(reverse("site:home"))
-        self.assertContains(r, reverse("site:contact"))
-        self.assertNotContains(r, f'href="{reverse("site:rules")}"')
+        self.assertIn(reverse("site:contact"), about_section())
+        self.assertNotIn(rules_href, about_section())
         self.set_about(rules_html="<p>قانون</p>")
-        self.assertContains(self.client.get(reverse("site:home")), f'href="{reverse("site:rules")}"')
+        self.assertIn(rules_href, about_section())
 
     def test_card_is_used_with_and_without_the_background_image(self):
         self.set_about(full_description="متن", about_image_url="https://example.test/p.webp")

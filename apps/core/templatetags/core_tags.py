@@ -5,6 +5,7 @@ import re
 import jdatetime
 from django import template
 from django.conf import settings
+from django.utils import timezone
 from django.utils.html import escape, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
@@ -14,17 +15,25 @@ register = template.Library()
 
 @register.filter
 def jalali(value, fmt="%Y/%m/%d"):
-    """تاریخ میلادی -> شمسی. {{ dog.birth_date|jalali }}"""
+    """
+    تاریخ میلادی -> شمسی. {{ dog.birth_date|jalali }}
+    datetime aware ابتدا به منطقهٔ زمانی پروژه برده می‌شود. با فرمت "long" نام ماه فارسی می‌آید
+    (۱ فروردین ۱۴۰۵؛ ارقام لاتین؛ میان‌افزار ارقام را فارسی می‌کند).
+    """
     if not value:
         return "—"
     if isinstance(value, datetime.datetime):
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
         value = value.date()
+    if fmt == "long":
+        return jdatetime.date.fromgregorian(date=value, locale="fa_IR").strftime("%d %B %Y").lstrip("0")
     return jdatetime.date.fromgregorian(date=value).strftime(fmt)
 
 
 @register.filter
 def commas(value):
-    """۱۲۰۰ -> 1,200 (ارقام لاتین؛ با شمارش‌گر جاوااسکریپت هماهنگ است)."""
+    """۱۲۰۰ -> 1,200. ارقام در خروجی صفحه‌های عمومی با PersianDigitsMiddleware فارسی می‌شوند؛ شمارش‌گر جاوااسکریپت هم همین قالب را دارد."""
     try:
         return f"{int(value):,}"
     except (TypeError, ValueError):

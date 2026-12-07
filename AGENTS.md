@@ -210,7 +210,7 @@ The panel and the public site share one URLconf, one database and the same `Kenn
 Sequential job list (one step per patch; tick the step and add a line to "Change history").
 
 - [x] 1 Persian digits middleware
-- [ ] 2 Jalali dates
+- [x] 2 Jalali dates
 - [ ] 3 English slugs
 - [ ] 4 URL tree under /our-dogs/
 - [ ] 5 Login page
@@ -265,3 +265,4 @@ Newest last. Dates are UTC from `git log`; hashes are short. Branches `public-si
 
 - 2026-12-05 (patch): `/about/` removed, `/rules/` added; `KennelSettings.hero_image_mobile/desktop` (FK to `blog.Media`, `<picture>` in the home hero), `rules_title`, `rules_html` (core migration `0006`); media used in settings cannot be deleted (`Media.used_in_settings`); comment redirect now lands on `#comment-form`; map link on the contact page; ring cards fill the phone viewport.
 - 2026-12-06 (step 1): `apps/core/middleware.py` `PersianDigitsMiddleware` converts 0-9 to ۰-۹ in HTML text nodes of `site` namespace responses (200/404, text/html, not streaming). Attributes, entities, script/style/textarea/pre/code and `data-keep-latin` zones are untouched; the public dog code uses `<span data-keep-latin dir="ltr">`. Tests: `apps/core/tests/test_persian_digits.py`.
+- 2026-12-06 (step 2): `|jalali` now converts aware datetimes with `timezone.localtime` and accepts the format `"long"` (Persian month name, fa_IR); every public date already uses it (dog birth date, post `published_at`, comment `created_at`); JSON-LD keeps ISO dates on purpose. `commas` docstring updated. Test: `apps/site/tests/test_jalali_dates.py`. Fixed `test_card_has_contact_button_and_rules_link_only_with_rules` (checks the about section only, since the menu always links /rules/).
