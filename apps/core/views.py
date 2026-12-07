@@ -9,7 +9,7 @@ from apps.filestore.services import active_label
 from .dashboard import collect_widgets, get_quick_actions, group_widgets
 from .forms import StyledModelForm
 from .mixins import AdminRequiredMixin, SuccessMessageMixin
-from .models import HomeCard, HomeCounter, KennelSettings
+from .models import HomeCard, HomeCounter, KennelSettings, Sponsor
 
 
 class HomeView(TemplateView):
@@ -109,6 +109,7 @@ class KennelSettingsView(AdminRequiredMixin, SuccessMessageMixin, UpdateView):
         ctx = super().get_context_data(**kwargs)
         ctx["cards"] = HomeCard.objects.select_related("storage_config")
         ctx["counters"] = HomeCounter.objects.all()
+        ctx["sponsors"] = Sponsor.objects.select_related("storage_config")
         from apps.core.models import HomeFAQ
 
         ctx["home_faq_count"] = HomeFAQ.objects.count()
@@ -129,6 +130,12 @@ class HomeCardForm(StyledModelForm):
     class Meta:
         model = HomeCard
         fields = ["title", "text", "image", "image_url", "sort_order", "is_active"]
+
+
+class SponsorForm(StyledModelForm):
+    class Meta:
+        model = Sponsor
+        fields = ["image", "hover_text", "sort_order", "is_active"]
 
 
 class HomeCounterForm(StyledModelForm):
@@ -222,4 +229,35 @@ class HomeCounterDeleteView(HomeCardDeleteView):
     def form_valid(self, form):
         response = super(HomeCardDeleteView, self).form_valid(form)
         messages.success(self.request, "شمارنده حذف شد.")
+        return response
+
+
+class _SponsorMixin(_CardMixin):
+    model = Sponsor
+    form_class = SponsorForm
+    item_label = "لوگوی اسپانسر"
+
+
+class SponsorCreateView(_SponsorMixin, CreateView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if not form.errors:
+            messages.success(self.request, "لوگو اضافه شد.")
+        return response
+
+
+class SponsorUpdateView(_SponsorMixin, UpdateView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if not form.errors:
+            messages.success(self.request, "لوگو ذخیره شد.")
+        return response
+
+
+class SponsorDeleteView(HomeCardDeleteView):
+    model = Sponsor
+
+    def form_valid(self, form):
+        response = super(HomeCardDeleteView, self).form_valid(form)
+        messages.success(self.request, "لوگو حذف شد.")
         return response

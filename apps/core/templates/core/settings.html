@@ -109,6 +109,20 @@
     {% empty %}<tr><td class="p-6 text-center text-steel-500">کارتی نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
+<section id="sponsors" class="mb-10 max-w-3xl">
+  <div class="mb-3 flex items-center justify-between gap-3">
+    <div><h2 class="text-lg font-bold">لوگوی اسپانسرها</h2><p class="text-xs text-steel-500">هر فرم یک لوگو؛ متن هاور اختیاری است و لینکی ندارد.</p></div>
+    <a href="{% url 'core:sponsor_create' %}" class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-steel-700 px-3 py-2 text-sm text-white hover:bg-steel-800">{% icon "plus" "h-4 w-4" %} افزودن لوگو</a>
+  </div>
+  <div class="overflow-x-auto rounded-xl bg-white shadow-sm"><table class="w-full text-sm"><tbody class="divide-y divide-steel-100">
+    {% for sp in sponsors %}<tr class="hover:bg-steel-50">
+      <td class="w-24 p-3">{% if sp.display_image %}<img src="{{ sp.display_image }}" alt="" class="h-12 w-20 rounded-lg bg-steel-50 object-contain">{% endif %}</td>
+      <td class="p-3"><div class="font-medium {% if not sp.is_active %}text-steel-400 line-through{% endif %}">{% if sp.hover_text %}{{ sp.hover_text }}{% else %}<span class="text-steel-400">بدون متن هاور</span>{% endif %}</div></td>
+      <td class="p-3 text-xs text-steel-500">ترتیب {{ sp.sort_order }}{% if not sp.is_active %} · مخفی{% endif %}</td>
+      <td class="p-3"><span class="flex justify-end gap-4 text-xs"><a class="text-steel-700 hover:underline" href="{% url 'core:sponsor_update' sp.pk %}">ویرایش</a><a class="text-rose-700 hover:underline" href="{% url 'core:sponsor_delete' sp.pk %}">حذف</a></span></td></tr>
+    {% empty %}<tr><td class="p-6 text-center text-steel-500">لوگویی نیست؛ این بخش در صفحهٔ اصلی نمایش داده نمی‌شود.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
 <section id="faq" class="mb-10 max-w-3xl">
   <div class="mb-3 flex items-center justify-between gap-3">
     <div><h2 class="text-lg font-bold">سؤال‌های متداول صفحهٔ اصلی</h2><p class="text-xs text-steel-500">{{ home_faq_count }} سؤال · فقط در صفحهٔ اصلی نمایش داده می‌شود.</p></div>

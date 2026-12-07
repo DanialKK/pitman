@@ -207,6 +207,42 @@ class HomeCard(StoredFileMixin, TimeStampedModel):
                 raise ValidationError({"image": f"حجم عکس بیشتر از {limit} مگابایت است."})
 
 
+def sponsor_upload_to(instance, filename):
+    return f"sponsors/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+
+
+class Sponsor(StoredFileMixin, TimeStampedModel):
+    """لوگوی اسپانسر در نوار لوگوهای صفحهٔ اصلی (بدون لینک؛ متن فقط هنگام هاور دیده می‌شود)."""
+
+    STORED_FIELD = "image"
+
+    image = models.FileField("لوگو", upload_to=sponsor_upload_to, storage=get_media_storage, max_length=300)
+    hover_text = models.CharField("متن هنگام هاور", max_length=120, blank=True)
+    sort_order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0, help_text="عدد کمتر، زودتر.")
+    is_active = models.BooleanField("نمایش داده شود", default=True)
+
+    class Meta:
+        verbose_name = "لوگوی اسپانسر"
+        verbose_name_plural = "لوگوهای اسپانسرها"
+        ordering = ["sort_order", "id"]
+
+    def __str__(self):
+        return self.hover_text or f"لوگو {self.pk}"
+
+    @property
+    def display_image(self) -> str:
+        return self.stored_url
+
+    def clean(self):
+        if self.image and not self.image._committed:
+            ext = os.path.splitext(self.image.name)[1].lower()
+            if ext not in IMAGE_EXT:
+                raise ValidationError({"image": f"پسوند عکس مجاز نیست. مجاز: {' '.join(IMAGE_EXT)}"})
+            limit = settings.MEDIA_MAX_IMAGE_MB
+            if self.image.size > limit * 1024 * 1024:
+                raise ValidationError({"image": f"حجم عکس بیشتر از {limit} مگابایت است."})
+
+
 class HomeCounter(TimeStampedModel):
     """شمارنده‌ی صفحهٔ اصلی: عنوان + عدد (مثلاً «سگ‌ها» ۱۲۰+، «رضایتمندی» ۹۸٪)."""
 
