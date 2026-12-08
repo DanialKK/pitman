@@ -87,6 +87,7 @@
     line-height: 1.5; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
   .sp-item[data-tip]:hover::after { opacity: 1; }
   .sp-wrap:hover .sp-track { animation-play-state: paused; }
+  .sp-item[data-tip]::after { direction: rtl; }  /* the strip is LTR (belt origin at the left edge); tooltips stay Persian */
   @keyframes sp-move { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--sp-half, 50%))); } }
   @media (prefers-reduced-motion: reduce) {
     .sp-wrap { overflow-x: auto; }
@@ -94,7 +95,7 @@
     .sp-half[aria-hidden="true"] { display: none; }
   }
 </style>
-<section class="sp-wrap" aria-label="اسپانسرها" data-sponsors>
+<section class="sp-wrap" dir="ltr" aria-label="اسپانسرها" data-sponsors>
   <div dir="ltr" class="sp-track" style="--sp-seconds:{{ sponsor_seconds }}s" data-sp-track>
     {% for copy in "12" %}
     <div class="sp-half"{% if not forloop.first %} aria-hidden="true"{% endif %} data-sp-half>

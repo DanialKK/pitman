@@ -55,6 +55,9 @@ class HomeSponsorsTests(TestCase):
         self.assertEqual(html.count('class="sp-half" aria-hidden="true"'), 1)
         self.assertEqual(html.count('<div class="sp-item"'), 2 * 5 * 3)
         self.assertIn("translateX(calc(-1 * var(--sp-half, 50%)))", html)  # CSS fallback = -50%
+        # The page is RTL: the strip must be an LTR flex container, otherwise the wider-than-screen track overflows to the
+        # left of the viewport and the belt runs empty (regression: blank strip after a few seconds).
+        self.assertIn('<section class="sp-wrap" dir="ltr"', html)
         self.assertIn("prefers-reduced-motion", html)
         self.assertIn('loading="lazy"', html)
 
