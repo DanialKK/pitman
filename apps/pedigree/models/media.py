@@ -11,11 +11,11 @@ from django.db.models import Q
 from apps.core.models import TimeStampedModel
 from apps.filestore.services import get_active_config, storage_for
 from apps.filestore.storage import get_media_storage
+from apps.filestore.validation import RASTER_IMAGE_EXT as IMAGE_EXT  # dog photos need raster (og:image, previews): no SVG
 
 logger = logging.getLogger(__name__)
 
 VIDEO_EXT = (".mp4", ".webm", ".mov", ".m4v")
-IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 VIDEO_HOSTS = ("youtube.com", "youtu.be", "aparat.com", "vimeo.com")
 
 

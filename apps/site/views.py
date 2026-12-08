@@ -19,6 +19,7 @@ from apps.pedigree.selectors import group_dogs_by_breed, group_dogs_by_variety, 
 from apps.pedigree.services.codes import normalize_code
 from apps.pedigree.public_profile import build_public_profile
 
+from .breadcrumbs import dog_tree_crumbs
 from .forms import PublicContactForm
 
 SPONSOR_MIN_LOGOS = 12  # حداقل تعداد لوگو در هر نیمهٔ نوار اسپانسرها (تکرار مجموعه تا پر شدن عرض)
@@ -112,6 +113,7 @@ class DogListView(PublicSiteMixin, TemplateView):
             chips_title="نژادها",
             groups=build_groups(grouped, breed_url, "مشاهدهٔ صفحهٔ نژاد"),
             groups_label="سگ‌ها بر اساس نژاد",
+            crumbs=dog_tree_crumbs(),
             empty_text="در حال حاضر سگی منتشر نشده است.",
             og_cover=first_cover_url(d for dogs in grouped.values() for d in dogs),
         )
@@ -130,6 +132,7 @@ class BreedDetailView(PublicSiteMixin, TemplateView):
         grouped = group_dogs_by_variety(public_dogs(breed=breed))
         ctx.update(
             breed=breed,
+            crumbs=dog_tree_crumbs(breed),
             varieties=varieties,
             grouped_dogs=grouped,
             chips=[{"name": v.name, "url": reverse("site:variety_detail", args=[breed.slug, v.slug])} for v in varieties],
@@ -165,6 +168,7 @@ class VarietyDetailView(PublicSiteMixin, TemplateView):
         ctx.update(
             variety=variety,
             breed=variety.breed,
+            crumbs=dog_tree_crumbs(variety.breed, variety),
             breeders=role_groups["breeders"],
             puppies=role_groups["puppies"],
             others=role_groups["others"],
@@ -189,6 +193,7 @@ class DogDetailView(PublicSiteMixin, DetailView):
         gens = min(KennelSettings.load().default_generations, 4)
         media = list(dog.media.all())
         ctx.update(
+            crumbs=dog_tree_crumbs(dog.breed, dog.variety if dog.breed else None, dog),
             profile=build_public_profile(dog, gens),
             photos=[m for m in media if m.kind == "photo"],
             videos=[m for m in media if m.kind == "video"],
@@ -366,12 +371,9 @@ class TrackDetailView(PublicSiteMixin, TemplateView):
         return redirect("site:dog_detail", slug=dog.slug)
 
 
-# مسیرهای فقط‌پنل (نیازمند ورود). «/breeds/$» فهرست پنل است؛ صفحه‌های عمومی نژاد و سگ زیر /our-dogs/ هستند و باز می‌مانند.
+# Closed to crawlers: the whole panel (one prefix), admin, api, lookup pages and the HTMX menu partial.
 ROBOTS_DISALLOW = (
-    "/admin/", "/accounts/", "/messages/", "/comments/", "/api/", "/breeding/", "/events/", "/reports/",
-    "/track/", "/articles/menu-posts/",
-    "/blog/", "/dashboard/", "/settings/", "/faq/",
-    "/dogs/", "/sales/", "/litters/", "/people/", "/lookups/", "/breeds/$",
+    "/admin/", "/panel/", "/api/", "/track/", "/articles/menu-posts/",
 )
 
 

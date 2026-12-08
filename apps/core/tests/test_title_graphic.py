@@ -39,7 +39,7 @@ class TitleGraphicTests(TestCase):
     def test_picker_and_help_text_in_panel(self):
         html = self.client.get(reverse("core:settings")).content.decode()
         self.assertIn('name="title_graphic"', html)
-        self.assertIn("خالی = همان نام انگلیسی", html)
+        self.assertIn("خالی = چیزی نمایش داده نمی‌شود", html)
 
     def test_media_used_as_title_graphic_cannot_be_deleted_and_set_null_on_delete(self):
         graphic = _media("title")

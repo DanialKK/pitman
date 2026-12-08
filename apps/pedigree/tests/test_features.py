@@ -190,8 +190,8 @@ class PanelFlowTests(TestCase):
         self.client.force_login(self.editor)
         dog = make_dog("D", "M")
         r = self.client.post(reverse("pedigree:person_create") + "?next=/dogs/",
-                             {"full_name": "خریدار", "phone": "0912", "next": "/dogs/"})
-        self.assertRedirects(r, "/dogs/", fetch_redirect_response=False)
+                             {"full_name": "خریدار", "phone": "0912", "next": "/panel/dogs/"})
+        self.assertRedirects(r, "/panel/dogs/", fetch_redirect_response=False)
         person = Person.objects.get(full_name="خریدار")
         r = self.client.post(reverse("pedigree:child_add", args=[dog.pk, "ownership"]),
                              {"person": person.pk, "kind": "sold", "from_date": "2025-03-01", "price": "12000000"})

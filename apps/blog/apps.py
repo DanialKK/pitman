@@ -13,5 +13,5 @@ class BlogConfig(AppConfig):
 
         from . import signals  # noqa: F401
 
-        register_nav(NavItem("وبلاگ", "blog:post_list", icon="pen", order=40, match_prefix="/blog/"))
+        register_nav(NavItem("وبلاگ", "blog:post_list", icon="pen", order=40, match_prefix="/panel/blog/"))
         register_quick_action("نوشتهٔ جدید", "blog:post_create", order=40)

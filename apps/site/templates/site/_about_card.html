@@ -1,11 +1,20 @@
-{# کارت «معرفی ما»: عنوان، خط تزئینی، متن بندبندی‌شده و دکمه‌ها. با plain=True روی زمینهٔ سفید حاشیهٔ ساده می‌گیرد؛ وگرنه روی عکس کاشی با سایه می‌نشیند. #}
-<div class="rounded-2xl bg-white p-6 text-center sm:p-10{% if plain %} ring-1 ring-steel-100{% endif %}"{% if not plain %} style="box-shadow:0 12px 40px rgba(0,0,0,.35)"{% endif %}>
+{% load core_tags %}{# کارت «معرفی ما»: عنوان، خط تزئینی، متن بندبندی‌شده و (فقط با وجود قوانین) دکمهٔ «قوانین». با plain=True روی زمینهٔ سفید حاشیهٔ ساده می‌گیرد؛ وگرنه روی عکس کاشی به‌شکل شیشه‌ای (بلور پس‌زمینه) می‌نشیند. #}
+{% if not plain %}
+<style>
+  /* بدون پشتیبانی از backdrop-filter، زمینهٔ شفاف خوانا نیست؛ پس سفید ساده می‌شود */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .about-card--glass { background: #fff !important; }
+  }
+</style>
+{% endif %}
+<div class="rounded-2xl p-6 text-center sm:p-10{% if plain %} bg-white ring-1 ring-steel-100{% else %} about-card--glass{% endif %}"{% if not plain %} data-about-glass style="background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.55);box-shadow:0 12px 40px rgba(0,0,0,.35)"{% endif %}>
   {% if kennel.name_en %}<p class="mb-2 text-xs tracking-widest text-brass-600"><span dir="ltr">{{ kennel.name_en|upper }}</span></p>{% endif %}
   <h2 class="text-2xl font-bold text-ink-900 sm:text-3xl">{{ kennel.about_title|default:"معرفی ما" }}</h2>
   <span class="mx-auto mt-4 block h-1 w-12 rounded-full bg-brass-500" aria-hidden="true"></span>
-  <div class="about-text mx-auto mt-6 max-w-2xl leading-8 text-steel-700" style="text-align:start">{{ kennel.full_description|linebreaks }}</div>
-  <div class="mt-8 flex flex-wrap justify-center gap-3 border-t border-steel-100 pt-6">
-    <a href="{% url 'site:contact' %}" class="inline-block rounded-lg bg-ink-900 px-6 py-2.5 text-sm font-medium text-white hover:bg-ink-800">تماس با ما</a>
-    {% if kennel.rules_html %}<a href="{% url 'site:rules' %}" class="inline-block rounded-lg border border-steel-200 px-6 py-2.5 text-sm font-medium text-ink-900 hover:bg-steel-100">قوانین</a>{% endif %}
+  <div class="about-text mx-auto mt-6 max-w-2xl leading-8 {% if plain %}text-steel-700{% else %}text-ink-900{% endif %}" style="text-align:start">{{ kennel.full_description|linebreaks }}</div>
+  {% if kennel.rules_html %}
+  <div class="mt-8 flex flex-wrap justify-center gap-3 border-t border-steel-100 pt-6" data-about-actions>
+    <a href="{% url 'site:rules' %}" class="inline-flex items-center gap-2 rounded-lg border border-steel-200 px-6 py-2.5 text-sm font-medium text-ink-900 hover:bg-steel-100">{% icon "document-text" "h-5 w-5" %}<span>قوانین</span></a>
   </div>
+  {% endif %}
 </div>

@@ -7,6 +7,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 
 from apps.filestore.mixins import StoredFileMixin
+from apps.filestore.validation import check_image_upload
 from apps.filestore.storage import get_media_storage
 
 
@@ -72,7 +73,7 @@ class KennelSettings(models.Model):
     title_graphic = models.ForeignKey(
         "blog.Media", verbose_name="عکس عنوان انگلیسی", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="+",
-        help_text="عکس عنوان انگلیسی به‌صورت فونت گرافی (PNG/WebP/SVG شفاف) که در صفحهٔ اصلی جای نوشتهٔ انگلیسی می‌نشیند؛ خالی = همان نام انگلیسی",
+        help_text="عکس عنوان انگلیسی به‌صورت فونت گرافی (PNG/WebP/SVG شفاف) که در بالای صفحهٔ اصلی، بالای توضیح کوتاه نمایش داده می‌شود؛ خالی = چیزی نمایش داده نمی‌شود",
     )
     # قدیمی: جایگزین شده با logo_image (مایگریشن 0015). فقط برای سازگاری می‌ماند.
     logo_url = models.URLField("لینک لوگو (قدیمی)", max_length=1000, blank=True)
@@ -163,8 +164,6 @@ class KennelSettings(models.Model):
         return obj
 
 
-IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
-
 
 def card_upload_to(instance, filename):
     return f"home/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
@@ -207,12 +206,10 @@ class HomeCard(StoredFileMixin, TimeStampedModel):
         if self.image and self.image_url:
             raise ValidationError("یا عکس آپلود کنید یا لینک بدهید (نه هر دو).")
         if self.image and not self.image._committed:
-            ext = os.path.splitext(self.image.name)[1].lower()
-            if ext not in IMAGE_EXT:
-                raise ValidationError({"image": f"پسوند عکس مجاز نیست. مجاز: {' '.join(IMAGE_EXT)}"})
-            limit = settings.MEDIA_MAX_IMAGE_MB
-            if self.image.size > limit * 1024 * 1024:
-                raise ValidationError({"image": f"حجم عکس بیشتر از {limit} مگابایت است."})
+            try:
+                check_image_upload(self.image)
+            except ValidationError as exc:
+                raise ValidationError({"image": exc.messages})
         label, url = (self.button_label or "").strip(), (self.button_url or "").strip()
         if bool(label) != bool(url):
             raise ValidationError({"button_label" if not label else "button_url":
@@ -249,12 +246,10 @@ class Sponsor(StoredFileMixin, TimeStampedModel):
 
     def clean(self):
         if self.image and not self.image._committed:
-            ext = os.path.splitext(self.image.name)[1].lower()
-            if ext not in IMAGE_EXT:
-                raise ValidationError({"image": f"پسوند عکس مجاز نیست. مجاز: {' '.join(IMAGE_EXT)}"})
-            limit = settings.MEDIA_MAX_IMAGE_MB
-            if self.image.size > limit * 1024 * 1024:
-                raise ValidationError({"image": f"حجم عکس بیشتر از {limit} مگابایت است."})
+            try:
+                check_image_upload(self.image)
+            except ValidationError as exc:
+                raise ValidationError({"image": exc.messages})
 
 
 class HomeCounter(TimeStampedModel):

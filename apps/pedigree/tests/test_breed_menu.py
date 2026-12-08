@@ -79,11 +79,11 @@ class BreedMenuTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get(self.url).status_code, 302)
         self.client.force_login(self.viewer)
-        self.assertContains(self.client.get(reverse("core:dashboard")), 'href="/breeds/"')
+        self.assertContains(self.client.get(reverse("core:dashboard")), 'href="/panel/breeds/"')
 
     def test_dog_detail_links_to_menu(self):
         r = self.client.get(self.d1.get_absolute_url())
-        self.assertContains(r, f"/breeds/?breed={self.pit.pk}&variety={self.apbt.pk}")
+        self.assertContains(r, f"/panel/breeds/?breed={self.pit.pk}&variety={self.apbt.pk}")
 
 
 class SeparateLookupListsTests(TestCase):

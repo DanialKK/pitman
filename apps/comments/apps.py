@@ -17,4 +17,4 @@ class CommentsConfig(AppConfig):
 
         register_dashboard_provider(comments_widgets)
         register_nav(NavItem("نظرات", "comments:list", icon="chat", order=36, min_role="editor",
-                             match_prefix="/comments/", badge=lambda request: pending_count()))
+                             match_prefix="/panel/comments/", badge=lambda request: pending_count()))

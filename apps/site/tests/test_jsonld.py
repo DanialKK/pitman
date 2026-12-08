@@ -93,9 +93,9 @@ class JsonLdTests(TestCase):
         self.assertEqual(page["primaryImageOfPage"]["@type"], "ImageObject")
         self.assertEqual(page["primaryImageOfPage"]["contentUrl"], "https://x.test/rex.jpg")
         crumbs = data["BreadcrumbList"]["itemListElement"]
-        self.assertEqual([c["name"] for c in crumbs], ["صفحهٔ اصلی", "پیت‌بول", "APBT", "Rex"])
+        self.assertEqual([c["name"] for c in crumbs], ["صفحهٔ اصلی", "سگ‌ها", "پیت‌بول", "APBT", "Rex"])
         self.assertEqual(crumbs[-1]["item"], BASE + url)
-        self.assertEqual(crumbs[1]["item"], BASE + reverse("site:breed_detail", args=[self.breed.slug]))
+        self.assertEqual(crumbs[2]["item"], BASE + reverse("site:breed_detail", args=[self.breed.slug]))
         self.assertNotIn("Product", data)
         self.assertNotContains(r, '"Offer"')
 
@@ -103,17 +103,17 @@ class JsonLdTests(TestCase):
         dog = make_dog("Bare", "F", is_public=True)
         data = ld(self.client.get(reverse("site:dog_detail", args=[dog.slug])))
         self.assertNotIn("primaryImageOfPage", data["WebPage"])
-        self.assertEqual([c["name"] for c in data["BreadcrumbList"]["itemListElement"]], ["صفحهٔ اصلی", "Bare"])
+        self.assertEqual([c["name"] for c in data["BreadcrumbList"]["itemListElement"]], ["صفحهٔ اصلی", "سگ‌ها", "Bare"])
 
     def test_variety_and_breed_breadcrumbs_and_faq(self):
         url = reverse("site:variety_detail", args=[self.breed.slug, self.variety.slug])
         data = ld(self.client.get(url))
         crumbs = data["BreadcrumbList"]["itemListElement"]
-        self.assertEqual([c["name"] for c in crumbs], ["صفحهٔ اصلی", "پیت‌بول", "APBT"])
+        self.assertEqual([c["name"] for c in crumbs], ["صفحهٔ اصلی", "سگ‌ها", "پیت‌بول", "APBT"])
         self.assertEqual(crumbs[-1]["item"], BASE + url)
         self.assertEqual(data["FAQPage"]["mainEntity"][0]["name"], "سؤال زیررده؟")
         breed = ld(self.client.get(reverse("site:breed_detail", args=[self.breed.slug])))
-        self.assertEqual(len(breed["BreadcrumbList"]["itemListElement"]), 2)
+        self.assertEqual(len(breed["BreadcrumbList"]["itemListElement"]), 3)
         self.assertNotIn("FAQPage", breed)
 
     def test_json_is_xss_safe(self):

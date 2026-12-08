@@ -54,7 +54,7 @@ class HomeSponsorsTests(TestCase):
         self.assertEqual(html.count('class="sp-half"'), 2)
         self.assertEqual(html.count('class="sp-half" aria-hidden="true"'), 1)
         self.assertEqual(html.count('<div class="sp-item"'), 2 * 5 * 3)
-        self.assertIn("translateX(-50%)", html)
+        self.assertIn("translateX(calc(-1 * var(--sp-half, 50%)))", html)  # CSS fallback = -50%
         self.assertIn("prefers-reduced-motion", html)
         self.assertIn('loading="lazy"', html)
 
@@ -70,3 +70,53 @@ class HomeSponsorsTests(TestCase):
         html = self.get_html()
         self.assertNotIn("10000px", html)
         self.assertNotIn("left:-", html.replace(" ", ""))
+
+
+class SponsorsLoopTests(TestCase):
+    """Markup of the strip that sponsors-loop.js measures; the geometry itself is checked in a browser."""
+
+    def setUp(self):
+        for n in range(3):
+            make_sponsor(f"S{n}")
+        self.html = self.client.get(reverse("site:home")).content.decode()
+
+    def test_bigger_logos_and_spacing(self):
+        self.assertIn("height: clamp(4.5rem, 9vw, 7rem)", self.html)
+        self.assertIn("padding: 0 clamp(1.5rem, 4vw, 3.5rem)", self.html)
+
+    def test_more_vertical_padding_inline_not_tailwind(self):
+        self.assertIn(".sp-wrap { overflow-x: clip; padding: 2.5rem 0; }", self.html)
+        self.assertIn(".sp-wrap { padding: 4rem 0; }", self.html)
+
+    def test_script_hooks_and_loop_script_loaded(self):
+        self.assertIn("data-sp-track", self.html)
+        self.assertEqual(self.html.count("data-sp-half"), 2)
+        self.assertIn("site/sponsors-loop.js", self.html)
+        self.assertIn("linear infinite", self.html)
+
+    def test_script_not_loaded_without_sponsors(self):
+        Sponsor.objects.all().delete()
+        self.assertNotIn("sponsors-loop.js", self.client.get(reverse("site:home")).content.decode())
+
+    def test_keeps_tooltip_pause_reduced_motion_and_ltr_track(self):
+        self.assertIn('data-tip="S0"', self.html)
+        self.assertIn("animation-play-state: paused", self.html)
+        self.assertIn("prefers-reduced-motion: reduce", self.html)
+        self.assertIn('dir="ltr" class="sp-track"', self.html)
+
+    def test_loop_script_source(self):
+        from pathlib import Path
+
+        src = (Path(__file__).resolve().parents[1] / "static" / "site" / "sponsors-loop.js").read_text()
+        for needle in ("--sp-half", "--sp-seconds", "resize", "cloneNode", "decode", "prefers-reduced-motion"):
+            self.assertIn(needle, src)
+        self.assertNotIn("left:-", src)
+        self.assertNotIn("10000px", src)
+
+    def test_first_screen_wrapper_only_with_sponsors(self):
+        self.assertIn('class="home-top"', self.html)
+        self.assertIn("min-height: 100svh", self.html)
+        Sponsor.objects.all().delete()
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertIn("data-home-top", html)
+        self.assertNotIn('class="home-top"', html)

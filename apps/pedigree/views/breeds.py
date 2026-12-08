@@ -16,10 +16,10 @@ class BreedBrowseView(RoleRequiredMixin, TemplateView):
     """
     منوی «نژادها»: درخت نژاد ← زیررده‌ها (با تعداد سگ)؛ با انتخاب هر کدام سگ‌های مربوطش باز می‌شوند.
 
-      /breeds/?breed=<id>                 همهٔ سگ‌های یک نژاد
-      /breeds/?breed=<id>&variety=<id>    سگ‌های یک زیررده
-      /breeds/?breed=<id>&variety=none    سگ‌های آن نژاد که زیررده ندارند
-      /breeds/?breed=none                 سگ‌هایی که نژاد ندارند
+      /panel/breeds/?breed=<id>                 همهٔ سگ‌های یک نژاد
+      /panel/breeds/?breed=<id>&variety=<id>    سگ‌های یک زیررده
+      /panel/breeds/?breed=<id>&variety=none    سگ‌های آن نژاد که زیررده ندارند
+      /panel/breeds/?breed=none                 سگ‌هایی که نژاد ندارند
     """
 
     template_name = "pedigree/breed_browse.html"

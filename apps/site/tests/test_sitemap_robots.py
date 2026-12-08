@@ -34,7 +34,7 @@ class SitemapTests(TestCase):
 
     def test_includes_public_urls_with_base_domain(self):
         for path in (
-            "/", "/contact/", "/rules/", "/articles/",
+            "/", "/contact/", "/rules/", "/articles/", "/dogs/",
             reverse("site:breed_detail", args=[self.breed.slug]),
             reverse("site:variety_detail", args=[self.breed.slug, self.variety.slug]),
             reverse("site:dog_detail", args=[self.pub_dog.slug]),
@@ -51,7 +51,7 @@ class SitemapTests(TestCase):
             reverse("site:breed_detail", args=[self.inactive_breed.slug]),
             reverse("site:variety_detail", args=[self.breed.slug, self.inactive_variety.slug]),
             "/articles/category/empty-cat/",
-            "/track/", "?q=", "?page=", "/dogs/", "/blog/",
+            "/track/", "?q=", "?page=", "/blog/", "/panel/",
         ):
             self.assertNotIn(path, self.xml, path)
 
@@ -70,10 +70,10 @@ class RobotsTests(TestCase):
         body = r.content.decode()
         self.assertIn(f"Sitemap: {BASE}/sitemap.xml", body)
         self.assertIn("User-agent: *", body)
-        for p in ("/admin/", "/accounts/", "/messages/", "/comments/", "/api/", "/breeding/", "/events/",
-                  "/reports/", "/track/", "/articles/menu-posts/", "/dashboard/", "/dogs/", "/breeds/$"):
+        for p in ("/admin/", "/panel/", "/api/", "/track/", "/articles/menu-posts/"):
             self.assertIn(f"Disallow: {p}\n", body, p)
-        self.assertNotIn("Disallow: /breeds/\n", body)  # صفحات عمومی نژاد باید باز بمانند
+        for p in ("/accounts/", "/dashboard/", "/dogs/", "/breeds/", "/blog/"):
+            self.assertNotIn(f"Disallow: {p}", body, p)  # only /panel/ is closed; public pages stay open
 
     @override_settings(PUBLIC_BASE_URL="")
     def test_sitemap_line_uses_request_host(self):

@@ -2,11 +2,7 @@
 {# پایهٔ مشترک «همهٔ سگ‌ها» و «صفحهٔ نژاد»: مسیر، سربرگ، چیپ‌های زیرمجموعه (نژادها / زیررده‌ها) و گروه‌های سگ با کارت dog_card. فرزندها فقط crumbs و header را پر می‌کنند؛ داده را ویو می‌دهد (chips, groups, ...). #}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-  <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
-    <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
-    <span> / </span>
-    {% block crumbs %}{% endblock %}
-  </nav>
+  {% include "site/_breadcrumbs.html" %}
 
   <header class="mb-8">
     {% block header %}{% endblock %}

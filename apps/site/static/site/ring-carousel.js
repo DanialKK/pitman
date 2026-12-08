@@ -5,6 +5,7 @@
   - اسکرول: وقتی صفحه به بخش خدمات می‌رسد، بخش زیر هدر می‌چسبد (position: sticky) و اسکرول کاربر حلقه را
     می‌چرخاند. هر کارت اصلی فقط یک بار نمایش داده می‌شود؛ با رسیدن به آخرین کارت بخش آزاد می‌شود و صفحه
     ادامه پیدا می‌کند. (اسکرول معمولی مرورگر است؛ قفل نمی‌شود.)
+  - فقط کارت جلویی pointer-events دارد (در render، با هر چرخش به‌روز می‌شود)؛ پس دکمهٔ کارت با ماوس و لمس کلیک‌پذیر است.
   - کشیدن (ماوس یا لمس)، دکمه‌های قبلی/بعدی، نقطه‌ها و کلید چپ/راست هم کار می‌کنند و روی همان چرخش اثر می‌گذارند.
   - بدون جاوااسکریپت یا با prefers-reduced-motion: کارت‌ها شبکهٔ ساده‌اند / بدون چسبیدن اسکرول.
   تعداد کارت‌های کم (کمتر از ۸) برای پر شدن حلقه تکرار می‌شوند؛ نسخه‌های تکراری aria-hidden هستند.
@@ -146,6 +147,10 @@
         var shade = el.querySelector("[data-ring-shade]");
         if (shade) shade.style.opacity = String(0.62 * (1 - Math.max(0, Math.cos(rel * Math.PI / 180))));
       });
+      // Only the front card takes pointer events. In a preserve-3d ring the hit test would otherwise return a
+      // neighbour's image at the front button's position, so the button could never be clicked.
+      var front = activeIndex();
+      items.forEach(function (el, i) { el.style.pointerEvents = i === front ? "auto" : "none"; });
       var act = activeIndex() % real;
       dots.forEach(function (d, i) {
         d.setAttribute("aria-current", i === act ? "true" : "false");

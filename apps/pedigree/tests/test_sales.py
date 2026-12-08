@@ -75,7 +75,7 @@ class SalesViewTests(TestCase):
         self.assertEqual([d.name for d in r.context["puppies"]], ["Pup"])
         self.assertEqual([d.name for d in r.context["breeders"]], ["Brd"])
         self.assertEqual(r.context["contact_on"], 1)
-        self.assertContains(self.client.get(reverse("core:dashboard")), 'href="/sales/"')
+        self.assertContains(self.client.get(reverse("core:dashboard")), 'href="/panel/sales/"')
 
     def test_toggle_contact_button(self):
         d = make_dog("P", "M", role="puppy_for_sale")
@@ -130,8 +130,8 @@ class SalesViewTests(TestCase):
         self.assertEqual(self.client.post(reverse("pedigree:dog_toggle", args=[d.pk, "is_public"])).status_code, 404)
         r = self.client.post(reverse("pedigree:dog_toggle", args=[d.pk, "contact_button_enabled"]), {"next": "https://evil.test/"})
         self.assertEqual(r["Location"], d.get_absolute_url())
-        r = self.client.post(reverse("pedigree:dog_toggle", args=[d.pk, "contact_button_enabled"]), {"next": "/sales/"})
-        self.assertEqual(r["Location"], "/sales/")
+        r = self.client.post(reverse("pedigree:dog_toggle", args=[d.pk, "contact_button_enabled"]), {"next": "/panel/sales/"})
+        self.assertEqual(r["Location"], "/panel/sales/")
 
     def test_dog_form_and_filter_and_detail(self):
         self.client.force_login(self.editor)

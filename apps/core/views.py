@@ -12,21 +12,6 @@ from .mixins import AdminRequiredMixin, SuccessMessageMixin
 from .models import HomeCard, HomeCounter, KennelSettings, Sponsor
 
 
-class HomeView(TemplateView):
-    """صفحهٔ اصلی عمومی (بدون نیاز به ورود): معرفی، شمارنده‌ها، کارت‌ها و دربارهٔ ما."""
-
-    template_name = "core/home.html"
-
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx.update(
-            kennel=KennelSettings.load(),
-            counters=HomeCounter.objects.filter(is_active=True),
-            cards=HomeCard.objects.filter(is_active=True).select_related("storage_config"),
-        )
-        return ctx
-
-
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "core/dashboard.html"
 

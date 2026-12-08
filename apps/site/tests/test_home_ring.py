@@ -102,3 +102,38 @@ class HomeRingTests(TestCase):
         self.assertNotIn("py-14", section_tag)
         self.assertNotIn("sm:py-20", section_tag)
 
+
+
+class RingButtonClickTests(TestCase):
+    """The click fix itself (pointer-events on the front card only) is browser behaviour; here: markup and script contract."""
+
+    def test_button_markup_has_href_and_only_valid_urls(self):
+        HomeCard.objects.create(title="با دکمه", text="متن", button_label="برو", button_url="/rules/")
+        HomeCard.objects.create(title="بدون دکمه", text="متن")
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertEqual(html.count("data-card-button"), 1)
+        self.assertRegex(html, r'<a href="/rules/" data-card-button')
+
+    def test_script_gives_pointer_events_to_front_card_only(self):
+        from pathlib import Path
+
+        src = (Path(__file__).resolve().parents[1] / "static" / "site" / "ring-carousel.js").read_text()
+        self.assertIn('style.pointerEvents = i === front ? "auto" : "none"', src)
+        render = src[src.index("function render()"):src.index("// ---------- اسکرول")]
+        self.assertIn("pointerEvents", render)  # refreshed on every rotation (drag, scroll, keys)
+        self.assertIn('closest("a")', src)       # a press on a link is never swallowed by the drag handler
+
+    def test_no_js_fallback_markup_untouched(self):
+        HomeCard.objects.create(title="a", text="b", button_label="x", button_url="/")
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertNotIn("pointer-events:none", html.replace(" ", ""))
+        self.assertIn("sm:grid-cols-2", html)
+
+    def test_cards_section_comes_after_sponsors_strip(self):
+        from apps.core.models import Sponsor
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        Sponsor.objects.create(image=SimpleUploadedFile("s.png", b"\x89PNG\r\n\x1a\n" + b"0" * 64, content_type="image/png"))
+        HomeCard.objects.create(title="a", text="b")
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertLess(html.index("data-sponsors"), html.index("data-ring>"))

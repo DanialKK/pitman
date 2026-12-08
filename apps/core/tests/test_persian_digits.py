@@ -29,10 +29,10 @@ class PersianizeHtmlTests(SimpleTestCase):
         self.assertEqual(persianize_html("<p>سال 1405 و 20 سگ</p>"), "<p>سال ۱۴۰۵ و ۲۰ سگ</p>")
 
     def test_attributes_and_urls_untouched(self):
-        html = '<a href="/our-dogs/dog/dog-12/" title="a1" class="w-1/2">3</a><input value="12" data-count="5">'
+        html = '<a href="/dogs/dog/dog-12/" title="a1" class="w-1/2">3</a><input value="12" data-count="5">'
         self.assertEqual(
             persianize_html(html),
-            '<a href="/our-dogs/dog/dog-12/" title="a1" class="w-1/2">۳</a><input value="12" data-count="5">',
+            '<a href="/dogs/dog/dog-12/" title="a1" class="w-1/2">۳</a><input value="12" data-count="5">',
         )
 
     def test_attribute_with_gt_sign(self):

@@ -26,7 +26,7 @@ class HomeCardButtonModelTests(TestCase):
         card(button_label="تماس", button_url="/contact/").full_clean()
 
     def test_url_must_start_with_slash_or_https(self):
-        for ok in ("/contact/", "/our-dogs/", "https://example.com/x"):
+        for ok in ("/contact/", "/dogs/", "https://example.com/x"):
             card(button_label="دکمه", button_url=ok).full_clean()
         for bad in ("http://example.com", "javascript:alert(1)", "contact/", "//evil.com", "/\\evil.com", "tel:0912"):
             with self.assertRaises(ValidationError, msg=bad) as cm:

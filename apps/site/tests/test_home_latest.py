@@ -82,18 +82,52 @@ class HomeAboutCardTests(TestCase):
         self.assertIn("<p>بند اول</p>", html)
         self.assertIn("<p>بند دوم</p>", html)
 
-    def test_card_has_contact_button_and_rules_link_only_with_rules(self):
-        # the menu always links /rules/, so only the about section itself is checked
-        def about_section():
-            html = self.client.get(reverse("site:home")).content.decode()
-            return html[html.index('id="about"'):html.index("</section>", html.index('id="about"'))]
+    def about_section(self):
+        html = self.client.get(reverse("site:home")).content.decode()
+        start = html.index('id="about"')
+        return html[start:html.index("</section>", start)]
 
+    def test_no_contact_button_and_rules_button_only_with_rules(self):
+        # the menu always links /rules/, so only the about section itself is checked
         rules_href = f'href="{reverse("site:rules")}"'
-        self.set_about(full_description="متن")
-        self.assertIn(reverse("site:contact"), about_section())
-        self.assertNotIn(rules_href, about_section())
-        self.set_about(rules_html="<p>قانون</p>")
-        self.assertIn(rules_href, about_section())
+        self.set_about(full_description="متن", about_image_url="https://example.test/p.webp")
+        for _ in range(2):  # with and without the tiled background
+            section = self.about_section()
+            self.assertNotIn(reverse("site:contact"), section)
+            self.assertNotIn(rules_href, section)
+            self.assertNotIn("data-about-actions", section)  # no button -> no border row either
+            self.assertNotIn("border-t", section)
+            self.set_about(about_image_url="")
+        self.set_about(rules_html="<p>قانون</p>", about_image_url="https://example.test/p.webp")
+        for _ in range(2):
+            section = self.about_section()
+            self.assertIn(rules_href, section)
+            self.assertIn("data-about-actions", section)
+            self.assertNotIn(reverse("site:contact"), section)
+            self.set_about(about_image_url="")
+
+    def test_rules_button_has_leading_document_icon(self):
+        from apps.core.templatetags.core_tags import ICONS
+
+        self.set_about(full_description="متن", rules_html="<p>قانون</p>")
+        section = self.about_section()
+        actions = section[section.index("data-about-actions"):]
+        self.assertLess(actions.index("<svg"), actions.index("قوانین"))
+        self.assertIn(ICONS["document-text"], actions)
+
+    def test_card_is_glass_over_the_image_and_plain_without_it(self):
+        self.set_about(full_description="متن", about_image_url="https://example.test/p.webp")
+        section = self.about_section()
+        self.assertIn("data-about-glass", section)
+        self.assertIn("background:rgba(255,255,255,.72)", section)
+        self.assertIn("-webkit-backdrop-filter:blur(14px)", section)
+        self.assertIn("backdrop-filter:blur(14px)", section)
+        self.assertIn("@supports not", section)  # solid white fallback without backdrop-filter support
+        self.assertIn("box-shadow:0 12px 40px rgba(0,0,0,.35)", section)
+        self.set_about(about_image_url="")
+        section = self.about_section()
+        self.assertNotIn("data-about-glass", section)
+        self.assertIn("bg-white", section)
 
     def test_card_is_used_with_and_without_the_background_image(self):
         self.set_about(full_description="متن", about_image_url="https://example.test/p.webp")
@@ -145,3 +179,15 @@ class DogListAndCardTests(TestCase):
         html = self.client.get(reverse("site:home")).content.decode()
         self.assertIn("نژادتست", html)
         self.assertIn("زیرردهتست", html)
+
+
+class HomeLatestHeadingTests(TestCase):
+    def test_bigger_heading_and_arrow_icons_with_inline_safe_geometry(self):
+        make_dog("IconDog", "M", is_public=True)
+        html = self.client.get(reverse("site:home")).content.decode()
+        self.assertIn("home-latest-icon h-7 w-7", html)
+        self.assertIn("home-latest-arrow h-6 w-6", html)
+        self.assertIn(".home-latest-icon { width: 1.75rem; height: 1.75rem;", html)
+        self.assertIn(".home-latest-arrow { width: 1.5rem; height: 1.5rem;", html)
+        self.assertIn("flex-wrap: wrap", html)  # never overflows on a 360px screen
+        self.assertNotIn("h-5 w-5\" aria-hidden=\"true\"><path d=\"M10.5 19.5", html)

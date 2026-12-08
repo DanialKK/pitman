@@ -173,7 +173,7 @@ class PanelQRViewTests(TestCase):
         for name, args in (("pedigree:dog_qr", [self.dog.pk]), ("pedigree:dog_qr_image", [self.dog.pk, "png"])):
             r = self.client.get(reverse(name, args=args))
             self.assertEqual(r.status_code, 302)
-            self.assertIn("/accounts/login/", r["Location"])
+            self.assertIn("/panel/login/", r["Location"])
 
     def test_page_shows_code_images_and_downloads(self):
         self.client.force_login(self.viewer)

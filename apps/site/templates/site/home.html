@@ -20,6 +20,7 @@
     [data-hero-grid] { grid-template-columns: 30rem minmax(0, 1fr); }
   }
 </style>
+<div data-home-top{% if sponsors %} class="home-top"{% endif %}>
 <section class="relative isolate bg-ink-900 text-white" data-hero>
   {# گوشی: عکس کل هدر را می‌پوشاند (هیچ نوار سیاهی نمی‌ماند). اگر عکس گوشی نیست، عکس دسکتاپ جایگزین می‌شود. #}
   {% if kennel.hero_mobile_url or kennel.hero_desktop_url %}
@@ -39,16 +40,8 @@
   {% endif %}
   <div class="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pb-28 sm:pt-20"{% if kennel.hero_desktop_url %} data-hero-grid="{% if counters %}counters{% else %}plain{% endif %}"{% endif %}>
     <div data-hero-text>
-    {% if kennel.title_graphic_src %}<p class="mb-2 sm:mb-3"><img src="{{ kennel.title_graphic_src }}" alt="{% firstof kennel.name_en kennel.name %}" data-title-graphic style="display:block;height:auto;max-width:min(100%,22rem)"></p>
-    {% elif kennel.name_en %}<p class="mb-2 text-sm tracking-widest text-brass-500 sm:mb-3"><span dir="ltr">{{ kennel.name_en|upper }}</span></p>{% endif %}
-    <h1 class="max-w-3xl text-4xl font-bold leading-tight sm:text-6xl">{{ kennel.name }}</h1>
-    {% if kennel.short_description %}<p class="mt-3 max-w-2xl text-lg leading-8 text-steel-200 sm:mt-5">{{ kennel.short_description }}</p>{% endif %}
-    <div class="mt-5 flex flex-wrap gap-3 sm:mt-8">
-      {% if kennel.phone %}
-      <a href="tel:{{ kennel.phone }}" class="inline-flex items-center gap-2 rounded-lg bg-brass-500 px-6 py-3 font-medium text-ink-900 hover:bg-brass-100">{% icon "phone" "h-5 w-5" %}<span>تماس با ما <span dir="ltr">{{ kennel.phone }}</span></span></a>
-      {% endif %}
-      <a href="{% url 'site:contact' %}" class="inline-flex items-center gap-2 rounded-lg border border-steel-500 px-6 py-3 font-medium text-white hover:bg-ink-800">{% icon "mail" "h-5 w-5" %}<span>ارسال پیام</span></a>
-    </div>
+    {% if kennel.title_graphic_src %}<p class="mb-2 sm:mb-3"><img src="{{ kennel.title_graphic_src }}" alt="{% firstof kennel.name_en kennel.name %}" data-title-graphic style="display:block;height:auto;max-width:min(100%,22rem)"></p>{% endif %}
+    {% if kennel.short_description %}<p class="mt-3 max-w-2xl text-lg leading-8 text-steel-200 sm:mt-5" data-short-description>{{ kennel.short_description }}</p>{% endif %}
     </div>
     {% if kennel.hero_desktop_url %}
     <div data-hero-art class="pointer-events-none hidden md:block" aria-hidden="true">
@@ -59,7 +52,7 @@
 </section>
 
 {% if counters %}
-<section class="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6" aria-label="آمار">
+<section class="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6" aria-label="آمار" data-counters>
   <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-steel-200 shadow-lg {% if counters|length >= 4 %}lg:grid-cols-4{% elif counters|length == 3 %}sm:grid-cols-3{% endif %}">
     {% for c in counters %}
     <div class="bg-white px-4 py-7 text-center">
@@ -73,19 +66,28 @@
 
 {% if sponsors %}
 <style>
-  /* نوار اسپانسرها: حلقهٔ بی‌پایان فقط با CSS، از راست به چپ. دو نیمهٔ یکسان؛ انیمیشن نیمی از عرض را می‌رود و از اول شروع می‌شود.
-     هندسه عمداً اینجاست (نه کلاس Tailwind) تا به بیلد CSS وابسته نباشد. */
-  .sp-wrap { overflow-x: clip; padding: 2.5rem 0 1rem; }
+  /* First screen with a sponsors strip: hero + counters + strip fill at least one viewport, so the service cards
+     never peek in at load; the strip takes the leftover height and stays centred in it. */
+  .home-top { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .home-top > * { flex: none; }
+  .home-top > .sp-wrap { flex: 1 0 auto; display: flex; align-items: center; }
+  .home-top > [data-counters] { width: 100%; }
+  /* Sponsors strip: endless right-to-left loop. Two identical halves; the animation moves exactly one half.
+     Without JS it moves -50% of the track (CSS fallback). sponsors-loop.js clones the logo set until one half is at
+     least as wide as the viewport and sets --sp-half (exact px distance between the two halves), so the loop never
+     shows a gap. Geometry is inline on purpose (no dependency on the Tailwind build). */
+  .sp-wrap { overflow-x: clip; padding: 2.5rem 0; }
+  @media (min-width: 640px) { .sp-wrap { padding: 4rem 0; } }
   .sp-track { display: flex; width: max-content; animation: sp-move var(--sp-seconds, 20s) linear infinite; }
   .sp-half { display: flex; flex: none; align-items: center; }
-  .sp-item { position: relative; flex: none; padding: 0 1.5rem; }
-  .sp-item img { display: block; height: 3.5rem; width: auto; max-width: none; }
+  .sp-item { position: relative; flex: none; padding: 0 clamp(1.5rem, 4vw, 3.5rem); }
+  .sp-item img { display: block; height: clamp(4.5rem, 9vw, 7rem); width: auto; max-width: min(24rem, 80vw); object-fit: contain; }
   .sp-item[data-tip]::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
     margin-bottom: .25rem; padding: .25rem .625rem; border-radius: .5rem; background: #12161c; color: #fff; font-size: .75rem;
     line-height: 1.5; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
   .sp-item[data-tip]:hover::after { opacity: 1; }
   .sp-wrap:hover .sp-track { animation-play-state: paused; }
-  @keyframes sp-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes sp-move { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--sp-half, 50%))); } }
   @media (prefers-reduced-motion: reduce) {
     .sp-wrap { overflow-x: auto; }
     .sp-track { animation: none; }
@@ -93,9 +95,9 @@
   }
 </style>
 <section class="sp-wrap" aria-label="اسپانسرها" data-sponsors>
-  <div dir="ltr" class="sp-track" style="--sp-seconds:{{ sponsor_seconds }}s">
+  <div dir="ltr" class="sp-track" style="--sp-seconds:{{ sponsor_seconds }}s" data-sp-track>
     {% for copy in "12" %}
-    <div class="sp-half"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+    <div class="sp-half"{% if not forloop.first %} aria-hidden="true"{% endif %} data-sp-half>
       {% for _ in sponsor_repeats %}{% for sp in sponsors %}
       <div class="sp-item"{% if sp.hover_text %} data-tip="{{ sp.hover_text }}"{% endif %}><img src="{{ sp.display_image }}" alt="{{ sp.hover_text }}" loading="lazy" decoding="async" draggable="false"></div>
       {% endfor %}{% endfor %}
@@ -103,7 +105,10 @@
     {% endfor %}
   </div>
 </section>
+<script defer src="{% static 'site/sponsors-loop.js' %}"></script>
 {% endif %}
+
+</div>
 
 {% if cards %}
 {# overflow-x-clip (نه hidden): hidden جلوی sticky را می‌گیرد و کارت‌های لبهٔ صفحه را هم همین‌طور می‌بُرد #}
@@ -163,6 +168,12 @@
   /* متن «معرفی ما»: بندها با فاصله، خط‌های خالی حفظ می‌شوند */
   .home-latest-wrap { padding: 3.5rem 0; }
   @media (min-width: 640px) { .home-latest-wrap { padding: 5rem 0 5.5rem; } }
+  /* سربرگ ردیف‌ها: آیکن‌های بزرگ‌تر؛ در عرض‌های کم خط می‌شکند و هرگز سرریز نمی‌کند */
+  .home-latest-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+  .home-latest-head h2 { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+  .home-latest-icon { width: 1.75rem; height: 1.75rem; flex: none; }
+  .home-latest-all { display: inline-flex; flex: none; align-items: center; gap: .25rem; }
+  .home-latest-arrow { width: 1.5rem; height: 1.5rem; flex: none; }
   .about-text p { margin: 0 0 1rem; }
   .about-text p:last-child { margin-bottom: 0; }
 </style>
@@ -171,9 +182,9 @@
 <div class="home-latest-wrap">
 {% if latest_posts %}
 <section class="mx-auto max-w-6xl" aria-label="جدیدترین نوشته‌ها" data-home-latest="posts">
-  <div class="mb-4 flex items-baseline justify-between gap-4 px-4 sm:px-6">
-    <h2 class="flex items-center gap-2 text-2xl font-bold text-ink-900">{% icon "newspaper" "h-5 w-5" %}<span>جدیدترین نوشته‌ها</span></h2>
-    <a href="{% url 'site:blog_list' %}" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-steel-600 hover:underline"><span>مشاهدهٔ همه</span>{% icon "arrow-left" "h-5 w-5" %}</a>
+  <div class="home-latest-head mb-4 px-4 sm:px-6">
+    <h2 class="text-2xl font-bold text-ink-900">{% icon "newspaper" "home-latest-icon h-7 w-7" %}<span>جدیدترین نوشته‌ها</span></h2>
+    <a href="{% url 'site:blog_list' %}" class="home-latest-all text-sm font-medium text-steel-600 hover:underline"><span>مشاهدهٔ همه</span>{% icon "arrow-left" "home-latest-arrow h-6 w-6" %}</a>
   </div>
   <ul class="home-row">
     {% for post in latest_posts %}
@@ -185,9 +196,9 @@
 
 {% if latest_dogs %}
 <section class="mx-auto max-w-6xl pt-8 sm:pt-10" aria-label="جدیدترین سگ‌ها" data-home-latest="dogs">
-  <div class="mb-4 flex items-baseline justify-between gap-4 px-4 sm:px-6">
-    <h2 class="flex items-center gap-2 text-2xl font-bold text-ink-900">{% icon "paw" "h-5 w-5" %}<span>جدیدترین سگ‌ها</span></h2>
-    <a href="{% url 'site:dog_list' %}" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-steel-600 hover:underline"><span>مشاهدهٔ همه</span>{% icon "arrow-left" "h-5 w-5" %}</a>
+  <div class="home-latest-head mb-4 px-4 sm:px-6">
+    <h2 class="text-2xl font-bold text-ink-900">{% icon "paw" "home-latest-icon h-7 w-7" %}<span>جدیدترین سگ‌ها</span></h2>
+    <a href="{% url 'site:dog_list' %}" class="home-latest-all text-sm font-medium text-steel-600 hover:underline"><span>مشاهدهٔ همه</span>{% icon "arrow-left" "home-latest-arrow h-6 w-6" %}</a>
   </div>
   <ul class="home-row">
     {% for dog in latest_dogs %}

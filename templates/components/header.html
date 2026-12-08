@@ -15,7 +15,7 @@
       </button>
       <a href="{% url 'site:home' %}" class="flex min-w-0 items-center gap-3">
         {% if kennel.logo_src %}<img src="{{ kennel.logo_src }}" alt="{{ kennel.name }}" class="h-9 w-9 shrink-0 rounded-lg object-cover">{% endif %}
-        <span class="min-w-0 truncate text-lg font-bold">{{ kennel.name }}</span>
+        {% if request.resolver_match.view_name == "site:home" %}<h1 class="min-w-0 truncate text-lg font-bold" data-site-name>{{ kennel.name }}</h1>{% else %}<div class="min-w-0 truncate text-lg font-bold" data-site-name>{{ kennel.name }}</div>{% endif %}
       </a>
     </div>
     <nav class="flex shrink-0 items-center gap-2 text-sm" aria-label="دسترسی سریع">

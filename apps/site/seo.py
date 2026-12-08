@@ -103,8 +103,9 @@ def _home_crumb(request):
     return ("صفحهٔ اصلی", _abs(request, reverse("site:home")))
 
 
-def _breed_crumbs(request, breed):
-    return [_home_crumb(request), (breed.name, _abs(request, reverse("site:breed_detail", args=[breed.slug])))]
+def _tree_breadcrumbs(ctx, request):
+    """JSON-LD trail from the same `crumbs` list the page shows (absolute URLs)."""
+    return breadcrumbs([(c["name"], _abs(request, c["url"])) for c in ctx["crumbs"]])
 
 
 def _for_home(ctx, request):
@@ -112,13 +113,11 @@ def _for_home(ctx, request):
 
 
 def _for_breed(ctx, request):
-    return [breadcrumbs(_breed_crumbs(request, ctx["breed"]))]
+    return [_tree_breadcrumbs(ctx, request)]
 
 
 def _for_variety(ctx, request):
-    breed, variety = ctx["breed"], ctx["variety"]
-    url = _abs(request, reverse("site:variety_detail", args=[breed.slug, variety.slug]))
-    return [breadcrumbs(_breed_crumbs(request, breed) + [(variety.name, url)]), faq_page(ctx.get("faqs"))]
+    return [_tree_breadcrumbs(ctx, request), faq_page(ctx.get("faqs"))]
 
 
 def _for_post(ctx, request):
@@ -129,14 +128,7 @@ def _for_post(ctx, request):
 
 
 def _for_dog(ctx, request):
-    dog = ctx["dog"]
-    crumbs = [_home_crumb(request)]
-    if dog.breed:
-        crumbs += _breed_crumbs(request, dog.breed)[1:]
-        if dog.variety:
-            crumbs.append((dog.variety.name, _abs(request, reverse("site:variety_detail", args=[dog.breed.slug, dog.variety.slug]))))
-    crumbs.append((dog.name, _abs(request, reverse("site:dog_detail", args=[dog.slug]))))
-    return [dog_page(dog, request), breadcrumbs(crumbs)]
+    return [dog_page(ctx["dog"], request), _tree_breadcrumbs(ctx, request)]
 
 
 PAGES = {"home": _for_home, "breed": _for_breed, "variety": _for_variety, "post": _for_post, "dog": _for_dog}

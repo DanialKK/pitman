@@ -14,9 +14,9 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 
 class HomePageTests(TestCase):
     def test_public_home_is_accessible_without_login(self):
-        r = self.client.get(reverse("core:home"))
+        r = self.client.get(reverse("site:home"))
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(reverse("core:home"), "/")
+        self.assertEqual(reverse("site:home"), "/")
         self.assertContains(r, "پیت من")
         self.assertNotContains(r, reverse("accounts:login"))  # هدر عمومی لینک ورود ندارد
 
@@ -28,7 +28,7 @@ class HomePageTests(TestCase):
         HomeCounter.objects.create(title="سگ‌ها", number=1200, suffix="+", sort_order=1)
         HomeCard.objects.create(title="مشاوره", text="متن ۲", sort_order=2)
         HomeCard.objects.create(title="داگ واکر", text="متن ۱", sort_order=1, image_url="https://x.test/a.jpg")
-        r = self.client.get(reverse("core:home"))
+        r = self.client.get(reverse("site:home"))
         self.assertContains(r, "توضیح کوتاه ما")
         self.assertContains(r, "خط دوم")
         self.assertContains(r, 'name="description" content="توضیح کوتاه ما"')
@@ -39,35 +39,35 @@ class HomePageTests(TestCase):
         self.assertContains(r, "https://x.test/a.jpg")
 
     def test_inactive_items_hidden_and_empty_sections_not_rendered(self):
-        r = self.client.get(reverse("core:home"))
+        r = self.client.get(reverse("site:home"))
         self.assertNotContains(r, 'aria-label="آمار"')
         self.assertNotContains(r, 'aria-label="خدمات"')
         self.assertNotContains(r, "دربارهٔ")
         HomeCounter.objects.create(title="پنهان", number=1, is_active=False)
         HomeCard.objects.create(title="پنهان کارت", text="x", is_active=False)
-        r = self.client.get(reverse("core:home"))
+        r = self.client.get(reverse("site:home"))
         self.assertNotContains(r, "پنهان")
 
     def test_text_is_escaped(self):
         HomeCard.objects.create(title="<script>alert(1)</script>", text="<b>x</b>")
-        r = self.client.get(reverse("core:home"))
+        r = self.client.get(reverse("site:home"))
         self.assertNotContains(r, "<script>alert(1)</script>")
 
     def test_dashboard_moved_and_requires_login(self):
-        self.assertEqual(reverse("core:dashboard"), "/dashboard/")
+        self.assertEqual(reverse("core:dashboard"), "/panel/")
         r = self.client.get(reverse("core:dashboard"))
         self.assertEqual(r.status_code, 302)
         user = User.objects.create_user("u", password="pw", role="viewer")
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("core:dashboard")).status_code, 200)
-        self.assertNotContains(self.client.get(reverse("core:home")), "ورود به پنل")  # هدر عمومی دیگر دکمهٔ پنل ندارد
+        self.assertNotContains(self.client.get(reverse("site:home")), "ورود به پنل")  # هدر عمومی دیگر دکمهٔ پنل ندارد
 
     def test_login_redirects_to_dashboard_and_logout_to_home(self):
         User.objects.create_user("u", password="pw", role="viewer")
         r = self.client.post(reverse("accounts:login"), {"username": "u", "password": "pw"})
         self.assertRedirects(r, reverse("core:dashboard"), fetch_redirect_response=False)
         r = self.client.post(reverse("accounts:logout"))
-        self.assertRedirects(r, reverse("core:home"), fetch_redirect_response=False)
+        self.assertRedirects(r, reverse("site:home"), fetch_redirect_response=False)
 
 
 class SettingsTests(TestCase):
@@ -134,7 +134,7 @@ class SettingsTests(TestCase):
         self.assertTrue(os.path.exists(path))
         self.assertTrue(card.image.name.startswith("home/"))
         self.assertTrue(card.display_image.endswith(card.image.name))
-        self.assertContains(self.client.get(reverse("core:home")), card.display_image)
+        self.assertContains(self.client.get(reverse("site:home")), card.display_image)
         self.assertContains(self.client.get(reverse("core:settings")), "داگ واکر")
         self.client.post(reverse("core:card_delete", args=[card.pk]))
         self.assertFalse(os.path.exists(path))

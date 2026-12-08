@@ -25,12 +25,12 @@ class SlugRoutesTests(TestCase):
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
     def test_unknown_slug_and_non_public_dog_are_404(self):
-        self.assertEqual(self.client.get("/our-dogs/nope/").status_code, 404)
-        self.assertEqual(self.client.get(f"/our-dogs/{self.breed.slug}/nope/").status_code, 404)
-        self.assertEqual(self.client.get("/our-dogs/nope/" + self.variety.slug + "/").status_code, 404)
-        self.assertEqual(self.client.get("/our-dogs/dog/nope/").status_code, 404)
+        self.assertEqual(self.client.get("/dogs/nope/").status_code, 404)
+        self.assertEqual(self.client.get(f"/dogs/{self.breed.slug}/nope/").status_code, 404)
+        self.assertEqual(self.client.get("/dogs/nope/" + self.variety.slug + "/").status_code, 404)
+        self.assertEqual(self.client.get("/dogs/dog/nope/").status_code, 404)
         self.assertEqual(self.client.get(reverse("site:dog_detail", args=[self.hidden.slug])).status_code, 404)
-        self.assertEqual(self.client.get("/our-dogs/dog/").status_code, 404)
+        self.assertEqual(self.client.get("/dogs/dog/").status_code, 404)
 
     def test_track_url_still_redirects_to_slug_url(self):
         r = self.client.get(f"/track/{self.dog.code}/")

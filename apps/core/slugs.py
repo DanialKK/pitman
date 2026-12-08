@@ -11,7 +11,7 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SLUG_HELP = "فقط حروف انگلیسی کوچک، عدد و خط تیره"
 SLUG_INVALID = "اسلاگ فقط می‌تواند حروف انگلیسی کوچک، عدد و خط تیره داشته باشد (مثلاً pit-bull)."
 SLUG_UNIQUE = "این اسلاگ قبلاً استفاده شده است؛ اسلاگ دیگری بنویسید."
-RESERVED_BREED_SLUGS = {"dog"}  # /our-dogs/dog/<slug>/ پروفایل سگ است
+RESERVED_BREED_SLUGS = {"dog"}  # /dogs/dog/<slug>/ is the dog profile
 
 
 def validate_english_slug(value):

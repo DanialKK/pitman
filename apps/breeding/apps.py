@@ -17,4 +17,4 @@ class BreedingConfig(AppConfig):
 
         register_dashboard_provider(breeding_widgets)
         register_quick_action("ثبت جفت‌گیری", "breeding:mating_create", order=20)
-        register_nav(NavItem("جفت‌گیری‌ها", "breeding:mating_list", icon="heart", order=15, match_prefix="/breeding/"))
+        register_nav(NavItem("جفت‌گیری‌ها", "breeding:mating_list", icon="heart", order=15, match_prefix="/panel/breeding/"))

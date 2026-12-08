@@ -9,8 +9,8 @@ from django.db import models
 from apps.core.models import TimeStampedModel
 from apps.filestore.mixins import StoredFileMixin
 from apps.filestore.storage import get_media_storage
+from apps.filestore.validation import IMAGE_EXT, SVG_MAX_BYTES, SVG_MIME, looks_like_svg, read_all, validate_svg
 
-IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 VIDEO_EXT = (".mp4", ".webm", ".mov", ".m4v")
 
 
@@ -36,6 +36,8 @@ def sniff_media(head: bytes) -> tuple[str, str] | None:
         return "video", "video/mp4" if brand != b"qt  " else "video/quicktime"
     if head.startswith(b"\x1a\x45\xdf\xa3"):
         return "video", "video/webm"
+    if looks_like_svg(head):
+        return "image", SVG_MIME
     return None
 
 
@@ -114,6 +116,8 @@ class Media(StoredFileMixin, TimeStampedModel):
         expected = "image" if ext in IMAGE_EXT else "video"
         if sniffed is None or sniffed[0] != expected:
             raise ValidationError({"file": "محتوای فایل با پسوندش جور نیست (فایل معتبر عکس/فیلم نیست)."})
+        if sniffed[1] == SVG_MIME:
+            validate_svg(read_all(f))  # never stored unless it is plain graphics
         self.kind, self.mime_type = sniffed
         limit_mb = settings.MEDIA_MAX_VIDEO_MB if self.kind == "video" else settings.MEDIA_MAX_IMAGE_MB
         if f.size > limit_mb * 1024 * 1024:

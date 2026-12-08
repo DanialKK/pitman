@@ -1,0 +1,7 @@
+{# مسیر مشترک درخت سگ‌ها؛ ورودی: crumbs (از apps/site/breadcrumbs.py). آیتم آخر لینک نیست. #}
+<nav class="mb-4 flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-steel-500" aria-label="مسیر" data-breadcrumbs>
+  {% for c in crumbs %}
+    {% if not forloop.first %}<span aria-hidden="true">/</span>{% endif %}
+    {% if forloop.last %}<span class="break-words" aria-current="page">{{ c.name }}</span>{% else %}<a href="{{ c.url }}" class="hover:underline">{{ c.name }}</a>{% endif %}
+  {% endfor %}
+</nav>

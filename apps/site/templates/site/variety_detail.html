@@ -5,13 +5,7 @@
 {% block jsonld %}{% jsonld "variety" %}{% endblock %}
 {% block body %}
 <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-  <nav class="mb-4 text-xs text-steel-500" aria-label="مسیر">
-    <a href="{% url 'site:home' %}" class="hover:underline">صفحهٔ اصلی</a>
-    <span> / </span>
-    <a href="{% url 'site:breed_detail' breed.slug %}" class="hover:underline">{{ breed.name }}</a>
-    <span> / </span>
-    <span>{{ variety.name }}</span>
-  </nav>
+  {% include "site/_breadcrumbs.html" %}
 
   <header class="mb-8">
     <h1 class="text-3xl font-bold">{{ breed.name }} — {{ variety.name }}</h1>

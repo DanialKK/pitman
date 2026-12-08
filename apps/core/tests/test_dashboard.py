@@ -92,6 +92,6 @@ class ContactSettingsTests(TestCase):
         ks = KennelSettings.load()
         ks.about_title, ks.full_description, ks.about_image_url = "داستان ما", "متن کامل", "https://x.test/a.jpg"
         ks.save()
-        page = self.client.get(reverse("core:home"))
+        page = self.client.get(reverse("site:home"))
         self.assertContains(page, "داستان ما")
         self.assertContains(page, "https://x.test/a.jpg")

@@ -4,8 +4,7 @@ from . import views, views_faq
 
 app_name = "core"
 urlpatterns = [
-    path("", views.HomeView.as_view(), name="home"),
-    path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
+    path("", views.DashboardView.as_view(), name="dashboard"),
     path("settings/", views.KennelSettingsView.as_view(), name="settings"),
     path("settings/cards/new/", views.HomeCardCreateView.as_view(), name="card_create"),
     path("settings/cards/<int:pk>/edit/", views.HomeCardUpdateView.as_view(), name="card_update"),

@@ -242,9 +242,9 @@ class PanelModerationTests(TestCase):
         self.client.force_login(self.editor)
         page = self.client.get(reverse("core:dashboard"))
         self.assertContains(page, "نظر در انتظار بررسی")
-        self.assertEqual([i["badge"] for i in page.context["nav_items"] if i["url"] == "/comments/"], [2])
+        self.assertEqual([i["badge"] for i in page.context["nav_items"] if i["url"] == "/panel/comments/"], [2])
         self.client.force_login(self.viewer)
-        self.assertNotContains(self.client.get(reverse("core:dashboard")), 'href="/comments/"')
+        self.assertNotContains(self.client.get(reverse("core:dashboard")), 'href="/panel/comments/"')
 
     def test_post_preview_shows_comment_section(self):
         self.client.force_login(self.editor)

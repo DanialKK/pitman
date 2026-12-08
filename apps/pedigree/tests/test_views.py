@@ -21,7 +21,7 @@ class AccessTests(BaseViewTest):
     def test_login_required(self):
         r = self.client.get(reverse("pedigree:dog_list"))
         self.assertEqual(r.status_code, 302)
-        self.assertIn("/accounts/login/", r.url)
+        self.assertIn("/panel/login/", r.url)
 
     def test_viewer_cannot_create(self):
         self.client.force_login(self.viewer)
@@ -118,14 +118,14 @@ class WorkflowTests(BaseViewTest):
 
     def test_unknown_child_resource_404(self):
         dog = make_dog("D", "M")
-        self.assertEqual(self.client.get(f"/dogs/{dog.pk}/r/nope/add/").status_code, 404)
+        self.assertEqual(self.client.get(f"/panel/dogs/{dog.pk}/r/nope/add/").status_code, 404)
 
     def test_lookup_create_with_safe_next(self):
         self.client.force_login(self.admin)
         url = reverse("pedigree:lookup_create", args=["varieties"])
         breed = Breed.objects.first().pk
-        r = self.client.post(url, {"breed": breed, "name": "ردنوز ویژه", "sort_order": 0, "is_active": "on", "next": "/dogs/new/"})
-        self.assertRedirects(r, "/dogs/new/", fetch_redirect_response=False)
+        r = self.client.post(url, {"breed": breed, "name": "ردنوز ویژه", "sort_order": 0, "is_active": "on", "next": "/panel/dogs/new/"})
+        self.assertRedirects(r, "/panel/dogs/new/", fetch_redirect_response=False)
         r = self.client.post(url, {"breed": breed, "name": "دیگر", "sort_order": 0, "is_active": "on", "next": "https://evil.test/"})
         # next خارجی نادیده گرفته می‌شود؛ به فهرست زیررده‌های همان نژاد برمی‌گردد
         self.assertEqual(r["Location"], reverse("pedigree:lookup_list", args=["varieties"]) + f"?breed={breed}")

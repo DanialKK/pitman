@@ -85,7 +85,7 @@ class ViewTests(TestCase):
         self.client.force_login(self.viewer)
         for url in (reverse("contact:message_list"), m.get_absolute_url()):
             self.assertEqual(self.client.get(url).status_code, 403)
-        self.assertNotContains(self.client.get(reverse("core:dashboard")), 'href="/messages/"')
+        self.assertNotContains(self.client.get(reverse("core:dashboard")), 'href="/panel/messages/"')
 
     def test_list_filter_and_search(self):
         a = msg(name="رضا", message="درباره واکسن")
@@ -105,12 +105,12 @@ class ViewTests(TestCase):
         m = msg()
         self.client.force_login(self.editor)
         page = self.client.get(reverse("core:dashboard"))
-        self.assertEqual([i["badge"] for i in page.context["nav_items"] if i["url"] == "/messages/"], [1])
+        self.assertEqual([i["badge"] for i in page.context["nav_items"] if i["url"] == "/panel/messages/"], [1])
         self.assertEqual(self.client.get(m.get_absolute_url()).status_code, 200)
         m.refresh_from_db()
         self.assertTrue(m.is_read)
         page = self.client.get(reverse("core:dashboard"))
-        self.assertEqual([i["badge"] for i in page.context["nav_items"] if i["url"] == "/messages/"], [0])
+        self.assertEqual([i["badge"] for i in page.context["nav_items"] if i["url"] == "/panel/messages/"], [0])
 
     def test_actions_and_note(self):
         m = msg()

@@ -16,4 +16,4 @@ class ContactConfig(AppConfig):
 
         register_dashboard_provider(contact_widgets)
         register_nav(NavItem("پیام‌ها", "contact:message_list", icon="mail", order=35, min_role="editor",
-                             match_prefix="/messages/", badge=lambda request: unread_count()))
+                             match_prefix="/panel/messages/", badge=lambda request: unread_count()))

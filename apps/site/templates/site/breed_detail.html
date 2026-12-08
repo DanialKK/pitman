@@ -3,9 +3,6 @@
 {% block meta_description %}{% if breed.meta_description %}{{ breed.meta_description }}{% else %}{% if breed.name_en %}{{ breed.name }} ({{ breed.name_en }}): {% endif %}{{ breed.description|default:kennel.short_description }}{% endif %}{% endblock %}
 {% block og_image %}{% if og_cover %}{{ og_cover }}{% else %}{{ kennel.logo_src }}{% endif %}{% endblock %}
 {% block jsonld %}{% jsonld "breed" %}{% endblock %}
-{% block crumbs %}<a href="{% url 'site:dog_list' %}" class="hover:underline">سگ‌ها</a>
-    <span> / </span>
-    <span>{{ breed.name }}</span>{% endblock %}
 {% block header %}
     <h1 class="text-3xl font-bold">{{ breed.name }}</h1>
     {% if breed.name_en %}<p class="mt-1 text-sm text-steel-500" dir="ltr">{{ breed.name_en }}</p>{% endif %}
